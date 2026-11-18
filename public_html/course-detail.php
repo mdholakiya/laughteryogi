@@ -32,6 +32,7 @@ if ($preview && strpos($preview, 'uploads/') !== 0) $preview = 'uploads/'.$previ
 
 ly_render('public/course-detail', [
     'pageTitle' => $course['title'],
+    'pageCss' => 'course-detail',
     'pageDescription' => substr($pageDescription, 0, 155),
     'id' => $id,
     'course' => $course,

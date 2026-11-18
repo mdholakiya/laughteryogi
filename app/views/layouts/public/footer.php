@@ -1,14 +1,76 @@
-</main><footer class="site-footer"><div class="footer-grid">
-<div><a class="brand footer-brand" href="index.php"><img src="images/Logo.png" alt="Laughter Yogi"><span>Laughter<br>Yogi</span></a><p>Helping people build happier, lighter and more connected lives through the practice of laughter.</p><div class="socials"><a href="https://www.instagram.com/laughter_yogi" aria-label="Instagram">ig</a><a href="https://youtube.com/@laughter_yogi" aria-label="YouTube">yt</a><a href="https://www.linkedin.com/in/laughter-yogi-045346280" aria-label="LinkedIn">in</a></div></div>
-<div><h3>Explore</h3><a href="about.php">Our story</a><a href="course.php">Programs</a><a href="blog.php">Wellness journal</a><a href="contact.php">Events</a></div>
-<div><h3>Support</h3><a href="contact.php">Contact us</a><a href="privacy-policy.php">Privacy policy</a><a href="terms-conditions.php">Terms of use</a><a href="refund-policy.php">Refund policy</a></div>
-<div><h3>Stay in the loop</h3><p>Gentle reminders for a happier week, delivered to your inbox.</p><form class="footer-form" action="sendmail.php" method="post"><input type="hidden" name="form_token" value="<?=htmlspecialchars($publicFormToken)?>"><input type="hidden" name="subject" value="Newsletter signup"><input type="hidden" name="name" value="Newsletter subscriber"><input type="email" name="email" aria-label="Email address" placeholder="Your email address" required><button type="submit" aria-label="Subscribe">→</button></form></div>
-</div><div class="footer-bottom"><span>© <?= date('Y') ?> Laughter Yogi. Made with joy in India.</span><span>Happiness is a practice.</span></div></footer><a class="whatsapp" href="https://wa.me/919909925133" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">◔</a><script src="js/script.js"></script><script>
-document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[action="sendmail.php"]').forEach(form=>{if(form.closest('#free-session-modal'))return;form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;try{const response=await fetch(form.action,{method:'POST',headers:{'X-Requested-With':'XMLHttpRequest'},body:new FormData(form)});let data={};try{data=await response.json()}catch(parseError){}if(!response.ok||!data.ok)throw new Error(data.message||'Message could not be sent. Please try again.');const note=document.createElement('div');note.className='thank-you-toast';note.textContent=data.message||'Thank you — we at Laughter Yogi will connect with you soon.';document.body.appendChild(note);form.reset();setTimeout(()=>note.remove(),4500)}catch(err){alert(err.message||'Please try again.')}finally{if(btn)btn.disabled=false;}})})});
-</script><style>.thank-you-toast{position:fixed;z-index:2000;left:50%;bottom:28px;transform:translateX(-50%);width:min(92vw,520px);padding:16px 22px;border-radius:14px;background:#70452d;color:#fff;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.2);font-weight:600}</style>
-<?php $offerPopupPage=basename($_SERVER['PHP_SELF']??'');if(in_array($offerPopupPage,['index.php','about.php','blog.php'],true)):?>
-<div class="ly-offer" id="siteOfferPopup" aria-hidden="true"><div class="ly-offer-box" role="dialog" aria-modal="true" aria-labelledby="siteOfferTitle"><button class="ly-close" id="siteOfferClose" type="button" aria-label="Close">×</button><span class="eyebrow">A joyful offer</span><h2 id="siteOfferTitle">Discover your happier routine.</h2><p>Explore our guided laughter yoga courses and start learning at your own pace.</p><a class="button orange" href="course.php">Explore courses →</a></div></div>
-<style>.ly-offer{display:none;position:fixed;inset:0;z-index:4000;align-items:center;justify-content:center;padding:16px;background:rgba(28,18,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.ly-offer.open{display:flex}.ly-offer-box{position:relative;width:min(540px,100%);min-height:360px;padding:52px 48px 44px;border-radius:30px;background:linear-gradient(145deg,#fffdf9,#fff8ef);box-shadow:0 35px 100px rgba(31,18,10,.34);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ly-offer-box:before{content:'';position:absolute;left:0;right:0;top:0;height:5px;border-radius:30px 30px 0 0;background:linear-gradient(90deg,#ef7431,#f3b45d,#7fa66c)}.ly-offer-box h2{max-width:430px;margin:16px 0 14px;font:700 clamp(2rem,5vw,2.65rem)/1.08 'Playfair Display',serif;color:#2d251f}.ly-offer-box p{max-width:430px;margin:0 0 25px;color:#746b63;font-size:1rem}.ly-close{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#2c211a;color:#fff;font-size:25px;line-height:1;cursor:pointer}.ly-close:hover{background:#ef7431}@media(max-width:600px){.ly-offer{padding:10px}.ly-offer-box{width:100%;min-height:340px;padding:44px 24px 32px;border-radius:24px}.ly-offer-box h2{font-size:2rem}}</style>
-<script>document.addEventListener('DOMContentLoaded',function(){var popup=document.getElementById('siteOfferPopup'),close=document.getElementById('siteOfferClose');if(!popup||!close)return;function openOffer(){var freeCamp=document.getElementById('freeCampModal');if(freeCamp&&freeCamp.classList.contains('open')){setTimeout(openOffer,1200);return}popup.classList.add('open');popup.setAttribute('aria-hidden','false');}function closeOffer(){popup.classList.remove('open');popup.setAttribute('aria-hidden','true');}setTimeout(openOffer,1800);close.addEventListener('click',closeOffer);popup.addEventListener('click',function(event){if(event.target===popup)closeOffer()});document.addEventListener('keydown',function(event){if(event.key==='Escape')closeOffer()});});</script>
-<?php endif;?>
-</body></html>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-grid">
+    <div>
+      <a class="brand" href="index.php"><img src="images/Logo.png" alt="" width="50" height="50"><span>Laughter Yogi</span></a>
+      <p style="margin-top:14px">Helping people build happier, lighter and more connected lives through the practice of laughter.</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/laughter_yogi" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="https://youtube.com/@laughter_yogi" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.6 3.1-5.6 3.1z"/></svg></a>
+        <a href="https://www.linkedin.com/in/laughter-yogi-045346280" aria-label="LinkedIn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <a href="about.php">Our story</a><a href="course.php">Programs</a><a href="blog.php">Wellness journal</a><a href="contact.php">Corporate &amp; events</a>
+    </div>
+    <div>
+      <h3>Support</h3>
+      <a href="contact.php">Contact us</a><a href="privacy-policy.php">Privacy policy</a><a href="terms-conditions.php">Terms of use</a><a href="refund-policy.php">Refund policy</a>
+    </div>
+    <div>
+      <h3>Stay in the loop</h3>
+      <p>Gentle reminders for a happier week, delivered to your inbox.</p>
+      <form class="footer-form" action="sendmail.php" method="post">
+        <input type="hidden" name="form_token" value="<?= ly_e($publicFormToken) ?>">
+        <input type="hidden" name="subject" value="Newsletter signup">
+        <input type="hidden" name="name" value="Newsletter subscriber">
+        <label class="visually-hidden" for="newsletterEmail">Email address</label>
+        <input id="newsletterEmail" type="email" name="email" placeholder="Your email address" required>
+        <button class="btn btn-primary" type="submit">Join</button>
+      </form>
+      <div class="pay-badges" aria-label="Secure payments"><span>🔒 Razorpay</span><span>UPI</span><span>GPay</span><span>PhonePe</span><span>Cards</span></div>
+    </div>
+  </div>
+  <div class="shell footer-bottom"><span>© <?= date('Y') ?> Laughter Yogi · Surat, Gujarat · Made with joy in India.</span><span>Happiness is a practice.</span></div>
+</footer>
+
+<a class="wa-float" href="<?= $whatsapp ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zM12 0a12 12 0 0 0-10.3 18L0 24l6.2-1.6A12 12 0 1 0 12 0z"/></svg></a>
+
+<div class="mobile-bar">
+  <button class="btn btn-primary" type="button" data-open-camp>Join free Sunday class</button>
+  <a class="btn btn-whatsapp" href="<?= $whatsapp ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0a12 12 0 0 0-10.3 18L0 24l6.2-1.6A12 12 0 1 0 12 0zm5.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7c0 1.6 1.2 3.2 1.3 3.3s2.3 3.6 5.6 5c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5c.3-.7.3-1.3.2-1.5l-.6-.3z"/></svg></a>
+</div>
+
+<!-- Free Sunday class registration (posts to free-camp-register.php, same as before) -->
+<div class="modal" id="freeCampModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="freeCampTitle">
+    <button class="modal-close" type="button" data-close aria-label="Close">×</button>
+    <span class="eyebrow">Sunday free class</span>
+    <h2 id="freeCampTitle">Reserve your joyful seat.</h2>
+    <p class="muted">Fill this short form and we will email your registration confirmation.</p>
+    <form class="form" id="freeCampForm" action="free-camp-register.php" method="post">
+      <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Phone number<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+91 98765 43210" required></label>
+      <label>Email address<input type="email" name="email" autocomplete="email" maxlength="190" required></label>
+      <button class="btn btn-primary btn-block" type="submit">Register for free class →</button>
+      <p class="form-status" id="freeCampStatus" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<?php if (in_array($currentFile, ['index.php', 'about.php', 'blog.php'], true)): ?>
+<!-- Course offer: was a full-screen popup, now a small card that does not block the page -->
+<aside class="offer-toast" id="offerToast" aria-label="Course offer">
+  <button class="modal-close" type="button" data-close-offer aria-label="Close">×</button>
+  <span class="eyebrow">A joyful offer</span>
+  <h3>Discover your happier routine.</h3>
+  <p class="muted">Explore our guided laughter yoga courses and start learning at your own pace.</p>
+  <a class="btn btn-primary" href="course.php">Explore courses →</a>
+</aside>
+<?php endif; ?>
+
+<script src="assets/js/joy.js" defer></script>
+</body>
+</html>

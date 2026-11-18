@@ -251,3 +251,11 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 })();
+
+// Programs page intro video: play with sound once the visitor presses play (kept from the old script.js).
+(function () {
+  var video = document.getElementById('mainProgramVideo');
+  if (!video || video.closest('.marketing-video')) return;
+  video.volume = 1;
+  video.addEventListener('play', function () { video.muted = false; video.volume = 1; });
+})();

@@ -22,6 +22,7 @@ if (!is_array($benefits) || !$benefits) $benefits = [
 $saved = $_SESSION['marketing_offers'][(int)$m['id']] ?? null;
 ly_render('marketing/page', [
     'pageTitle' => $m['title'],
+    'pageCss' => 'marketing',
     'm' => $m,
     'isLive' => $isLive,
     'isFreeLive' => $isLive && ($m['booking_mode'] ?? 'paid') === 'free',
@@ -34,4 +35,4 @@ ly_render('marketing/page', [
     'benefits' => array_slice($benefits, 0, 4),
     'benefitsHeading' => trim((string)($m['benefits_heading'] ?? '')) ?: 'Everything you need to begin.',
     'benefitsSubheading' => trim((string)($m['benefits_subheading'] ?? '')) ?: 'Clear guidance, flexible learning and support wherever you are.',
-], null);
+], 'public');

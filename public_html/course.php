@@ -9,6 +9,7 @@ foreach (['uploads/program uplod.mp4', 'uploads/program video.mp4', 'uploads/pro
 
 ly_render('public/courses', [
     'pageTitle' => 'Programs',
+    'pageCss' => 'courses',
     'courses' => ly_published_courses(),
     'programVideo' => $programVideo,
 ]);

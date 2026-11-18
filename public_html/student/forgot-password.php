@@ -53,4 +53,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $showReset = !empty($_SESSION['password_reset']) && time() < ((int)$_SESSION['password_reset']['expires']);
-ly_render('student/forgot-password', ['csrf' => $csrf, 'message' => $message, 'success' => $success, 'showReset' => $showReset], null);
+ly_render('student/forgot-password', ['pageTitle' => 'Forgot Password', 'csrf' => $csrf, 'message' => $message, 'success' => $success, 'showReset' => $showReset], 'auth');

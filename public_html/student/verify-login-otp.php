@@ -54,8 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 ly_render('student/verify-login-otp', [
+    'pageTitle' => 'Verify Login OTP',
     'csrf' => $csrf,
     'message' => $message,
     'success' => $success,
     'masked' => ly_first_login_otp_masked_email(),
-], null);
+], 'auth');

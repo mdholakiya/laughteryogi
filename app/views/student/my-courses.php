@@ -16,4 +16,3 @@
 <article class="learning-card"><h2>No purchased programs yet.</h2><a class="button orange" href="../course.php">Explore programs &rarr;</a></article>
 <?php endif; ?>
 </section>
-<style>.my-course-progress-head{display:flex;justify-content:space-between;gap:12px;margin-top:14px;color:#765f4d;font-size:.82rem}.my-course-progress-head strong{color:#70452d;text-align:right}@media(max-width:520px){.my-course-progress-head{align-items:flex-start;flex-direction:column;gap:2px}.my-course-progress-head strong{text-align:left}}</style>

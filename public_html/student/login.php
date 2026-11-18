@@ -50,8 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 ly_render('student/login', [
+    'pageTitle' => 'Student Login',
     'csrf' => $csrf,
     'message' => $message,
     'checkoutPending' => !empty($_SESSION['student_checkout_return']),
     'paymentVerified' => ($_GET['payment'] ?? '') === 'success',
-], null);
+], 'auth');

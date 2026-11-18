@@ -1,1 +1,15 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Login OTP | Laughter Yogi</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0}.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fffaf1}.card{width:min(440px,100%);padding:38px;box-sizing:border-box;background:#fff;border:1px solid #eadfd2;border-radius:24px;text-align:center}.otp{width:100%;box-sizing:border-box;padding:15px;margin:14px 0;border:1px solid #e2d2c1;border-radius:12px;text-align:center;font-size:1.7rem;letter-spacing:.3em}.error{color:#a43a32}.success{color:#287a43}.resend{border:0;background:none;text-decoration:underline;cursor:pointer}</style></head><body class="auth"><main class="card"><span class="eyebrow">Secure first login</span><h1>Check your email.</h1><p>We sent a 6-digit OTP to <strong><?=htmlspecialchars($masked)?></strong>. Valid for 10 minutes.</p><?php if($message):?><p class="error"><?=htmlspecialchars($message)?></p><?php endif;?><?php if($success):?><p class="success"><?=htmlspecialchars($success)?></p><?php endif;?><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input class="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="button orange">Verify & continue →</button></form><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><button class="resend" name="resend" value="1">Resend OTP</button></form><p><a href="login.php">Back to login</a></p></main></body></html>
+<div class="auth-card" style="text-align:center">
+  <span class="eyebrow" style="justify-content:center">Secure first login</span>
+  <h1>Check your email.</h1>
+  <p>We sent a 6-digit OTP to <strong><?= htmlspecialchars($masked) ?></strong>. Valid for 10 minutes.</p>
+  <?php if ($message): ?><p class="alert error"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+  <?php if ($success): ?><p class="alert success"><?= htmlspecialchars($success) ?></p><?php endif; ?>
+  <form method="post" style="display:grid;gap:14px">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+    <label class="visually-hidden" for="otp">6-digit OTP</label>
+    <input class="otp" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button class="btn btn-primary btn-block">Verify &amp; continue →</button>
+  </form>
+  <form method="post"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>"><button class="link-button" name="resend" value="1">Resend OTP</button></form>
+  <p><a href="login.php">Back to login</a></p>
+</div>

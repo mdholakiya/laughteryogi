@@ -1,1 +1,20 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgot Password | Laughter Yogi</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0}.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fffaf1}.card{width:min(430px,100%);padding:38px;box-sizing:border-box;background:#fff;border:1px solid #eadfd2;border-radius:24px;display:grid;gap:13px}.card form{display:grid;gap:13px}.card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:1px solid #eadfd2;border-radius:10px}.error{color:#a43a32}.success{color:#287a43}</style></head><body class="auth"><main class="card"><span class="eyebrow">Password help</span><h1>Reset password.</h1><?php if($message):?><p class="<?=$success?'success':'error'?>"><?=htmlspecialchars($message)?></p><?php endif;?><?php if(!$showReset):?><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><label>Registered email<input type="email" name="email" required></label><button class="button orange" name="send_otp">Send OTP →</button></form><?php else:?><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><label>6-digit OTP<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><label>New password<input type="password" name="new_password" minlength="8" required></label><button class="button orange" name="reset_password">Change password →</button></form><?php endif;?><a href="login.php">Back to login</a></main></body></html>
+<div class="auth-card">
+  <span class="eyebrow">Password help</span>
+  <h1>Reset password.</h1>
+  <?php if ($message): ?><p class="alert <?= $success ? 'success' : 'error' ?>"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+  <?php if (!$showReset): ?>
+  <form method="post" style="display:grid;gap:14px">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+    <label>Registered email<input type="email" name="email" required></label>
+    <button class="btn btn-primary btn-block" name="send_otp">Send OTP →</button>
+  </form>
+  <?php else: ?>
+  <form method="post" style="display:grid;gap:14px">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+    <label>6-digit OTP<input class="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+    <label>New password<input type="password" name="new_password" minlength="8" required></label>
+    <button class="btn btn-primary btn-block" name="reset_password">Change password →</button>
+  </form>
+  <?php endif; ?>
+  <div class="auth-links"><a href="login.php">Back to login</a></div>
+</div>

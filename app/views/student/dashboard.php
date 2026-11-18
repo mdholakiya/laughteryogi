@@ -14,17 +14,3 @@
 <?php if ($open): ?><a class="button orange" href="course-player.php?id=<?= $cid ?>">Open course &rarr;</a><?php else: ?><a class="button orange" href="../payment.php?course_id=<?= $cid ?>">Enroll now &rarr;</a><?php endif; ?></article>
 <?php endforeach; else: ?><article class="learning-card"><h2>No programs available right now</h2><p>Please check again soon.</p></article><?php endif; ?>
 </section>
-<style>
-.portal-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
-.portal-stat{min-height:112px!important;padding:22px 26px!important}
-.portal-stat strong{font-size:2.2rem!important}
-.library-card{position:relative;grid-column:auto!important;min-width:0!important;padding:0 20px 20px!important;overflow:hidden}
-.library-thumb{position:relative;margin:0 -20px 16px!important}
-.library-thumb img{display:block;width:100%;height:145px;object-fit:cover;border-radius:16px 16px 0 0}
-.library-thumb b{position:absolute;right:12px;top:12px;background:#2c211a;color:#fff;padding:7px 11px;border-radius:999px;font-size:.76rem}
-.library-card h2{font-size:1.35rem!important;margin:10px 0 6px!important}.library-card p{font-size:.92rem!important;min-height:40px}
-.course-mini-progress{margin:14px 0;color:#765f4d;font-size:.78rem}.course-mini-progress>div{display:flex;justify-content:space-between;gap:8px}.course-mini-progress strong{color:#70452d}.course-mini-progress i{display:block;height:7px;background:#f2e9df;border-radius:8px;overflow:hidden;margin-top:7px}.course-mini-progress i b{display:block;height:100%;background:#ef7431;border-radius:8px}
-.library-card .button{display:inline-block;margin-top:12px!important;padding:11px 16px!important;font-size:.9rem!important}
-@media(max-width:1050px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-stat:last-of-type{grid-column:span 2}}
-@media(max-width:680px){.portal-grid{grid-template-columns:1fr}.portal-stat:last-of-type{grid-column:auto}.library-thumb img{height:170px}}
-</style>

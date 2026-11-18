@@ -15,4 +15,3 @@
 <label>Confirm new password<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label>
 <button class="button" style="margin-top:20px" type="submit" name="change_password">Update password</button>
 </form>
-<style>.profile-message{margin:0 0 18px;padding:13px 16px;border-radius:12px;font-weight:600}.profile-message.success{background:#e8f4df;color:#2f6b35;border:1px solid #cbe4c0}.profile-message.error{background:#fff0ed;color:#9b352d;border:1px solid #f1c8c2}</style>

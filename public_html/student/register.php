@@ -33,4 +33,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-ly_render('student/register', ['csrf' => $csrf, 'message' => $message], null);
+ly_render('student/register', ['pageTitle' => 'Create Account', 'csrf' => $csrf, 'message' => $message], 'auth');

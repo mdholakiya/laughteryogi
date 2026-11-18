@@ -1,2 +1,12 @@
-<?php $pageTitle='Wellness Journal'; include 'header.php'; $articles=[['blog1.jpeg','Why laughter is a powerful daily ritual','Laughter can be a simple way to soften stress and reconnect with yourself.'],['blog2.jpeg','A 5-minute breath reset for busy days','Try this small pause when life starts to feel too full.'],['blog3.jpeg','How to make wellness feel less like work','Consistency grows when wellbeing is something you look forward to.'],['blog4.jpeg','The science of a genuine smile','What changes in the body when we let ourselves feel joy.'],['blog5.jpeg','Building a calmer morning routine','Begin your day with more intention and less urgency.']]; ?>
-<section class="page-hero"><span class="eyebrow">The wellness journal</span><h1>Gentle ideas for a happier, healthier life.</h1><p>Thoughtful reads on laughter, breathwork, mindfulness and living well.</p></section><section class="section"><div class="container"><div class="article-grid"><?php foreach($articles as $i=>$article): ?><article class="article"><img src="images/<?= $article[0] ?>" alt="<?= htmlspecialchars($article[1]) ?>"><div class="article-body"><span class="eyebrow">Wellness</span><h2><?= htmlspecialchars($article[1]) ?></h2><p><?= htmlspecialchars($article[2]) ?></p><a href="blog-details.php?id=<?= $i+1 ?>">Read article →</a></div></article><?php endforeach; ?></div></div></section><?php include 'footer.php'; ?>
+<?php
+require_once dirname(__DIR__).'/app/bootstrap.php';
+
+$articles = [
+    ['blog1.jpeg','Why laughter is a powerful daily ritual','Laughter can be a simple way to soften stress and reconnect with yourself.'],
+    ['blog2.jpeg','A 5-minute breath reset for busy days','Try this small pause when life starts to feel too full.'],
+    ['blog3.jpeg','How to make wellness feel less like work','Consistency grows when wellbeing is something you look forward to.'],
+    ['blog4.jpeg','The science of a genuine smile','What changes in the body when we let ourselves feel joy.'],
+    ['blog5.jpeg','Building a calmer morning routine','Begin your day with more intention and less urgency.'],
+];
+
+ly_render('public/blog', ['pageTitle' => 'Wellness Journal', 'articles' => $articles]);

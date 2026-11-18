@@ -1,0 +1,1 @@
+<section class="page-hero"><h1>Course not found.</h1></section>

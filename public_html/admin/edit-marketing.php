@@ -1,12 +1,76 @@
 <?php
-session_start();if(empty($_SESSION['admin'])){header('Location:login.php');exit;}require '../config.php';require 'marketing-common.php';ly_marketing_bootstrap($conn);if(empty($_SESSION['admin_csrf']))$_SESSION['admin_csrf']=bin2hex(random_bytes(24));$csrf=$_SESSION['admin_csrf'];$id=(int)($_GET['id']??$_POST['id']??0);$find=mysqli_prepare($conn,'SELECT * FROM marketing_pages WHERE id=? LIMIT 1');mysqli_stmt_bind_param($find,'i',$id);mysqli_stmt_execute($find);$page=mysqli_fetch_assoc(mysqli_stmt_get_result($find));if(!$page){http_response_code(404);exit('Page not found');}$err='';$benefits=json_decode((string)($page['benefits_json']??''),true);if(!is_array($benefits))$benefits=[];
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??'')))$err='Security check failed.';$type=($_POST['page_type']??'')==='live'?'live':'course';$mode=(($_POST['booking_mode']??'paid')==='free')?'free':'paid';$title=trim($_POST['title']??'');$slug=ly_marketing_slug($_POST['slug']??'');$desc=trim($_POST['description']??'');$cid=(int)($_POST['course_id']??0);$price=max(0,(float)($_POST['price']??0));$offer=max(0,(float)($_POST['offer_price']??0));$mins=max(0,(int)($_POST['offer_minutes']??0));$video=$page['video_path'];$newVideo='';$session=trim(str_replace('T',' ',$_POST['session_starts_at']??''));$join=trim($_POST['join_url']??'');$heading=trim($_POST['benefits_heading']??'');$subheading=trim($_POST['benefits_subheading']??'');$newBenefits=[];$uploaded=[];$oldDelete=[];
- if(!$title||!$desc||!$slug||($type==='course'&&!$cid))$err='Please fill all required fields.';elseif($type==='live'&&(!$session||!filter_var($join,FILTER_VALIDATE_URL)||stripos($join,'https://')!==0))$err='Live session needs date/time and a secure HTTPS joining link.';elseif($type==='live'&&$mode==='paid'&&$price<1)$err='Paid live session needs a price of at least ₹1.';
- if(!$err)for($i=1;$i<=4;$i++){$old=$benefits[$i-1]??[];$image=(string)($old['image']??'');if(!empty($_POST['remove_benefit_image_'.$i])){$oldDelete[]=$image;$image='';}$fresh=ly_marketing_upload_image('benefit_image_'.$i,$err);if($fresh){if($image)$oldDelete[]=$image;$image=$fresh;$uploaded[]=$fresh;}$bt=trim($_POST['benefit_title_'.$i]??'');$bd=trim($_POST['benefit_text_'.$i]??'');if($bt||$bd||$image)$newBenefits[]=['title'=>$bt,'text'=>$bd,'image'=>$image];if($err)break;}
- if(!$err&&!empty($_FILES['video'])&&(int)$_FILES['video']['error']!==UPLOAD_ERR_NO_FILE){$newVideo=ly_marketing_upload_video($err);if($newVideo)$video=$newVideo;}
- if(!$err){if($type==='live'&&$mode==='free'){$price=0;$offer=0;$mins=0;}$courseValue=$cid?:null;$sessionValue=$type==='live'?$session:null;$joinValue=$type==='live'?$join:null;$json=json_encode($newBenefits,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);$save=mysqli_prepare($conn,'UPDATE marketing_pages SET slug=?,title=?,description=?,video_path=?,course_id=?,page_type=?,base_price=?,offer_price=?,offer_minutes=?,session_starts_at=?,join_url=?,booking_mode=?,benefits_heading=?,benefits_subheading=?,benefits_json=? WHERE id=?');mysqli_stmt_bind_param($save,'ssssisddissssssi',$slug,$title,$desc,$video,$courseValue,$type,$price,$offer,$mins,$sessionValue,$joinValue,$mode,$heading,$subheading,$json,$id);if(mysqli_stmt_execute($save)){if($newVideo&&!empty($page['video_path']))$oldDelete[]=$page['video_path'];foreach($oldDelete as $file){$base=realpath('../uploads/marketing');$path=realpath('../'.ltrim((string)$file,'/\\'));if($base&&$path&&strncmp($path,$base.DIRECTORY_SEPARATOR,strlen($base.DIRECTORY_SEPARATOR))===0&&is_file($path))@unlink($path);}header('Location:'.($type==='live'?'live-marketing.php':'marketing.php'));exit;}$err='Save failed.';}
- if($err){if($newVideo)@unlink('../'.$newVideo);foreach($uploaded as $file)@unlink('../'.$file);}
+// Admin: edit a course or live marketing page.
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_require_admin();
+$csrf = ly_admin_csrf();
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+
+$page = ly_find_marketing_page($id);
+if (!$page) { http_response_code(404); exit('Page not found'); }
+$err = '';
+$benefits = json_decode((string)($page['benefits_json'] ?? ''), true);
+if (!is_array($benefits)) $benefits = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) $err = 'Security check failed.';
+    $type = ($_POST['page_type'] ?? '') === 'live' ? 'live' : 'course';
+    $mode = ($_POST['booking_mode'] ?? 'paid') === 'free' ? 'free' : 'paid';
+    $title = trim($_POST['title'] ?? '');
+    $slug = ly_marketing_slug($_POST['slug'] ?? '');
+    $desc = trim($_POST['description'] ?? '');
+    $cid = (int)($_POST['course_id'] ?? 0);
+    $price = max(0, (float)($_POST['price'] ?? 0));
+    $offer = max(0, (float)($_POST['offer_price'] ?? 0));
+    $mins = max(0, (int)($_POST['offer_minutes'] ?? 0));
+    $session = trim(str_replace('T', ' ', $_POST['session_starts_at'] ?? ''));
+    $join = trim($_POST['join_url'] ?? '');
+    $video = $page['video_path'];
+    $newVideo = '';
+    $newBenefits = [];
+    $uploaded = [];
+    $oldDelete = [];
+
+    if (!$title || !$desc || !$slug || ($type === 'course' && !$cid)) $err = 'Please fill all required fields.';
+    elseif ($type === 'live' && (!$session || !filter_var($join, FILTER_VALIDATE_URL) || stripos($join, 'https://') !== 0)) $err = 'Live session needs date/time and a secure HTTPS joining link.';
+    elseif ($type === 'live' && $mode === 'paid' && $price < 1) $err = 'Paid live session needs a price of at least ₹1.';
+
+    // Benefit photos: keep, remove or replace each slot.
+    if (!$err) for ($i = 1; $i <= 4; $i++) {
+        $image = (string)($benefits[$i - 1]['image'] ?? '');
+        if (!empty($_POST['remove_benefit_image_'.$i])) { $oldDelete[] = $image; $image = ''; }
+        $fresh = ly_marketing_upload_image('benefit_image_'.$i, $err);
+        if ($fresh) { if ($image) $oldDelete[] = $image; $image = $fresh; $uploaded[] = $fresh; }
+        $bt = trim($_POST['benefit_title_'.$i] ?? '');
+        $bd = trim($_POST['benefit_text_'.$i] ?? '');
+        if ($bt || $bd || $image) $newBenefits[] = ['title' => $bt, 'text' => $bd, 'image' => $image];
+        if ($err) break;
+    }
+    if (!$err && !empty($_FILES['video']) && (int)$_FILES['video']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $newVideo = ly_marketing_upload_video($err);
+        if ($newVideo) $video = $newVideo;
+    }
+
+    if (!$err) {
+        if ($type === 'live' && $mode === 'free') { $price = 0; $offer = 0; $mins = 0; }
+        $saved = ly_save_marketing_page([
+            'slug' => $slug, 'title' => $title, 'description' => $desc, 'video_path' => $video,
+            'course_id' => $cid ?: null, 'page_type' => $type, 'base_price' => $price, 'offer_price' => $offer, 'offer_minutes' => $mins,
+            'session_starts_at' => $type === 'live' ? $session : null, 'join_url' => $type === 'live' ? $join : null, 'booking_mode' => $mode,
+            'benefits_heading' => trim($_POST['benefits_heading'] ?? ''), 'benefits_subheading' => trim($_POST['benefits_subheading'] ?? ''),
+            'benefits_json' => json_encode($newBenefits, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ], $id);
+        if ($saved) {
+            if ($newVideo && !empty($page['video_path'])) $oldDelete[] = $page['video_path'];
+            foreach ($oldDelete as $file) ly_delete_marketing_file($file);
+            ly_redirect($type === 'live' ? 'live-marketing.php' : 'marketing.php');
+        }
+        $err = 'Save failed.';
+    }
+    if ($err) {
+        if ($newVideo) ly_delete_marketing_file($newVideo);
+        foreach ($uploaded as $file) ly_delete_marketing_file($file);
+    }
 }
-$courses=@mysqli_query($conn,'SELECT id,title FROM courses ORDER BY title');while(count($benefits)<4)$benefits[]=['title'=>'','text'=>'','image'=>''];
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Marketing Page</title><link rel="stylesheet" href="css/admin.css"><style>.mf{display:grid;grid-template-columns:1fr 1fr;gap:15px}.mf input,.mf textarea,.mf select{width:100%;padding:14px;border:1px solid #e3d5c7;border-radius:12px;font:inherit;box-sizing:border-box}.full{grid-column:1/-1}.bad{padding:12px;background:#fff0ed;color:#a53a27;border-radius:10px}.benefit-editor{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.benefit-box{padding:16px;border:1px solid #ead8c8;border-radius:16px;background:#fffaf5}.benefit-box input,.benefit-box textarea{margin-top:8px}.benefit-preview{width:100%;height:120px;object-fit:cover;border-radius:10px}.remove{display:flex;align-items:center;gap:7px;margin-top:8px}.remove input{width:auto}@media(max-width:700px){.mf,.benefit-editor{grid-template-columns:1fr}.full{grid-column:auto}}</style></head><body><?php include'sidebar.php';?><main class="main"><header class="topbar"><h2>Edit Marketing Page</h2></header><section class="content"><div class="table-box"><?php if($err):?><p class="bad"><?=htmlspecialchars($err)?></p><?php endif;?><form class="mf" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input type="hidden" name="id" value="<?=$id?>"><input type="hidden" name="page_type" value="<?=htmlspecialchars($page['page_type'])?>"><div><?=($page['page_type']==='live')?'Live session':'Course page'?></div><select name="booking_mode" id="mode"><option value="paid"<?=($page['booking_mode']??'paid')==='paid'?' selected':''?>>Paid booking</option><option value="free"<?=($page['booking_mode']??'paid')==='free'?' selected':''?>>Free registration</option></select><input name="title" value="<?=htmlspecialchars($page['title'])?>" required><input name="slug" value="<?=htmlspecialchars($page['slug'])?>" required><textarea class="full" name="description" rows="6" required><?=htmlspecialchars($page['description'])?></textarea><select name="course_id" id="course"><option value="">Select related course</option><?php if($courses)while($c=mysqli_fetch_assoc($courses)):?><option value="<?=$c['id']?>"<?=((int)$page['course_id']===(int)$c['id'])?' selected':''?>><?=htmlspecialchars($c['title'])?></option><?php endwhile;?></select><input id="price" name="price" type="number" min="0" step="0.01" value="<?=htmlspecialchars($page['base_price'])?>" placeholder="Normal price ₹"><input id="offer" name="offer_price" type="number" min="0" step="0.01" value="<?=htmlspecialchars($page['offer_price'])?>" placeholder="Offer price ₹"><input id="minutes" name="offer_minutes" type="number" min="1" max="1440" value="<?=htmlspecialchars($page['offer_minutes'])?>" placeholder="Offer minutes"><input id="session" name="session_starts_at" type="datetime-local" value="<?=!empty($page['session_starts_at'])?htmlspecialchars(date('Y-m-d\TH:i',strtotime($page['session_starts_at']))):''?>"><input id="join" name="join_url" type="url" value="<?=htmlspecialchars($page['join_url']??'')?>" placeholder="Private HTTPS joining link"><div class="full">Current video: <?=htmlspecialchars(basename($page['video_path']))?></div><input class="full" type="file" name="video" accept="video/mp4,video/webm"><input name="benefits_heading" value="<?=htmlspecialchars($page['benefits_heading']??'Everything you need to begin.')?>" placeholder="Premium section heading"><input name="benefits_subheading" value="<?=htmlspecialchars($page['benefits_subheading']??'')?>" placeholder="Premium section subheading"><div class="full benefit-editor"><?php for($i=1;$i<=4;$i++):$b=$benefits[$i-1];?><div class="benefit-box"><strong>Premium card <?=$i?></strong><?php if(!empty($b['image'])):?><img class="benefit-preview" src="../<?=htmlspecialchars($b['image'])?>"><label class="remove"><input type="checkbox" name="remove_benefit_image_<?=$i?>" value="1"> Remove current photo</label><?php endif;?><input name="benefit_title_<?=$i?>" value="<?=htmlspecialchars($b['title']??'')?>" placeholder="Card title"><textarea name="benefit_text_<?=$i?>" rows="3" placeholder="Short description"><?=htmlspecialchars($b['text']??'')?></textarea><input type="file" name="benefit_image_<?=$i?>" accept="image/jpeg,image/png,image/webp"></div><?php endfor;?></div><button class="btn btn-blue full">Save changes</button></form></div></section></main><script>var live=<?=json_encode($page['page_type']==='live')?>;function fields(){var free=live&&mode.value==='free';course.required=!live;course.disabled=live;mode.disabled=!live;session.required=live;join.required=live;price.disabled=free;offer.disabled=free;minutes.disabled=free}mode.onchange=fields;fields();</script></body></html>
+
+while (count($benefits) < 4) $benefits[] = ['title' => '', 'text' => '', 'image' => ''];
+ly_render('admin/edit-marketing', ['csrf' => $csrf, 'id' => $id, 'page' => $page, 'err' => $err, 'benefits' => $benefits, 'courses' => ly_course_options()], null);

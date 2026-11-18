@@ -45,7 +45,6 @@ function ly_razorpay_request(string $method, string $path, ?array $payload = nul
     $body = curl_exec($curl);
     $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
     $error = curl_error($curl);
-    curl_close($curl);
     $decoded = is_string($body) ? json_decode($body, true) : null;
     if ($status < 200 || $status >= 300 || !is_array($decoded)) {
         $message = is_array($decoded) ? (string)($decoded['error']['description'] ?? 'Razorpay request failed.') : ($error ?: 'Razorpay request failed.');

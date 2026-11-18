@@ -32,10 +32,11 @@ $whatsapp = 'https://wa.me/919909925133';
     <div class="hero-grid">
       <div>
         <span class="eyebrow">A lighter way to live</span>
-        <h1>Make space for <span class="scribble">joy</span>, one laugh at a time.</h1>
+        <h1><span class="w" style="--i:0">Make</span> <span class="w" style="--i:1">space</span> <span class="w" style="--i:2">for</span> <span class="w" style="--i:3"><span class="scribble">joy</span>,</span> <span class="w" style="--i:4">one</span> <span class="w" style="--i:5">laugh</span> <span class="w" style="--i:6">at</span> <span class="w" style="--i:7">a</span> <span class="w" style="--i:8">time.</span></h1>
         <p class="lead">Laughter yoga, conscious breathwork and simple daily rituals for a calmer mind, brighter energy and a more connected life.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" type="button" data-open-camp>Join the free Sunday class →</button>
+          <svg class="hero-arrow doodle-draw reveal" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M112 10C80 0 40 6 20 40M20 40l-3-15M20 40l14-5"/></svg>
+          <button class="btn btn-primary btn-pulse" type="button" data-open-camp>Join the free Sunday class →</button>
           <a class="btn btn-whatsapp" href="<?= $whatsapp ?>" target="_blank" rel="noopener">Join us on WhatsApp</a>
         </div>
         <p class="hero-note"><span class="dot"></span>No yoga experience needed · Join from your phone</p>
@@ -49,10 +50,10 @@ $whatsapp = 'https://wa.me/919909925133';
       </div>
     </div>
     <div class="trust">
-      <div><strong>10,000+</strong><span>joyful lives, online &amp; offline</span></div>
-      <div><strong>10+ yrs</strong><span>of practice</span></div>
-      <div><strong>100+</strong><span>live workshops</span></div>
-      <div><strong>4.9/5</strong><span>community love · 2+ countries</span></div>
+      <div><strong data-count="10000" data-suffix="+">10,000+</strong><span>joyful lives, online &amp; offline</span></div>
+      <div><strong data-count="10" data-suffix="+ yrs">10+ yrs</strong><span>of practice</span></div>
+      <div><strong data-count="100" data-suffix="+">100+</strong><span>live workshops</span></div>
+      <div><strong data-count="4.9" data-decimals="1" data-suffix="/5">4.9/5</strong><span>community love · 2+ countries</span></div>
     </div>
   </div>
 </section>
@@ -183,7 +184,7 @@ $whatsapp = 'https://wa.me/919909925133';
 <!-- 6. Benefits -->
 <section class="section" style="background:var(--paper)">
   <div class="shell">
-    <div class="section-head center"><span class="eyebrow">Feel the difference</span><h2>Little shifts that support a fuller life.</h2></div>
+    <div class="section-head center"><span class="eyebrow">Feel the difference</span><h2>Little shifts that support a fuller life. <svg class="spark doodle-draw reveal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M24 6v10M24 32v10M6 24h10M32 24h10M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg></h2></div>
     <div class="benefits">
       <?php foreach ($benefits as [$icon, $title, $text]): ?>
       <div class="benefit reveal">
@@ -200,7 +201,7 @@ $whatsapp = 'https://wa.me/919909925133';
 <!-- 7. Testimonials -->
 <section class="section">
   <div class="shell">
-    <div class="section-head"><span class="eyebrow">From our community</span><h2>“I started smiling before I even realised it.”</h2><p class="muted">Small moments of joy can become a powerful way to care for yourself.</p></div>
+    <div class="section-head"><span class="eyebrow">From our community</span><h2>“I started smiling before I even realised it.” <svg class="spark doodle-draw reveal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M24 6v10M24 32v10M6 24h10M32 24h10M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg></h2><p class="muted">Small moments of joy can become a powerful way to care for yourself.</p></div>
     <div class="quotes">
       <?php foreach ($testimonials as [$photo, $name, $role, $text]): ?>
       <figure class="quote reveal" style="margin:0">

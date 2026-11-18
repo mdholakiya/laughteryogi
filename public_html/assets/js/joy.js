@@ -6,6 +6,27 @@
   document.documentElement.classList.add('js');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---------- Laugh-burst: "ha", "ho", smiles and marigolds fly out of an element ----------
+  var BURST = ['ha', 'ho', 'he', 'ha ha', '😄', '🌼', '😂', 'HA!', '🌼'];
+  function laughBurst(el, count) {
+    if (reduceMotion || !el) return;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (var i = 0; i < (count || 14); i++) {
+      var s = document.createElement('span'), angle = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 110;
+      s.className = 'burst';
+      s.textContent = BURST[Math.floor(Math.random() * BURST.length)];
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      s.style.fontSize = (1 + Math.random() * .9) + 'rem';
+      s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(angle) * dist - 40 + 'px');
+      s.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
+      s.style.animationDelay = (i * 18) + 'ms';
+      document.body.appendChild(s);
+      setTimeout(function (n) { return function () { n.remove(); }; }(s), 1500);
+    }
+  }
+
   // ---------- Header: mobile menu + border on scroll ----------
   var toggle = $('.menu-toggle'), links = $('#navLinks'), header = $('#siteHeader');
   if (toggle && links) toggle.addEventListener('click', function () {
@@ -54,6 +75,7 @@
           if (!res.ok || !res.data.ok) throw new Error(res.data.message || 'Registration could not be completed.');
           status.className = 'form-status success';
           status.textContent = res.data.message;
+          laughBurst(button, 18);
           form.reset();
         })
         .catch(function (err) {
@@ -78,6 +100,7 @@
           note.className = 'thank-you-toast';
           note.textContent = res.data.message || 'Thank you — we at Laughter Yogi will connect with you soon.';
           document.body.appendChild(note);
+          laughBurst(btn, 12);
           f.reset();
           setTimeout(function () { note.remove(); }, 4500);
         })
@@ -173,6 +196,7 @@
       if (a) setTimeout(function () { a.pause(); }, 800);
       if (navigator.vibrate) navigator.vibrate([200]);
       for (var i = 0; i < 8; i++) setTimeout(function () { spawnHa(1); }, i * 90);
+      laughBurst(hold, 22);
       result.classList.add('show');
     }
     hold.addEventListener('pointerdown', begin);
@@ -205,16 +229,25 @@
     } catch (e) {}
     var pad = function (n) { return String(n).padStart(2, '0'); };
     var els = { d: $('#cdDays'), h: $('#cdHours'), m: $('#cdMins'), s: $('#cdSecs') };
+    // Changed digits flip like a clock.
+    function setDigit(el, value) {
+      value = String(value);
+      if (el.textContent === value) return;
+      el.textContent = value;
+      el.classList.remove('tick');
+      void el.offsetWidth;
+      el.classList.add('tick');
+    }
     function tick() {
       var now = Date.now();
       if (now >= target + CLASS_MS) target = nextClass(now);
       var live = now >= target && now < target + CLASS_MS;
       cd.classList.toggle('is-live', live);
       var left = Math.max(0, target - now) / 1000;
-      els.d.textContent = Math.floor(left / 86400);
-      els.h.textContent = pad(Math.floor(left % 86400 / 3600));
-      els.m.textContent = pad(Math.floor(left % 3600 / 60));
-      els.s.textContent = pad(Math.floor(left % 60));
+      setDigit(els.d, Math.floor(left / 86400));
+      setDigit(els.h, pad(Math.floor(left % 86400 / 3600)));
+      setDigit(els.m, pad(Math.floor(left % 3600 / 60)));
+      setDigit(els.s, pad(Math.floor(left % 60)));
     }
     tick();
     setInterval(tick, 1000);
@@ -240,13 +273,53 @@
     });
   }
 
-  // ---------- Gentle reveal on scroll ----------
-  var reveals = $$('.reveal');
+  // ---------- Numbers count up when they come into view ----------
+  function countUp(el) {
+    var end = parseFloat(el.getAttribute('data-count')), decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    var suffix = el.getAttribute('data-suffix') || '', startTime = null, duration = 1400;
+    function step(now) {
+      if (!startTime) startTime = now;
+      var p = Math.min((now - startTime) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (end * eased).toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---------- Gentle reveal on scroll (cards in a row appear one after another) ----------
+  var reveals = $$('.reveal'), counters = $$('[data-count]');
+  reveals.forEach(function (el) {
+    var siblings = $$(':scope > .reveal', el.parentNode);
+    var index = siblings.indexOf(el);
+    if (index > 0) el.style.transitionDelay = Math.min(index, 6) * 90 + 'ms';
+  });
   if ('IntersectionObserver' in window && !reduceMotion) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        if (el.hasAttribute('data-count')) countUp(el); else el.classList.add('in');
+        io.unobserve(el);
+        // Once revealed, hand hover effects back to the element's own transitions.
+        if (!el.classList.contains('doodle-draw') && !el.hasAttribute('data-count')) setTimeout(function () {
+          el.classList.remove('reveal', 'in');
+          el.style.transitionDelay = '';
+        }, 1400);
+      });
     }, { rootMargin: '0px 0px -8% 0px' });
     reveals.forEach(function (el) { io.observe(el); });
+    counters.forEach(function (el) { io.observe(el); });
+    // Safety net: anything on screen that the observer missed is shown anyway.
+    var sweep = function () {
+      $$('.reveal:not(.in)').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+      });
+    };
+    window.addEventListener('load', function () { setTimeout(sweep, 400); });
+    setTimeout(sweep, 2500);
+    var swept = false;
+    window.addEventListener('scroll', function () { if (swept) return; swept = true; requestAnimationFrame(function () { sweep(); swept = false; }); }, { passive: true });
   } else {
     reveals.forEach(function (el) { el.classList.add('in'); });
   }

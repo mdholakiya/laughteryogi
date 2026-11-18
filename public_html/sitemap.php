@@ -8,6 +8,7 @@ $urls=array(
     array('https://laughteryogi.in/course','0.9'),
     array('https://laughteryogi.in/blog','0.7'),
     array('https://laughteryogi.in/contact','0.7'),
+    array('https://laughteryogi.in/corporate','0.7'),
     array('https://laughteryogi.in/privacy-policy','0.3'),
     array('https://laughteryogi.in/terms-conditions','0.3'),
     array('https://laughteryogi.in/refund-policy','0.3')

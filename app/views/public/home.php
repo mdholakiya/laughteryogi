@@ -25,6 +25,7 @@ $testimonials = [
     ['t3.jpeg', 'Yashika Goidani', 'Wellness workshop student', 'I joined for stress relief and found a joyful community. My confidence and sleep have both improved.'],
 ];
 $whatsapp = 'https://wa.me/919909925133';
+$moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 => ['🙂', 'Good'], 5 => ['😄', 'Great']];
 ?>
 <!-- 1. Hero -->
 <section class="hero">
@@ -61,18 +62,39 @@ $whatsapp = 'https://wa.me/919909925133';
 <!-- 2. Hold to laugh -->
 <section class="section" style="padding-top:20px">
   <div class="shell">
-    <div class="laugh reveal" id="laughBox">
+    <div class="laugh reveal" id="laughBox" data-token="<?= ly_e($publicFormToken) ?>">
       <div class="laugh-ha" id="laughHa" aria-hidden="true"></div>
       <div>
         <span class="eyebrow">Try it right now</span>
         <h2>Laughter is contagious. Feel it in 10 seconds.</h2>
         <p>Press and hold the button. Let the laugh grow — and notice your face start to smile on its own.</p>
         <p class="laugh-science">Research suggests that simply hearing laughter prepares our face to smile, and laughing together can lift mood and ease stress.</p>
+
+        <!-- Mood check: before (optional) and after -->
+        <div class="mood" id="moodBefore">
+          <p class="mood-q">First, how do you feel right now? <small>(optional)</small></p>
+          <div class="mood-faces" role="group" aria-label="Mood before">
+            <?php foreach ($moods as $value => [$face, $label]): ?><button type="button" data-mood="<?= $value ?>" aria-label="<?= $label ?>"><?= $face ?></button><?php endforeach; ?>
+          </div>
+        </div>
+
         <div class="laugh-result" id="laughResult" role="status">
           <p style="color:#fff;font-weight:700;font-size:1.2rem">🎉 You just did your first laughter exercise!</p>
+          <div class="mood" id="moodAfter" hidden>
+            <p class="mood-q">And how do you feel now?</p>
+            <div class="mood-faces" role="group" aria-label="Mood after">
+              <?php foreach ($moods as $value => [$face, $label]): ?><button type="button" data-mood="<?= $value ?>" aria-label="<?= $label ?>"><?= $face ?></button><?php endforeach; ?>
+            </div>
+          </div>
+          <p class="mood-lift" id="moodLift" hidden></p>
           <p>Imagine 45 minutes of this with a warm group. Join Dip this Sunday — it's free.</p>
           <button class="btn btn-primary" type="button" data-open-camp>Reserve my free seat →</button>
         </div>
+
+        <p class="laugh-count" id="laughCount"><span>🌼</span> <b id="laughCountNum"><?= number_format($laughsThisWeek) ?></b> laughs shared this week<?php if ($moodAverage): ?> · visitors feel <b>+<?= $moodAverage['lift'] ?></b> happier on average<?php endif; ?>
+          <button type="button" class="how" aria-describedby="laughHow">how we count?</button>
+          <span class="how-tip" id="laughHow" role="tooltip">Each completed Hold-to-Laugh and daily joy check-in on this site (once per visitor), plus people who joined last Sunday's live class.</span>
+        </p>
       </div>
       <button class="hold" id="holdButton" type="button" aria-describedby="laughResult">
         <span class="hold-inner"><b id="holdLabel">Hold me</b><small id="holdHint">for 10 seconds</small></span>
@@ -104,6 +126,28 @@ $whatsapp = 'https://wa.me/919909925133';
           <div><b id="cdSecs">00</b><span>Secs</span></div>
         </div>
         <div class="live-badge"><i></i> LIVE NOW — the class has started. Join us!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21-day joy challenge (progress saved on the visitor's phone, no login) -->
+<section class="section" style="padding-top:0">
+  <div class="shell">
+    <div class="streak reveal" id="streak">
+      <div class="streak-copy">
+        <span class="eyebrow">21-Day Joy Challenge</span>
+        <h2>Laugh a little every day. Watch your garden bloom.</h2>
+        <p class="muted">Laugh for a minute or two each day — on your own, with family, or with us on Sunday. Tap the button and a marigold blooms. Small daily joy becomes a habit in 21 days.</p>
+        <div class="streak-actions">
+          <button class="btn btn-primary" type="button" id="streakButton">😄 I laughed today</button>
+          <a class="btn btn-ghost" href="<?= $whatsapp ?>?text=<?= rawurlencode('Hi Laughter Yogi! I started the 21-Day Joy Challenge. Please send me a gentle daily reminder 🌼') ?>" target="_blank" rel="noopener">🔔 Daily reminder on WhatsApp</a>
+        </div>
+        <p class="streak-status" id="streakStatus" role="status">Day 0 of 21 — your first marigold is waiting.</p>
+        <div class="streak-milestone" id="streakMilestone" hidden></div>
+      </div>
+      <div class="garden" id="garden" aria-label="Your joy garden">
+        <?php for ($day = 1; $day <= 21; $day++): ?><span class="bud" data-day="<?= $day ?>"><i><?= $day ?></i></span><?php endfor; ?>
       </div>
     </div>
   </div>
@@ -152,7 +196,7 @@ $whatsapp = 'https://wa.me/919909925133';
           <span class="pill team">For teams</span>
           <h3>Corporate Wellness</h3>
           <p>Bring more energy, connection and ease to your workplace.</p>
-          <div class="card-foot"><span class="meta">Custom sessions</span><a class="btn btn-ghost" href="contact.php">Enquire →</a></div>
+          <div class="card-foot"><span class="meta">Custom sessions</span><a class="btn btn-ghost" href="corporate.php">Plan a session →</a></div>
         </div>
       </article>
     </div>

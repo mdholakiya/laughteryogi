@@ -11,7 +11,7 @@
       <div class="info-item"><span aria-hidden="true">💬</span><div><b>WhatsApp</b><a href="https://wa.me/919909925133" target="_blank" rel="noopener">+91 99099 25133</a></div></div>
       <div class="info-item"><span aria-hidden="true">✉️</span><div><b>Email</b><a href="mailto:info@laughteryogi.in">info@laughteryogi.in</a></div></div>
       <div class="info-item"><span aria-hidden="true">📍</span><div><b>Based in</b>Surat, Gujarat · Sessions worldwide</div></div>
-      <div class="info-item"><span aria-hidden="true">🏢</span><div><b>For companies &amp; schools</b>Choose “Corporate wellness” in the form and we will plan a session for your team.</div></div>
+      <div class="info-item"><span aria-hidden="true">🏢</span><div><b>For companies &amp; schools</b><a href="corporate.php">See team session formats →</a></div></div>
       <a class="btn btn-whatsapp btn-block" style="margin-top:18px;color:#fff" href="https://wa.me/919909925133" target="_blank" rel="noopener">Chat on WhatsApp</a>
     </aside>
 

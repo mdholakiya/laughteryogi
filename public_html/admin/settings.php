@@ -4,7 +4,7 @@ require_once dirname(__DIR__, 2).'/app/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 
-$defaults = ['event_starts_at' => '', 'event_title' => 'Free Online Laughter Yoga Workshop', 'event_details' => '8:00 AM IST · Live on Zoom · Beginner-friendly', 'event_enabled' => '0'];
+$defaults = ['event_starts_at' => '', 'event_title' => 'Free Online Laughter Yoga Workshop', 'event_details' => '8:00 AM IST · Live on Zoom · Beginner-friendly', 'event_enabled' => '0', 'sunday_attendance' => '0'];
 $notice = '';
 $error = '';
 
@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ly_save_settings(['event_starts_at' => $starts, 'event_title' => $title, 'event_details' => $details, 'event_enabled' => $enabled]);
             $notice = 'Homepage event updated successfully.';
         }
+        // Laughs counter: saved even if the event fields have an error.
+        if (isset($_POST['sunday_attendance'])) ly_save_settings(['sunday_attendance' => (string) max(0, min(100000, (int)$_POST['sunday_attendance']))]);
     }
 }
 

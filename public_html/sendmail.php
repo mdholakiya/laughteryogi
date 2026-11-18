@@ -28,6 +28,13 @@ $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
 $phone = trim($_POST['phone'] ?? '');
 $subject = trim($_POST['subject'] ?? 'Website enquiry');
 $message = trim($_POST['message'] ?? '');
+// Corporate enquiry form sends a few extra details; keep them with the message.
+$extra = [];
+foreach (['company' => 'Company', 'team_size' => 'Team size', 'session_mode' => 'Session'] as $field => $label) {
+    $value = trim((string)($_POST[$field] ?? ''));
+    if ($value !== '') $extra[] = $label.': '.substr($value, 0, 120);
+}
+if ($extra) $message = implode("\n", $extra).($message !== '' ? "\n\n".$message : '');
 $isNewsletter = stripos($subject, 'newsletter') !== false;
 
 if (!$email) $respond(false, 'Please enter a valid email address.', 422);

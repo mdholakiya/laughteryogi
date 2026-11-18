@@ -4,7 +4,7 @@
 $publicFormToken = ly_public_form_token();
 $currentFile = basename((string)($_SERVER['PHP_SELF'] ?? 'index.php'));
 $whatsapp = 'https://wa.me/919909925133';
-$nav = ['index.php' => 'Home', 'about.php' => 'Our Story', 'course.php' => 'Programs', 'blog.php' => 'Journal', 'contact.php' => 'Contact'];
+$nav = ['index.php' => 'Home', 'about.php' => 'Our Story', 'course.php' => 'Programs', 'corporate.php' => 'For Teams', 'blog.php' => 'Journal', 'contact.php' => 'Contact'];
 
 // SEO: per-page description, canonical URL and organisation schema.
 $seoDescriptions = [

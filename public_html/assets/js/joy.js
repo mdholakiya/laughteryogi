@@ -151,7 +151,8 @@
       haLayer.appendChild(s);
       setTimeout(function () { s.remove(); }, 1700);
     }
-    function frame(now) {
+    function frame() {
+      var now = performance.now();
       var p = Math.min((now - start) / HOLD_MS, 1);
       hold.style.setProperty('--p', p.toFixed(3));
       var secs = Math.ceil((HOLD_MS - (now - start)) / 1000);
@@ -198,13 +199,94 @@
       for (var i = 0; i < 8; i++) setTimeout(function () { spawnHa(1); }, i * 90);
       laughBurst(hold, 22);
       result.classList.add('show');
+      if (moodBefore) $('#moodAfter').hidden = false; else sendLaugh('hold');
     }
+
+    // Mood check: optional "before", then "after" once the laugh is done.
+    var moodBefore = 0;
+    function pickMood(group, onPick) {
+      $$('[data-mood]', group).forEach(function (b) {
+        b.addEventListener('click', function () {
+          $$('[data-mood]', group).forEach(function (x) { x.classList.remove('picked'); });
+          b.classList.add('picked');
+          onPick(parseInt(b.getAttribute('data-mood'), 10));
+        });
+      });
+    }
+    if ($('#moodBefore')) pickMood($('#moodBefore'), function (v) { moodBefore = v; });
+    if ($('#moodAfter')) pickMood($('#moodAfter'), function (after) {
+      var lift = after - moodBefore, out = $('#moodLift');
+      out.textContent = lift > 0 ? '🌼 You feel +' + lift + ' happier than 10 seconds ago!'
+        : lift === 0 ? 'Same as before — that is okay. Laughter works best with a group. Try it with us on Sunday!'
+        : 'Thank you for being honest. A full group session usually lifts the mood much more.';
+      out.hidden = false;
+      $('#moodAfter').hidden = true;
+      sendLaugh('hold', moodBefore, after);
+    });
+
     hold.addEventListener('pointerdown', begin);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { hold.addEventListener(ev, stop); });
     hold.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     // Keyboard: hold Space / Enter.
     hold.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) begin(e); });
     hold.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  }
+
+  // ---------- Honest laughs counter (laugh-event.php counts once per visitor) ----------
+  var laughBox = $('#laughBox');
+  function sendLaugh(kind, before, after) {
+    if (!laughBox) return;
+    var body = new FormData();
+    body.append('form_token', laughBox.getAttribute('data-token') || '');
+    body.append('kind', kind);
+    if (before && after) { body.append('mood_before', before); body.append('mood_after', after); }
+    fetch('laugh-event.php', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var num = $('#laughCountNum');
+        if (data.ok && num) num.textContent = Number(data.laughs).toLocaleString('en-IN');
+      })
+      .catch(function () {});
+  }
+
+  // ---------- 21-day joy challenge (saved on this phone only) ----------
+  var garden = $('#garden');
+  if (garden) {
+    var KEY = 'lyJoyStreak', streakBtn = $('#streakButton'), statusEl = $('#streakStatus'), milestone = $('#streakMilestone');
+    var today = new Date(), todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    var days = [];
+    try { days = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { days = []; }
+    if (!Array.isArray(days)) days = [];
+
+    function render(justAdded) {
+      var count = Math.min(days.length, 21), done = days.indexOf(todayKey) !== -1;
+      $$('.bud', garden).forEach(function (bud, i) {
+        bud.classList.toggle('bloom', i < count);
+        bud.classList.toggle('new', justAdded && i === count - 1);
+        bud.classList.toggle('today', !done && i === count && count < 21);
+      });
+      statusEl.textContent = count >= 21 ? '🎉 21 of 21 — your joy garden is in full bloom!'
+        : count === 0 ? 'Day 0 of 21 — your first marigold is waiting.'
+        : 'Day ' + count + ' of 21' + (done ? ' — lovely! Come back tomorrow for the next marigold.' : ' — keep going!');
+      streakBtn.disabled = done || count >= 21;
+      streakBtn.textContent = done ? '✓ Done for today' : '😄 I laughed today';
+      if (count >= 21) {
+        milestone.innerHTML = '<p><b>You did it — 21 days of joy!</b> Share the happiness and keep the practice going with Dip.</p><a class="btn btn-primary" href="course.php">Continue with a course →</a>';
+        milestone.hidden = false;
+      } else if (count >= 7) {
+        milestone.innerHTML = '<p><b>One week of daily laughter! 🌼</b> Ready to go deeper? The 21-Day Laughter Reset guides you every day.</p><a class="btn btn-primary" href="course.php">See the 21-Day Reset →</a>';
+        milestone.hidden = false;
+      }
+    }
+    streakBtn.addEventListener('click', function () {
+      if (days.indexOf(todayKey) !== -1) return;
+      days.push(todayKey);
+      try { localStorage.setItem(KEY, JSON.stringify(days)); } catch (e) {}
+      render(true);
+      laughBurst(streakBtn, 14);
+      sendLaugh('streak');
+    });
+    render(false);
   }
 
   // ---------- Sunday 8:00 AM IST countdown ----------
@@ -331,4 +413,32 @@
   if (!video || video.closest('.marketing-video')) return;
   video.volume = 1;
   video.addEventListener('play', function () { video.muted = false; video.volume = 1; });
+})();
+
+// Corporate page: suggest a session format from team size and place.
+(function () {
+  var range = document.getElementById('teamSize');
+  if (!range) return;
+  var out = document.getElementById('teamSizeOut'), tip = document.getElementById('plannerTip');
+  var sizeField = document.getElementById('teamSizeField'), modeField = document.getElementById('sessionModeField');
+  var mode = 'online';
+  function suggest() {
+    var n = parseInt(range.value, 10), text;
+    out.textContent = n;
+    sizeField.value = n;
+    modeField.value = mode === 'online' ? 'Online' : 'At our office';
+    if (n <= 30) text = '<b>Team Workshop (45–60 min)</b> — perfect size for everyone to laugh together and join in the games.';
+    else if (n <= 120) text = '<b>Team Workshop</b> or a <b>Laugh Break</b> before a big meeting — Dip keeps the energy high for the whole room.';
+    else text = '<b>Laugh Break (15–20 min)</b> at a town hall or event, or a <b>Monthly Joy Program</b> run team by team.';
+    tip.innerHTML = text + (mode === 'online' ? ' Works smoothly on Zoom or Google Meet.' : ' We come to your office in Surat or travel for larger events.');
+  }
+  range.addEventListener('input', suggest);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (x) { x.classList.toggle('is-on', x === b); });
+      suggest();
+    });
+  });
+  suggest();
 })();

@@ -7,6 +7,4 @@ ly_render('public/home', [
     'pageTitle' => 'Laughter Yoga Courses & Live Classes',
     'showNextProgram' => $nextProgram !== null,
     'nextProgram' => $nextProgram ?? ['date' => '', 'month' => '', 'title' => '', 'details' => ''],
-    'laughsThisWeek' => ly_laughs_this_week(),
-    'moodAverage' => ly_mood_average(),
 ]);

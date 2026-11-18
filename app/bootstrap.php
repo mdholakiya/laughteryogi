@@ -26,4 +26,3 @@ require_once __DIR__.'/repositories/marketing.php';
 require_once __DIR__.'/repositories/users.php';
 require_once __DIR__.'/repositories/learning.php';
 require_once __DIR__.'/repositories/payments.php';
-require_once __DIR__.'/repositories/joy.php';

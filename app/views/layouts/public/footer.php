@@ -13,7 +13,7 @@
     </div>
     <div>
       <h3>Explore</h3>
-      <a href="about.php">Our story</a><a href="course.php">Programs</a><a href="blog.php">Wellness journal</a><a href="corporate.php">Corporate &amp; schools</a>
+      <a href="about.php">Our story</a><a href="course.php">Programs</a><a href="blog.php">Wellness journal</a><a href="contact.php">Events</a>
     </div>
     <div>
       <h3>Support</h3>

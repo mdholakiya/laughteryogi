@@ -25,7 +25,6 @@ $testimonials = [
     ['t3.jpeg', 'Yashika Goidani', 'Wellness workshop student', 'I joined for stress relief and found a joyful community. My confidence and sleep have both improved.'],
 ];
 $whatsapp = 'https://wa.me/919909925133';
-$moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 => ['🙂', 'Good'], 5 => ['😄', 'Great']];
 ?>
 <!-- 1. Hero -->
 <section class="hero">
@@ -37,8 +36,8 @@ $moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 =
         <p class="lead">Laughter yoga, conscious breathwork and simple daily rituals for a calmer mind, brighter energy and a more connected life.</p>
         <div class="hero-actions">
           <svg class="hero-arrow doodle-draw reveal" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M112 10C80 0 40 6 20 40M20 40l-3-15M20 40l14-5"/></svg>
-          <button class="btn btn-primary btn-pulse" type="button" data-open-camp>Join the free Sunday class →</button>
-          <a class="btn btn-whatsapp" href="<?= $whatsapp ?>" target="_blank" rel="noopener">Join us on WhatsApp</a>
+          <a class="btn btn-whatsapp" href="<?= $whatsapp ?>" target="_blank" rel="noopener">Join us on WhatsApp →</a>
+          <a class="btn btn-primary btn-pulse" href="course.php">Watch free class ▷</a>
         </div>
         <p class="hero-note"><span class="dot"></span>No yoga experience needed · Join from your phone</p>
       </div>
@@ -59,115 +58,29 @@ $moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 =
   </div>
 </section>
 
-<!-- 2. Hold to laugh -->
-<section class="section" style="padding-top:20px">
-  <div class="shell">
-    <div class="laugh reveal" id="laughBox" data-token="<?= ly_e($publicFormToken) ?>">
-      <div class="laugh-ha" id="laughHa" aria-hidden="true"></div>
-      <div>
-        <span class="eyebrow">Try it right now</span>
-        <h2>Laughter is contagious. Feel it in 10 seconds.</h2>
-        <p>Press and hold the button. Let the laugh grow — and notice your face start to smile on its own.</p>
-        <p class="laugh-science">Research suggests that simply hearing laughter prepares our face to smile, and laughing together can lift mood and ease stress.</p>
-
-        <!-- Mood check: before (optional) and after -->
-        <div class="mood" id="moodBefore">
-          <p class="mood-q">First, how do you feel right now? <small>(optional)</small></p>
-          <div class="mood-faces" role="group" aria-label="Mood before">
-            <?php foreach ($moods as $value => [$face, $label]): ?><button type="button" data-mood="<?= $value ?>" aria-label="<?= $label ?>"><?= $face ?></button><?php endforeach; ?>
-          </div>
-        </div>
-
-        <div class="laugh-result" id="laughResult" role="status">
-          <p style="color:#fff;font-weight:700;font-size:1.2rem">🎉 You just did your first laughter exercise!</p>
-          <div class="mood" id="moodAfter" hidden>
-            <p class="mood-q">And how do you feel now?</p>
-            <div class="mood-faces" role="group" aria-label="Mood after">
-              <?php foreach ($moods as $value => [$face, $label]): ?><button type="button" data-mood="<?= $value ?>" aria-label="<?= $label ?>"><?= $face ?></button><?php endforeach; ?>
-            </div>
-          </div>
-          <p class="mood-lift" id="moodLift" hidden></p>
-          <p>Imagine 45 minutes of this with a warm group. Join Dip this Sunday — it's free.</p>
-          <button class="btn btn-primary" type="button" data-open-camp>Reserve my free seat →</button>
-        </div>
-
-        <p class="laugh-count" id="laughCount"><span>🌼</span> <b id="laughCountNum"><?= number_format($laughsThisWeek) ?></b> laughs shared this week<?php if ($moodAverage): ?> · visitors feel <b>+<?= $moodAverage['lift'] ?></b> happier on average<?php endif; ?>
-          <button type="button" class="how" aria-describedby="laughHow">how we count?</button>
-          <span class="how-tip" id="laughHow" role="tooltip">Each completed Hold-to-Laugh and daily joy check-in on this site (once per visitor), plus people who joined last Sunday's live class.</span>
-        </p>
-      </div>
-      <button class="hold" id="holdButton" type="button" aria-describedby="laughResult">
-        <span class="hold-inner"><b id="holdLabel">Hold me</b><small id="holdHint">for 10 seconds</small></span>
-      </button>
+<!-- 2. About -->
+<section class="section">
+  <div class="shell about">
+    <div class="about-photo reveal">
+      <img src="images/dip1.jpeg" alt="A joyful Laughter Yogi gathering" loading="lazy">
+      <span class="stamp">10+<small>years of<br>laughter</small></span>
+    </div>
+    <div>
+      <span class="eyebrow">Meet Laughter Yogi</span>
+      <h2>A joyful practice for real, everyday wellbeing.</h2>
+      <p class="muted">We believe wellbeing does not need to be complicated. Laughter Yoga brings together intentional laughter, gentle movement and breathwork to help you feel better from the inside out.</p>
+      <ul class="checks">
+        <li>No yoga experience needed</li>
+        <li>Simple &amp; science-informed</li>
+        <li>Learn from anywhere</li>
+        <li>A warm global community</li>
+      </ul>
+      <a class="btn btn-ghost" href="about.php">Discover our story →</a>
     </div>
   </div>
 </section>
 
-<!-- 3. Sunday countdown -->
-<section class="section" style="padding-top:0">
-  <div class="shell">
-    <div class="countdown-card reveal" id="countdown">
-      <div>
-        <span class="eyebrow">Free every Sunday</span>
-        <h2>Sunday Joy Circle starts in…</h2>
-        <p class="muted">A 45-minute live reset to lift your mood and recharge your week. Join from anywhere.</p>
-        <p class="local-time" id="localTime">Every Sunday at 8:00 AM IST</p>
-        <div class="countdown-actions">
-          <button class="btn btn-primary" type="button" data-open-camp>Reserve my seat</button>
-          <button class="btn btn-ghost" type="button" id="addCalendar">📅 Add to calendar</button>
-          <a class="btn btn-ghost" id="waReminder" href="<?= $whatsapp ?>?text=<?= rawurlencode('Hi Laughter Yogi! Please remind me about the free Sunday laughter class.') ?>" target="_blank" rel="noopener">🔔 Remind me on WhatsApp</a>
-        </div>
-      </div>
-      <div>
-        <div class="timer" aria-live="polite">
-          <div><b id="cdDays">0</b><span>Days</span></div>
-          <div><b id="cdHours">00</b><span>Hours</span></div>
-          <div><b id="cdMins">00</b><span>Mins</span></div>
-          <div><b id="cdSecs">00</b><span>Secs</span></div>
-        </div>
-        <div class="live-badge"><i></i> LIVE NOW — the class has started. Join us!</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 21-day joy challenge (progress saved on the visitor's phone, no login) -->
-<section class="section" style="padding-top:0">
-  <div class="shell">
-    <div class="streak reveal" id="streak">
-      <div class="streak-copy">
-        <span class="eyebrow">21-Day Joy Challenge</span>
-        <h2>Laugh a little every day. Watch your garden bloom.</h2>
-        <p class="muted">Laugh for a minute or two each day — on your own, with family, or with us on Sunday. Tap the button and a marigold blooms. Small daily joy becomes a habit in 21 days.</p>
-        <div class="streak-actions">
-          <button class="btn btn-primary" type="button" id="streakButton">😄 I laughed today</button>
-          <a class="btn btn-ghost" href="<?= $whatsapp ?>?text=<?= rawurlencode('Hi Laughter Yogi! I started the 21-Day Joy Challenge. Please send me a gentle daily reminder 🌼') ?>" target="_blank" rel="noopener">🔔 Daily reminder on WhatsApp</a>
-        </div>
-        <p class="streak-status" id="streakStatus" role="status">Day 0 of 21 — your first marigold is waiting.</p>
-        <div class="streak-milestone" id="streakMilestone" hidden></div>
-      </div>
-      <div class="garden" id="garden" aria-label="Your joy garden">
-        <?php for ($day = 1; $day <= 21; $day++): ?><span class="bud" data-day="<?= $day ?>"><i><?= $day ?></i></span><?php endfor; ?>
-      </div>
-    </div>
-  </div>
-</section>
-
-<?php if ($showNextProgram): ?>
-<!-- Next program (managed in Admin > Homepage settings) -->
-<section class="section" style="padding-top:0">
-  <div class="shell">
-    <div class="section-head"><span class="eyebrow">Come laugh with us</span><h2>Next on the calendar.</h2></div>
-    <div class="event reveal">
-      <div class="event-date"><?= ly_e($nextProgram['date']) ?><small><?= ly_e($nextProgram['month']) ?></small></div>
-      <div><h3><?= ly_e($nextProgram['title']) ?></h3><p class="muted" style="margin:0"><?= ly_e($nextProgram['details']) ?></p></div>
-      <button class="btn btn-primary" type="button" data-open-camp data-event-name="<?= ly_e($nextProgram['title']) ?>">Book your spot →</button>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
-
-<!-- 4. Programs -->
+<!-- 3. Programs -->
 <section class="section" style="background:var(--paper)">
   <div class="shell">
     <div class="section-head"><span class="eyebrow">Feel-good for everyone</span><h2>Wellness programs that meet you where you are.</h2><p class="muted">Start small, go deeper, or share the ripple of laughter with your community.</p></div>
@@ -196,37 +109,15 @@ $moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 =
           <span class="pill team">For teams</span>
           <h3>Corporate Wellness</h3>
           <p>Bring more energy, connection and ease to your workplace.</p>
-          <div class="card-foot"><span class="meta">Custom sessions</span><a class="btn btn-ghost" href="corporate.php">Plan a session →</a></div>
+          <div class="card-foot"><span class="meta">Custom sessions</span><a class="btn btn-ghost" href="contact.php">Enquire →</a></div>
         </div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- 5. About -->
+<!-- 4. Benefits -->
 <section class="section">
-  <div class="shell about">
-    <div class="about-photo reveal">
-      <img src="images/dip1.jpeg" alt="A joyful Laughter Yogi gathering" loading="lazy">
-      <span class="stamp">10+<small>years of<br>laughter</small></span>
-    </div>
-    <div>
-      <span class="eyebrow">Meet Laughter Yogi</span>
-      <h2>A joyful practice for real, everyday wellbeing.</h2>
-      <p class="muted">We believe wellbeing does not need to be complicated. Laughter Yoga brings together intentional laughter, gentle movement and breathwork to help you feel better from the inside out.</p>
-      <ul class="checks">
-        <li>No yoga experience needed</li>
-        <li>Simple &amp; science-informed</li>
-        <li>Learn from anywhere</li>
-        <li>A warm global community</li>
-      </ul>
-      <a class="btn btn-ghost" href="about.php">Discover our story →</a>
-    </div>
-  </div>
-</section>
-
-<!-- 6. Benefits -->
-<section class="section" style="background:var(--paper)">
   <div class="shell">
     <div class="section-head center"><span class="eyebrow">Feel the difference</span><h2>Little shifts that support a fuller life. <svg class="spark doodle-draw reveal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M24 6v10M24 32v10M6 24h10M32 24h10M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg></h2></div>
     <div class="benefits">
@@ -242,7 +133,21 @@ $moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 =
   </div>
 </section>
 
-<!-- 7. Testimonials -->
+<?php if ($showNextProgram): ?>
+<!-- Next program (managed in Admin > Homepage settings) -->
+<section class="section" style="padding-top:0">
+  <div class="shell">
+    <div class="section-head"><span class="eyebrow">Come laugh with us</span><h2>Next on the calendar.</h2></div>
+    <div class="event reveal">
+      <div class="event-date"><?= ly_e($nextProgram['date']) ?><small><?= ly_e($nextProgram['month']) ?></small></div>
+      <div><h3><?= ly_e($nextProgram['title']) ?></h3><p class="muted" style="margin:0"><?= ly_e($nextProgram['details']) ?></p></div>
+      <button class="btn btn-primary" type="button" data-open-camp data-event-name="<?= ly_e($nextProgram['title']) ?>">Book your spot →</button>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- 5. Testimonials -->
 <section class="section">
   <div class="shell">
     <div class="section-head"><span class="eyebrow">From our community</span><h2>“I started smiling before I even realised it.” <svg class="spark doodle-draw reveal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M24 6v10M24 32v10M6 24h10M32 24h10M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg></h2><p class="muted">Small moments of joy can become a powerful way to care for yourself.</p></div>
@@ -257,7 +162,7 @@ $moods = [1 => ['😞', 'Low'], 2 => ['😕', 'Meh'], 3 => ['😐', 'Okay'], 4 =
   </div>
 </section>
 
-<!-- 8. Final call to action -->
+<!-- 6. Final call to action -->
 <section class="shell">
   <div class="cta-band reveal">
     <span class="doodle d1" aria-hidden="true">ha ha</span><span class="doodle d2" aria-hidden="true">ho ho</span>

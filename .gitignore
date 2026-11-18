@@ -8,3 +8,4 @@ public_html/uploads/*
 !database/**/*.sql
 !database/*.sql
 storage/
+public_html/_palettes.html

@@ -15,14 +15,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST
 }
 
 if (isset($_POST['update_course']) && $message === '') {
-    // Optional new thumbnail.
+    // Optional new thumbnail: must be a real image, same rule as add-course.
     $thumbnail = $course['thumbnail'];
     $image = $_FILES['thumbnail'] ?? [];
     if (!empty($image['name'])) {
-        $ext = strtolower(pathinfo($image['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) $ext = 'jpg';
-        $newName = time().'_'.bin2hex(random_bytes(3)).'.'.$ext;
-        if (move_uploaded_file($image['tmp_name'], ly_upload_dir('course').'/'.$newName)) $thumbnail = $newName;
+        if (($image['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $message = 'Image upload failed. Please use a JPG/PNG under your hosting upload limit.';
+        } elseif (@getimagesize($image['tmp_name']) === false || !is_uploaded_file($image['tmp_name'])) {
+            $message = 'Invalid Image File.';
+        } else {
+            $ext = strtolower(pathinfo($image['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) $ext = 'jpg';
+            $newName = time().'_'.bin2hex(random_bytes(3)).'.'.$ext;
+            if (move_uploaded_file($image['tmp_name'], ly_upload_dir('course').'/'.$newName)) $thumbnail = $newName;
+        }
     }
 
     // Optional new preview video (MP4 only).

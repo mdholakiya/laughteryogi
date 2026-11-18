@@ -81,9 +81,9 @@ echo "<div class='form-box'>$message</div>";
 
 <select name="status">
 
-<option value="Active" <?= $course['status']=="Active"?"selected":""; ?>>Active</option>
+<?php $isActive = in_array((string)$course['status'], ['Active', 'active', 'published'], true); ?><option value="Active" <?= $isActive ? "selected" : ""; ?>>Active</option>
 
-<option value="Inactive" <?= $course['status']=="Inactive"?"selected":""; ?>>Inactive</option>
+<option value="Inactive" <?= $isActive ? "" : "selected"; ?>>Inactive</option>
 
 </select>
 

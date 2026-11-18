@@ -69,13 +69,13 @@ Laughter Yogi Admin
 
 <td>
 
-<img src="../uploads/course/<?= $row['thumbnail']; ?>" width="80">
+<img src="../course-image.php?file=<?= urlencode((string)($row['thumbnail'] ?? '')) ?>" onerror="this.onerror=null;this.src='../images/dip.jpeg'" width="80">
 
 </td>
 
 <td><?= htmlspecialchars($row['title']); ?></td>
 
-<td>$<?= $row['price']; ?></td>
+<td>₹<?= number_format((float)($row['price_inr'] ?? 0), 2) ?></td>
 
 <td><?= $row['status']; ?></td>
 

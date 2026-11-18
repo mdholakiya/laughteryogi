@@ -1,6 +1,6 @@
 <?php
 require_once 'config.php';
-require_once 'includes/email-automation.php';
+
 header('Content-Type: application/json; charset=utf-8');
 if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);echo json_encode(['ok'=>false,'message'=>'Method not allowed.']);exit;}
 $name=trim((string)($_POST['name']??''));$email=filter_var(trim((string)($_POST['email']??'')),FILTER_VALIDATE_EMAIL);$phone=trim((string)($_POST['phone']??''));$eventName=trim((string)($_POST['event_name']??'Sunday Free Camp'));

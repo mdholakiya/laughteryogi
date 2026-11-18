@@ -18,7 +18,7 @@ register_shutdown_function(function(){
 if($_SERVER['REQUEST_METHOD']!=='POST')live_json(405,false,'Method not allowed.');
 require_once 'config.php';
 if (function_exists('mysqli_report')) mysqli_report(MYSQLI_REPORT_OFF);
-require_once 'includes/email-automation.php';
+
 $id=(int)(isset($_POST['marketing_id'])?$_POST['marketing_id']:0);
 $name=trim((string)(isset($_POST['name'])?$_POST['name']:''));
 $email=filter_var(trim((string)(isset($_POST['email'])?$_POST['email']:'')),FILTER_VALIDATE_EMAIL);

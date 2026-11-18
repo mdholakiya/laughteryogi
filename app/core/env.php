@@ -27,4 +27,4 @@ if (!function_exists('ly_env')) {
     }
 }
 
-ly_load_env_file(dirname(__DIR__).'/.env');
+ly_load_env_file(dirname(__DIR__, 2).'/.env');

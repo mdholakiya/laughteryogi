@@ -1,6 +1,6 @@
 <?php
 session_start(); if(!isset($_SESSION['admin'])){header('Location:login.php');exit;}
-require '../config.php'; require_once '../includes/email-automation.php'; mysqli_report(MYSQLI_REPORT_OFF);
+require '../config.php';  mysqli_report(MYSQLI_REPORT_OFF);
 if(empty($_SESSION['lead_message_csrf'])) $_SESSION['lead_message_csrf']=bin2hex(random_bytes(32));
 $csrf=$_SESSION['lead_message_csrf']; $selected=array_values(array_unique(array_filter(array_map('intval',(array)($_POST['lead_ids']??[]))))); $notice=$noticeClass='';
 if(isset($_POST['send_campaign'])){

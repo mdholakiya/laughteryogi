@@ -21,9 +21,9 @@ function ly_smtp_header(string $value): string {
 }
 
 function ly_smtp_send(string $to, string $subject, string $html, string $replyTo): bool {
-    $configFile = dirname(__DIR__).'/smtp-config.php';
+    $configFile = dirname(__DIR__).'/config/smtp.php';
     if (!is_file($configFile)) {
-        error_log('Laughter Yogi SMTP: smtp-config.php is missing.');
+        error_log('Laughter Yogi SMTP: app/config/smtp.php is missing.');
         return false;
     }
     $config = require $configFile;

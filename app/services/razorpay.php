@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/env.php';
+require_once dirname(__DIR__).'/core/env.php';
 
 class LyRazorpayException extends RuntimeException {
     public int $httpStatus;
@@ -13,7 +13,7 @@ class LyRazorpayException extends RuntimeException {
 function ly_razorpay_config(): array {
     static $config;
     if ($config === null) {
-        $file = dirname(__DIR__).'/razorpay-config.php';
+        $file = dirname(__DIR__).'/config/razorpay.php';
         $config = is_file($file) ? require $file : array();
     }
     return is_array($config) ? $config : array();

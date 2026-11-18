@@ -1,6 +1,6 @@
 <?php
 if (!defined('LY_ADMIN_EMAIL')) define('LY_ADMIN_EMAIL', 'info@laughteryogi.in');
-require_once __DIR__.'/smtp-mailer.php';
+require_once __DIR__.'/mailer.php';
 
 function ly_email_template(string $title, string $intro, string $content, string $buttonText = '', string $buttonUrl = ''): string {
     $button = $buttonText && $buttonUrl ? '<p style="margin:28px 0 8px"><a href="'.htmlspecialchars($buttonUrl,ENT_QUOTES,'UTF-8').'" style="display:inline-block;background:#ef7431;color:#fff;text-decoration:none;padding:13px 22px;border-radius:999px;font-weight:700">'.htmlspecialchars($buttonText,ENT_QUOTES,'UTF-8').'</a></p>' : '';

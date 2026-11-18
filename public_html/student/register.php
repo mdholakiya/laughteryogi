@@ -1,5 +1,5 @@
 <?php
-session_start();require '../config.php';require_once '../includes/email-automation.php';require_once '../includes/first-login-otp.php';mysqli_report(MYSQLI_REPORT_OFF);
+session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);
 if(!empty($_SESSION['student'])){$checkoutReturn=(string)($_SESSION['student_checkout_return']??'');if(strpos($checkoutReturn,'payment.php')===0){unset($_SESSION['student_checkout_return']);header('Location:../'.$checkoutReturn);exit;}header('Location:dashboard.php');exit;}
 $csrf=$_SESSION['register_csrf']??($_SESSION['register_csrf']=bin2hex(random_bytes(32)));$message='';
 if($_SERVER['REQUEST_METHOD']==='POST'){

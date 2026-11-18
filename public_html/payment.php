@@ -1,7 +1,7 @@
 <?php
 session_start();
 require 'config.php';
-require_once 'includes/razorpay.php';
+
 if (function_exists('mysqli_report')) mysqli_report(MYSQLI_REPORT_OFF);
 
 // Course purchases must be tied to a student account before a Razorpay order is created.

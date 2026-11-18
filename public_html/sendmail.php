@@ -1,7 +1,7 @@
 <?php
 if(session_status()!==PHP_SESSION_ACTIVE)session_start();
 if($_SERVER['REQUEST_METHOD']!=='POST'){header('Location:contact.php');exit;}
-require 'config.php';require_once 'includes/email-automation.php';
+require 'config.php';
 $ajax=isset($_SERVER['HTTP_X_REQUESTED_WITH'])||isset($_POST['ajax']);
 $respond=function(bool $ok,string $message,int $status=200,array $extra=[])use($ajax){if($ajax){http_response_code($status);header('Content-Type:application/json; charset=utf-8');echo json_encode(array_merge(['ok'=>$ok,'message'=>$message],$extra));exit;}header('Location:contact.php?'.($ok?'success=1':'error=mail'));exit;};
 $token=(string)($_POST['form_token']??'');

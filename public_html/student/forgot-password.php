@@ -1,5 +1,5 @@
 <?php
-session_start();require '../config.php';require_once '../includes/email-automation.php';mysqli_report(MYSQLI_REPORT_OFF);header('Cache-Control:no-store');
+session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);header('Cache-Control:no-store');
 $csrf=$_SESSION['reset_csrf']??($_SESSION['reset_csrf']=bin2hex(random_bytes(32)));$message='';$success=false;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($csrf,(string)($_POST['csrf_token']??'')))$message='Security check failed. Refresh and try again.';

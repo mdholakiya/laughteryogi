@@ -1,8 +1,8 @@
 <?php
 session_start();
 require 'config.php';
-require_once 'includes/razorpay.php';
-require_once 'includes/payment-claim.php';
+
+
 if (function_exists('mysqli_report')) mysqli_report(MYSQLI_REPORT_OFF);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('Invalid payment request.'); }
 

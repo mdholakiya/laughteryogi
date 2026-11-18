@@ -1,0 +1,19 @@
+<?php
+// Shared start-up file. Every page loads this (directly or through public_html/config.php).
+
+define('LY_APP_DIR', __DIR__);
+define('LY_PUBLIC_DIR', dirname(__DIR__).'/public_html');
+
+require_once __DIR__.'/core/env.php';
+require_once __DIR__.'/core/db.php';
+require_once __DIR__.'/core/helpers.php';
+require_once __DIR__.'/core/session.php';
+require_once __DIR__.'/core/view.php';
+
+require_once __DIR__.'/services/email.php';
+require_once __DIR__.'/services/razorpay.php';
+require_once __DIR__.'/services/login-otp.php';
+require_once __DIR__.'/services/payment-claim.php';
+
+require_once __DIR__.'/repositories/settings.php';
+require_once __DIR__.'/repositories/courses.php';

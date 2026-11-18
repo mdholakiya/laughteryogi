@@ -1,6 +1,6 @@
 <?php
 // SMTP settings are loaded from the project .env file (outside public_html).
-require_once dirname(__DIR__) . '/app/env.php';
+require_once dirname(__DIR__) . '/core/env.php';
 
 return array(
     'host' => ly_env('SMTP_HOST', 'smtp.hostinger.com'),

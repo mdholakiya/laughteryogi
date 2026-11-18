@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/email-automation.php';
+require_once __DIR__.'/email.php';
 
 function ly_first_login_otp_send(int $userId, string $name, string $email): bool {
     if ($userId < 1 || !filter_var($email, FILTER_VALIDATE_EMAIL)) return false;

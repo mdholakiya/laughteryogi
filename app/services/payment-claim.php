@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/razorpay.php';
-require_once __DIR__.'/email-automation.php';
+require_once __DIR__.'/email.php';
 
 function ly_claim_verified_payment(mysqli $db, int $userId): bool {
     $pending = $_SESSION['verified_payment'] ?? null;

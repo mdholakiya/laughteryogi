@@ -1,5 +1,5 @@
 <?php
-session_start();require '../config.php';require_once '../includes/first-login-otp.php';require_once '../includes/payment-claim.php';mysqli_report(MYSQLI_REPORT_OFF);ly_email_bootstrap($conn);header('Cache-Control:no-store');
+session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);ly_email_bootstrap($conn);header('Cache-Control:no-store');
 $pending=$_SESSION['first_login_otp']??null;if(!is_array($pending)||empty($pending['user_id'])){header('Location:login.php');exit;}
 $csrf=$_SESSION['login_otp_csrf']??($_SESSION['login_otp_csrf']=bin2hex(random_bytes(32)));$message='';$success='';
 if($_SERVER['REQUEST_METHOD']==='POST'){

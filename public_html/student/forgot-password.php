@@ -1,23 +1,56 @@
 <?php
-session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);header('Cache-Control:no-store');
-$csrf=$_SESSION['reset_csrf']??($_SESSION['reset_csrf']=bin2hex(random_bytes(32)));$message='';$success=false;
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??'')))$message='Security check failed. Refresh and try again.';
- elseif(isset($_POST['send_otp'])){$now=time();$wait=60-($now-(int)($_SESSION['reset_sent_at']??0));if($wait>0)$message='Please wait '.$wait.' seconds before requesting another OTP.';
-  else{$email=filter_var(trim($_POST['email']??''),FILTER_VALIDATE_EMAIL);$user=null;if($email){$query=mysqli_prepare($conn,"SELECT id FROM users WHERE email=? AND role='student' LIMIT 1");mysqli_stmt_bind_param($query,'s',$email);mysqli_stmt_execute($query);$user=mysqli_fetch_assoc(mysqli_stmt_get_result($query));}
-   $_SESSION['reset_sent_at']=$now;if($user){$otp=(string)random_int(100000,999999);$_SESSION['password_reset']=['email'=>$email,'hash'=>password_hash($otp,PASSWORD_DEFAULT),'expires'=>$now+600,'attempts'=>0];$html=ly_email_template('Reset your password','Use this secure one-time code to reset your password.','<p style="font-size:32px;font-weight:700;letter-spacing:8px;text-align:center">'.htmlspecialchars($otp).'</p><p>This code expires in 10 minutes.</p>');if(!ly_send_email($email,'Your Laughter Yogi password reset code',$html))unset($_SESSION['password_reset']);}
-   $message='If this email is registered, an OTP has been sent.';$success=true;
-  }
- }
- elseif(isset($_POST['reset_password'])){$pending=$_SESSION['password_reset']??null;$otp=preg_replace('/\D/','',(string)($_POST['otp']??''));$password=(string)($_POST['new_password']??'');
-  if(!is_array($pending)||time()>(int)($pending['expires']??0))$message='OTP expired. Please request a new one.';
-  elseif((int)($pending['attempts']??0)>=5)$message='Too many incorrect attempts. Request a new OTP.';
-  elseif(strlen($password)<8)$message='Password must be at least 8 characters.';
-  elseif(strlen($otp)!==6||!password_verify($otp,(string)$pending['hash'])){$_SESSION['password_reset']['attempts']=(int)$pending['attempts']+1;$message='Invalid OTP. Please try again.';}
-  else{$hash=password_hash($password,PASSWORD_DEFAULT);$update=mysqli_prepare($conn,"UPDATE users SET password_hash=? WHERE email=? AND role='student'");mysqli_stmt_bind_param($update,'ss',$hash,$pending['email']);mysqli_stmt_execute($update);
-   if(mysqli_stmt_affected_rows($update)>=0){$done=ly_email_template('Password changed successfully','Your Laughter Yogi password has been updated.','<p>If you did not make this change, please contact us immediately.</p>','Student login','https://laughteryogi.in/student/login.php');ly_send_email($pending['email'],'Your password was changed - Laughter Yogi',$done);unset($_SESSION['password_reset'],$_SESSION['reset_csrf'],$_SESSION['reset_sent_at']);session_regenerate_id(true);header('Location:login.php?reset=success');exit;}$message='Password could not be changed.';
-  }
- }
+// Password reset in two steps: email a 6-digit code, then set a new password.
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_session_start();
+header('Cache-Control:no-store');
+
+$csrf = ly_csrf('reset_csrf');
+$message = '';
+$success = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!ly_csrf_valid('reset_csrf', $_POST['csrf_token'] ?? '')) {
+        $message = 'Security check failed. Refresh and try again.';
+    } elseif (isset($_POST['send_otp'])) {
+        $now = time();
+        $wait = 60 - ($now - (int)($_SESSION['reset_sent_at'] ?? 0));
+        if ($wait > 0) {
+            $message = 'Please wait '.$wait.' seconds before requesting another OTP.';
+        } else {
+            $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+            $_SESSION['reset_sent_at'] = $now;
+            if ($email && ly_student_email_registered($email)) {
+                $otp = (string) random_int(100000, 999999);
+                $_SESSION['password_reset'] = ['email' => $email, 'hash' => password_hash($otp, PASSWORD_DEFAULT), 'expires' => $now + 600, 'attempts' => 0];
+                $html = ly_email_template('Reset your password', 'Use this secure one-time code to reset your password.', '<p style="font-size:32px;font-weight:700;letter-spacing:8px;text-align:center">'.htmlspecialchars($otp).'</p><p>This code expires in 10 minutes.</p>');
+                if (!ly_send_email($email, 'Your Laughter Yogi password reset code', $html)) unset($_SESSION['password_reset']);
+            }
+            // Same answer whether or not the email exists, so accounts cannot be probed.
+            $message = 'If this email is registered, an OTP has been sent.';
+            $success = true;
+        }
+    } elseif (isset($_POST['reset_password'])) {
+        $pending = $_SESSION['password_reset'] ?? null;
+        $otp = preg_replace('/\D/', '', (string)($_POST['otp'] ?? ''));
+        $password = (string)($_POST['new_password'] ?? '');
+
+        if (!is_array($pending) || time() > (int)($pending['expires'] ?? 0)) $message = 'OTP expired. Please request a new one.';
+        elseif ((int)($pending['attempts'] ?? 0) >= 5) $message = 'Too many incorrect attempts. Request a new OTP.';
+        elseif (strlen($password) < 8) $message = 'Password must be at least 8 characters.';
+        elseif (strlen($otp) !== 6 || !password_verify($otp, (string)$pending['hash'])) {
+            $_SESSION['password_reset']['attempts'] = (int)$pending['attempts'] + 1;
+            $message = 'Invalid OTP. Please try again.';
+        } elseif (ly_set_student_password_by_email($pending['email'], $password)) {
+            $done = ly_email_template('Password changed successfully', 'Your Laughter Yogi password has been updated.', '<p>If you did not make this change, please contact us immediately.</p>', 'Student login', 'https://laughteryogi.in/student/login.php');
+            ly_send_email($pending['email'], 'Your password was changed - Laughter Yogi', $done);
+            unset($_SESSION['password_reset'], $_SESSION['reset_csrf'], $_SESSION['reset_sent_at']);
+            session_regenerate_id(true);
+            ly_redirect('login.php?reset=success');
+        } else {
+            $message = 'Password could not be changed.';
+        }
+    }
 }
-$showReset=!empty($_SESSION['password_reset'])&&time()<((int)$_SESSION['password_reset']['expires']);
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgot Password | Laughter Yogi</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0}.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fffaf1}.card{width:min(430px,100%);padding:38px;box-sizing:border-box;background:#fff;border:1px solid #eadfd2;border-radius:24px;display:grid;gap:13px}.card form{display:grid;gap:13px}.card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:1px solid #eadfd2;border-radius:10px}.error{color:#a43a32}.success{color:#287a43}</style></head><body class="auth"><main class="card"><span class="eyebrow">Password help</span><h1>Reset password.</h1><?php if($message):?><p class="<?=$success?'success':'error'?>"><?=htmlspecialchars($message)?></p><?php endif;?><?php if(!$showReset):?><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><label>Registered email<input type="email" name="email" required></label><button class="button orange" name="send_otp">Send OTP →</button></form><?php else:?><form method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><label>6-digit OTP<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><label>New password<input type="password" name="new_password" minlength="8" required></label><button class="button orange" name="reset_password">Change password →</button></form><?php endif;?><a href="login.php">Back to login</a></main></body></html>
+
+$showReset = !empty($_SESSION['password_reset']) && time() < ((int)$_SESSION['password_reset']['expires']);
+ly_render('student/forgot-password', ['csrf' => $csrf, 'message' => $message, 'success' => $success, 'showReset' => $showReset], null);

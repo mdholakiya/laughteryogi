@@ -1,22 +1,36 @@
 <?php
-session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);
-if(!empty($_SESSION['student'])){$checkoutReturn=(string)($_SESSION['student_checkout_return']??'');if(strpos($checkoutReturn,'payment.php')===0){unset($_SESSION['student_checkout_return']);header('Location:../'.$checkoutReturn);exit;}header('Location:dashboard.php');exit;}
-$csrf=$_SESSION['register_csrf']??($_SESSION['register_csrf']=bin2hex(random_bytes(32)));$message='';
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??'')))$message='Security check failed. Refresh and try again.';
- elseif(trim((string)($_POST['website_url']??''))!=='')$message='Account could not be created.';
- elseif(!empty($_SESSION['registration_completed_at'])&&time()-(int)$_SESSION['registration_completed_at']<3600)$message='An account was recently created. Please use the login page.';
- else{$name=trim((string)($_POST['full_name']??''));$email=filter_var(strtolower(trim((string)($_POST['email']??''))),FILTER_VALIDATE_EMAIL);$phone=preg_replace('/\D/','',(string)($_POST['phone']??''));$password=(string)($_POST['password']??'');
-  if(strlen($name)<2||strlen($name)>120||!$email||strlen((string)$email)>190)$message='Please enter a valid name and email address.';
-  elseif(strlen($phone)<7||strlen($phone)>15)$message='Please enter a valid phone number.';
-  elseif(strlen($password)<8||strlen($password)>72||!preg_match('/[A-Za-z]/',$password)||!preg_match('/\d/',$password))$message='Password must be 8–72 characters and include a letter and number.';
-  else{$exists=mysqli_prepare($conn,"SELECT id FROM users WHERE email=? LIMIT 1");mysqli_stmt_bind_param($exists,'s',$email);mysqli_stmt_execute($exists);
-   if(mysqli_fetch_assoc(mysqli_stmt_get_result($exists)))$message='This email is already registered. Please log in or reset your password.';
-   else{$hash=password_hash($password,PASSWORD_DEFAULT);$role='student';$save=mysqli_prepare($conn,'INSERT INTO users(role,full_name,email,phone,password_hash) VALUES(?,?,?,?,?)');mysqli_stmt_bind_param($save,'sssss',$role,$name,$email,$phone,$hash);
-    if(mysqli_stmt_execute($save)){$uid=(int)mysqli_insert_id($conn);$_SESSION['registration_completed_at']=time();unset($_SESSION['student'],$_SESSION['register_csrf']);ly_send_registration_emails($conn,$uid,$name,$email,$phone);if(ly_first_login_otp_send($uid,$name,$email)){header('Location:verify-login-otp.php');exit;}$message='Account created, but OTP email could not be sent. Use login to request it again.';}
-    else$message='Account could not be created. Please try again.';
-   }
-  }
- }
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_session_start();
+
+if (!empty($_SESSION['student'])) {
+    ly_redirect_to_checkout_if_pending(ly_student_checkout_return());
+    ly_redirect('dashboard.php');
 }
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create Account | Laughter Yogi</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0}.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fffaf1}.card{width:min(430px,100%);padding:38px;box-sizing:border-box;background:#fff;border:1px solid #eadfd2;border-radius:24px;box-shadow:0 18px 55px #4d34201f;display:grid;gap:13px}.card h1{margin:0;font:700 2.3rem 'Playfair Display',serif}.card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:1px solid #eadfd2;border-radius:10px}.error{color:#a43a32}.trap{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}@media(max-width:520px){.card{padding:28px 20px}}</style></head><body class="auth"><form class="card" method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input class="trap" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true"><span class="eyebrow">Start your journey</span><h1>Create account.</h1><?php if($message):?><p class="error"><?=htmlspecialchars($message)?></p><?php endif;?><label>Full name<input name="full_name" autocomplete="name" maxlength="120" required></label><label>Email address<input type="email" name="email" autocomplete="email" maxlength="190" required></label><label>Phone number<input name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required></label><label>Create password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><small>Use 8–72 characters with at least one letter and one number.</small><button class="button orange">Create account & verify email →</button><p><a href="login.php">Already have an account? Log in</a></p></form></body></html>
+
+$csrf = ly_csrf('register_csrf');
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim((string)($_POST['full_name'] ?? ''));
+    $email = filter_var(strtolower(trim((string)($_POST['email'] ?? ''))), FILTER_VALIDATE_EMAIL);
+    $phone = preg_replace('/\D/', '', (string)($_POST['phone'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+
+    if (!ly_csrf_valid('register_csrf', $_POST['csrf_token'] ?? '')) $message = 'Security check failed. Refresh and try again.';
+    elseif (trim((string)($_POST['website_url'] ?? '')) !== '') $message = 'Account could not be created.'; // honeypot
+    elseif (!empty($_SESSION['registration_completed_at']) && time() - (int)$_SESSION['registration_completed_at'] < 3600) $message = 'An account was recently created. Please use the login page.';
+    elseif (strlen($name) < 2 || strlen($name) > 120 || !$email || strlen((string)$email) > 190) $message = 'Please enter a valid name and email address.';
+    elseif (strlen($phone) < 7 || strlen($phone) > 15) $message = 'Please enter a valid phone number.';
+    elseif (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) $message = 'Password must be 8–72 characters and include a letter and number.';
+    elseif (ly_email_taken($email)) $message = 'This email is already registered. Please log in or reset your password.';
+    elseif (!($uid = ly_create_student($name, $email, $phone, $password))) $message = 'Account could not be created. Please try again.';
+    else {
+        $_SESSION['registration_completed_at'] = time();
+        unset($_SESSION['student'], $_SESSION['register_csrf']);
+        ly_send_registration_emails(ly_db(), $uid, $name, $email, $phone);
+        if (ly_first_login_otp_send($uid, $name, $email)) ly_redirect('verify-login-otp.php');
+        $message = 'Account created, but OTP email could not be sent. Use login to request it again.';
+    }
+}
+
+ly_render('student/register', ['csrf' => $csrf, 'message' => $message], null);

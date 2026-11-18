@@ -1,15 +1,57 @@
 <?php
-session_start();require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);ly_email_bootstrap($conn);
-if(!empty($_SESSION['student'])){$checkoutReturn=(string)($_SESSION['student_checkout_return']??'');if(strpos($checkoutReturn,'payment.php')===0){unset($_SESSION['student_checkout_return']);header('Location:../'.$checkoutReturn);exit;}header('Location:dashboard.php');exit;}
-if(($_GET['checkout']??'')==='1'&&!empty($_SESSION['student_checkout_return'])){header('Location:register.php?checkout=1');exit;}
-$csrf=$_SESSION['student_login_csrf']??($_SESSION['student_login_csrf']=bin2hex(random_bytes(32)));$message='';
-if($_SERVER['REQUEST_METHOD']==='POST'){$now=time();$attempts=array_values(array_filter($_SESSION['student_login_attempts']??[],fn($t)=>$now-(int)$t<900));
- if(count($attempts)>=5)$message='Too many login attempts. Please wait 15 minutes.';
- elseif(!hash_equals($csrf,(string)($_POST['csrf_token']??'')))$message='Security check failed. Refresh and try again.';
- else{$email=filter_var(trim($_POST['email']??''),FILTER_VALIDATE_EMAIL);$password=(string)($_POST['password']??'');$student=null;
-  if($email){$query=mysqli_prepare($conn,"SELECT id,full_name,email,password_hash,first_login_at FROM users WHERE email=? AND role='student' LIMIT 1");mysqli_stmt_bind_param($query,'s',$email);mysqli_stmt_execute($query);$student=mysqli_fetch_assoc(mysqli_stmt_get_result($query));}
-  if($student&&password_verify($password,(string)$student['password_hash'])){unset($_SESSION['student_login_attempts']);if(empty($student['first_login_at'])){unset($_SESSION['student']);if(ly_first_login_otp_send((int)$student['id'],(string)$student['full_name'],(string)$student['email'])){header('Location:verify-login-otp.php');exit;}$message='Password is correct, but OTP email could not be sent.';}else{$checkoutReturn=(string)($_SESSION['student_checkout_return']??'');session_regenerate_id(true);$_SESSION['student']=(int)$student['id'];unset($_SESSION['student_login_csrf']);$claimed=ly_claim_verified_payment($conn,(int)$student['id']);if(strpos($checkoutReturn,'payment.php')===0){unset($_SESSION['student_checkout_return']);header('Location:../'.$checkoutReturn);exit;}header('Location:dashboard.php'.($claimed?'?purchase=success':''));exit;}}
-  else{$attempts[]=$now;$_SESSION['student_login_attempts']=$attempts;$message='Email or password is incorrect.';}
- }
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_session_start();
+ly_email_bootstrap(ly_db());
+
+if (!empty($_SESSION['student'])) {
+    ly_redirect_to_checkout_if_pending(ly_student_checkout_return());
+    ly_redirect('dashboard.php');
 }
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Login | Laughter Yogi</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0}.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#fffaf1}.card{width:min(430px,100%);padding:38px;box-sizing:border-box;background:#fff;border:1px solid #eadfd2;border-radius:24px;box-shadow:0 18px 55px #4d34201f;display:grid;gap:14px}.card h1{margin:0;font:700 2.3rem 'Playfair Display',serif}.card label{font-weight:700;color:#70452d}.card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:1px solid #eadfd2;border-radius:10px}.error{color:#a43a32}.help{display:flex;justify-content:space-between}</style></head><body class="auth"><form class="card" method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><span class="eyebrow">Student space</span><h1><?=!empty($_SESSION['student_checkout_return'])?'Continue your enrollment':'Welcome back.'?></h1><?php if(!empty($_SESSION['student_checkout_return'])):?><p>Please log in or create your student account before payment.</p><?php endif;?><?php if(($_GET['payment']??'')==='success'):?><p style="color:#287a43">Payment verified. Log in to activate access.</p><?php endif;?><?php if($message):?><p class="error"><?=htmlspecialchars($message)?></p><?php endif;?><label>Email address<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><div class="help"><a href="forgot-password.php">Forgot password?</a><a href="register.php">Create account</a></div><button class="button orange">Log in →</button></form></body></html>
+if (($_GET['checkout'] ?? '') === '1' && !empty($_SESSION['student_checkout_return'])) ly_redirect('register.php?checkout=1');
+
+$csrf = ly_csrf('student_login_csrf');
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Max 5 failed attempts per 15 minutes.
+    $now = time();
+    $attempts = array_values(array_filter($_SESSION['student_login_attempts'] ?? [], fn($t) => $now - (int)$t < 900));
+
+    if (count($attempts) >= 5) {
+        $message = 'Too many login attempts. Please wait 15 minutes.';
+    } elseif (!ly_csrf_valid('student_login_csrf', $_POST['csrf_token'] ?? '')) {
+        $message = 'Security check failed. Refresh and try again.';
+    } else {
+        $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+        $password = (string)($_POST['password'] ?? '');
+        $student = $email ? ly_find_student_login($email) : null;
+
+        if ($student && password_verify($password, (string)$student['password_hash'])) {
+            unset($_SESSION['student_login_attempts']);
+            if (empty($student['first_login_at'])) {
+                // First login must be confirmed with an emailed OTP.
+                unset($_SESSION['student']);
+                if (ly_first_login_otp_send((int)$student['id'], (string)$student['full_name'], (string)$student['email'])) ly_redirect('verify-login-otp.php');
+                $message = 'Password is correct, but OTP email could not be sent.';
+            } else {
+                $checkoutReturn = ly_student_checkout_return();
+                ly_student_sign_in((int)$student['id']);
+                unset($_SESSION['student_login_csrf']);
+                $claimed = ly_claim_verified_payment(ly_db(), (int)$student['id']);
+                ly_redirect_to_checkout_if_pending($checkoutReturn);
+                ly_redirect('dashboard.php'.($claimed ? '?purchase=success' : ''));
+            }
+        } else {
+            $attempts[] = $now;
+            $_SESSION['student_login_attempts'] = $attempts;
+            $message = 'Email or password is incorrect.';
+        }
+    }
+}
+
+ly_render('student/login', [
+    'csrf' => $csrf,
+    'message' => $message,
+    'checkoutPending' => !empty($_SESSION['student_checkout_return']),
+    'paymentVerified' => ($_GET['payment'] ?? '') === 'success',
+], null);

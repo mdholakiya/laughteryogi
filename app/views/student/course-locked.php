@@ -1,0 +1,1 @@
+<article class="settings-card"><h2>Course locked</h2><p>Complete payment to unlock this course.</p></article>

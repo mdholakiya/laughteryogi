@@ -21,6 +21,14 @@ function ly_smtp_header(string $value): string {
 }
 
 function ly_smtp_send(string $to, string $subject, string $html, string $replyTo): bool {
+    // Local testing: MAIL_MODE=log writes emails to storage/mail.log instead of sending them.
+    if (ly_env('MAIL_MODE') === 'log') {
+        $dir = dirname(__DIR__, 2).'/storage';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $text = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace(['<br>', '</p>'], "\n", $html))));
+        file_put_contents($dir.'/mail.log', '['.date('Y-m-d H:i:s')."] To: $to | Subject: $subject\n$text\n\n", FILE_APPEND);
+        return true;
+    }
     $configFile = dirname(__DIR__).'/config/smtp.php';
     if (!is_file($configFile)) {
         error_log('Laughter Yogi SMTP: app/config/smtp.php is missing.');

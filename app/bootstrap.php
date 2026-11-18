@@ -9,6 +9,7 @@ require_once __DIR__.'/core/db.php';
 require_once __DIR__.'/core/helpers.php';
 require_once __DIR__.'/core/session.php';
 require_once __DIR__.'/core/view.php';
+require_once __DIR__.'/core/auth.php';
 
 require_once __DIR__.'/services/email.php';
 require_once __DIR__.'/services/razorpay.php';
@@ -19,3 +20,5 @@ require_once __DIR__.'/repositories/settings.php';
 require_once __DIR__.'/repositories/courses.php';
 require_once __DIR__.'/repositories/leads.php';
 require_once __DIR__.'/repositories/marketing.php';
+require_once __DIR__.'/repositories/users.php';
+require_once __DIR__.'/repositories/learning.php';

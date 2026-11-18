@@ -1,15 +1,25 @@
 <?php
-session_start();if(!isset($_SESSION['admin'])){header('Location:login.php');exit;}require '../config.php';mysqli_report(MYSQLI_REPORT_OFF);if(empty($_SESSION['admin_csrf']))$_SESSION['admin_csrf']=bin2hex(random_bytes(32));$csrf=$_SESSION['admin_csrf'];$id=(int)($_GET['id']??$_POST['id']??0);$error='';
-$find=mysqli_prepare($conn,"SELECT * FROM users WHERE id=? AND role='student' LIMIT 1");mysqli_stmt_bind_param($find,'i',$id);mysqli_stmt_execute($find);$student=mysqli_fetch_assoc(mysqli_stmt_get_result($find));if(!$student){http_response_code(404);exit('Student not found');}
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??''))){http_response_code(403);$error='Security check failed. Refresh and try again.';}
- else{$name=trim($_POST['full_name']??'');$email=filter_var(strtolower(trim($_POST['email']??'')),FILTER_VALIDATE_EMAIL);$phone=preg_replace('/\D/','',(string)($_POST['phone']??''));$password=(string)($_POST['password']??'');
-  if(strlen($name)<2||strlen($name)>120||!$email||($phone!==''&&(strlen($phone)<7||strlen($phone)>15)))$error='Please enter a valid name, email and phone number.';
-  elseif($password!==''&&(strlen($password)<8||strlen($password)>72||!preg_match('/[A-Za-z]/',$password)||!preg_match('/\d/',$password)))$error='New password must be 8–72 characters with a letter and number.';
-  else{$duplicate=mysqli_prepare($conn,'SELECT id FROM users WHERE email=? AND id<>? LIMIT 1');mysqli_stmt_bind_param($duplicate,'si',$email,$id);mysqli_stmt_execute($duplicate);
-   if(mysqli_fetch_assoc(mysqli_stmt_get_result($duplicate)))$error='This email is already used by another account.';
-   else{if($password!==''){$hash=password_hash($password,PASSWORD_DEFAULT);$save=mysqli_prepare($conn,"UPDATE users SET full_name=?,email=?,phone=?,password_hash=? WHERE id=? AND role='student'");mysqli_stmt_bind_param($save,'ssssi',$name,$email,$phone,$hash,$id);}else{$save=mysqli_prepare($conn,"UPDATE users SET full_name=?,email=?,phone=? WHERE id=? AND role='student'");mysqli_stmt_bind_param($save,'sssi',$name,$email,$phone,$id);}if(mysqli_stmt_execute($save)){header('Location:students.php');exit;}$error='Student could not be saved.';}
-  }
- }
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_require_admin();
+$csrf = ly_admin_csrf();
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$error = '';
+
+$student = ly_find_student($id);
+if (!$student) { http_response_code(404); exit('Student not found'); }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['full_name'] ?? '');
+    $email = filter_var(strtolower(trim($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+    $phone = preg_replace('/\D/', '', (string)($_POST['phone'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+
+    if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) { http_response_code(403); $error = 'Security check failed. Refresh and try again.'; }
+    elseif (strlen($name) < 2 || strlen($name) > 120 || !$email || ($phone !== '' && (strlen($phone) < 7 || strlen($phone) > 15))) $error = 'Please enter a valid name, email and phone number.';
+    elseif ($password !== '' && (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password))) $error = 'New password must be 8–72 characters with a letter and number.';
+    elseif (ly_email_taken($email, $id)) $error = 'This email is already used by another account.';
+    elseif (ly_admin_save_student($id, $name, $email, $phone, $password)) ly_redirect('students.php');
+    else $error = 'Student could not be saved.';
 }
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Student</title><link rel="stylesheet" href="css/admin.css"></head><body><?php include 'sidebar.php';?><main class="main"><section class="content"><form class="form-box" method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input type="hidden" name="id" value="<?=$id?>"><h2>Edit student</h2><?php if($error):?><p style="color:#a43a32"><?=htmlspecialchars($error)?></p><?php endif;?><div class="form-group"><label>Full name</label><input name="full_name" maxlength="120" value="<?=htmlspecialchars($student['full_name'])?>" required></div><div class="form-group"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=htmlspecialchars($student['email'])?>" required></div><div class="form-group"><label>Mobile</label><input name="phone" maxlength="20" value="<?=htmlspecialchars($student['phone'])?>"></div><div class="form-group"><label>New password (optional)</label><input type="password" name="password" minlength="8" maxlength="72"><small>Use a letter and number.</small></div><button class="btn btn-primary">Save</button></form></section></main></body></html>
+
+ly_render('admin/edit-student', ['csrf' => $csrf, 'id' => $id, 'error' => $error, 'student' => $student], null);

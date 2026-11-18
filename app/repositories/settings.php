@@ -27,3 +27,25 @@ function ly_next_program(): ?array {
         'details' => (string)($settings['event_details'] ?? ''),
     ];
 }
+
+function ly_save_settings(array $values): void {
+    $query = mysqli_prepare(ly_db(), 'INSERT INTO site_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
+    foreach ($values as $key => $value) {
+        mysqli_stmt_bind_param($query, 'ss', $key, $value);
+        mysqli_stmt_execute($query);
+    }
+}
+
+function ly_admin_dashboard_counts(): array {
+    $count = function (string $sql): int {
+        $q = @mysqli_query(ly_db(), $sql);
+        if (!$q) return 0;
+        return (int)(mysqli_fetch_assoc($q)['total'] ?? 0);
+    };
+    return [
+        'courses' => $count("SELECT COUNT(*) total FROM courses"),
+        'students' => $count("SELECT COUNT(*) total FROM users WHERE role='student'"),
+        'payments' => $count("SELECT COUNT(*) total FROM payments WHERE status='paid'"),
+        'leads' => $count("SELECT COUNT(*) total FROM contact_leads WHERE status='new'"),
+    ];
+}

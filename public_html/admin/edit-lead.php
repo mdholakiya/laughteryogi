@@ -1,11 +1,24 @@
 <?php
-session_start();if(!isset($_SESSION['admin'])){header('Location:login.php');exit;}require '../config.php';if(empty($_SESSION['admin_csrf']))$_SESSION['admin_csrf']=bin2hex(random_bytes(32));$csrf=$_SESSION['admin_csrf'];$id=(int)($_GET['id']??$_POST['id']??0);$error='';
-$find=mysqli_prepare($conn,'SELECT * FROM contact_leads WHERE id=? LIMIT 1');mysqli_stmt_bind_param($find,'i',$id);mysqli_stmt_execute($find);$lead=mysqli_fetch_assoc(mysqli_stmt_get_result($find));if(!$lead){http_response_code(404);exit('Lead not found');}
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??''))){http_response_code(403);$error='Security check failed. Refresh and try again.';}
- else{$name=trim($_POST['name']??'');$email=filter_var(trim($_POST['email']??''),FILTER_VALIDATE_EMAIL);$phone=trim($_POST['phone']??'');$subject=trim($_POST['subject']??'');$message=trim($_POST['message']??'');
-  if(strlen($name)<2||strlen($name)>120||!$email||strlen($phone)>40||strlen($subject)>150||strlen($message)>5000)$error='Please enter valid information within the allowed length.';
-  else{$save=mysqli_prepare($conn,'UPDATE contact_leads SET name=?,email=?,phone=?,subject=?,message=? WHERE id=?');mysqli_stmt_bind_param($save,'sssssi',$name,$email,$phone,$subject,$message,$id);if(mysqli_stmt_execute($save)){header('Location:contacts.php');exit;}$error='Lead could not be saved.';}
- }
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_require_admin();
+$csrf = ly_admin_csrf();
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$error = '';
+
+$lead = ly_find_lead($id);
+if (!$lead) { http_response_code(404); exit('Lead not found'); }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['name'] ?? '');
+    $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $phone = trim($_POST['phone'] ?? '');
+    $subject = trim($_POST['subject'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+
+    if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) { http_response_code(403); $error = 'Security check failed. Refresh and try again.'; }
+    elseif (strlen($name) < 2 || strlen($name) > 120 || !$email || strlen($phone) > 40 || strlen($subject) > 150 || strlen($message) > 5000) $error = 'Please enter valid information within the allowed length.';
+    elseif (ly_update_lead($id, $name, $email, $phone, $subject, $message)) ly_redirect('contacts.php');
+    else $error = 'Lead could not be saved.';
 }
-?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit Lead</title><link rel="stylesheet" href="css/admin.css"></head><body><?php include 'sidebar.php';?><main class="main"><section class="content"><form class="form-box" method="post"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input type="hidden" name="id" value="<?=$id?>"><h2>Edit lead</h2><?php if($error):?><p style="color:#a43a32"><?=htmlspecialchars($error)?></p><?php endif;?><div class="form-group"><label>Name</label><input name="name" maxlength="120" value="<?=htmlspecialchars($lead['name'])?>" required></div><div class="form-group"><label>Email</label><input type="email" name="email" maxlength="190" value="<?=htmlspecialchars($lead['email'])?>" required></div><div class="form-group"><label>Mobile</label><input name="phone" maxlength="40" value="<?=htmlspecialchars($lead['phone'])?>"></div><div class="form-group"><label>Subject</label><input name="subject" maxlength="150" value="<?=htmlspecialchars($lead['subject'])?>"></div><div class="form-group"><label>Message</label><textarea name="message" maxlength="5000"><?=htmlspecialchars($lead['message'])?></textarea></div><button class="btn btn-primary">Save</button></form></section></main></body></html>
+
+ly_render('admin/edit-lead', ['csrf' => $csrf, 'id' => $id, 'error' => $error, 'lead' => $lead], null);

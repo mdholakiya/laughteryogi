@@ -1,35 +1,45 @@
 <?php
-session_start(); if(!isset($_SESSION['admin'])){header('Location:login.php');exit;}
-require '../config.php';  mysqli_report(MYSQLI_REPORT_OFF);
-if(empty($_SESSION['lead_message_csrf'])) $_SESSION['lead_message_csrf']=bin2hex(random_bytes(32));
-$csrf=$_SESSION['lead_message_csrf']; $selected=array_values(array_unique(array_filter(array_map('intval',(array)($_POST['lead_ids']??[]))))); $notice=$noticeClass='';
-if(isset($_POST['send_campaign'])){
- if(!hash_equals($csrf,(string)($_POST['csrf_token']??''))){$notice='Session expired. Refresh and try again.';$noticeClass='error';}
- else{
-  $subject=trim((string)($_POST['email_subject']??'')); $body=trim((string)($_POST['email_body']??'')); $link=trim((string)($_POST['email_link']??'')); $buttonText=trim((string)($_POST['button_text']??''));
-  if(!$selected||$subject===''||$body===''){$notice='Select leads and enter the email subject and message.';$noticeClass='error';}
-  elseif($link!==''&&!filter_var($link,FILTER_VALIDATE_URL)){$notice='Please enter a valid full link beginning with https://';$noticeClass='error';}
-  elseif(count($selected)>200){$notice='Please send to no more than 200 leads at one time.';$noticeClass='error';}
-  else{
-   $sent=$failed=0; $lookup=mysqli_prepare($conn,'SELECT name,email FROM contact_leads WHERE id=? LIMIT 1');
-   foreach($selected as $id){mysqli_stmt_bind_param($lookup,'i',$id);mysqli_stmt_execute($lookup);$lead=mysqli_fetch_assoc(mysqli_stmt_get_result($lookup));if(!$lead||!filter_var($lead['email'],FILTER_VALIDATE_EMAIL)){$failed++;continue;}$html=ly_email_template($subject,'Hello '.$lead['name'].',',nl2br(htmlspecialchars($body,ENT_QUOTES,'UTF-8')),$link!==''?($buttonText?:'Open link'):'',$link);if(ly_send_email($lead['email'],$subject,$html))$sent++;else$failed++;}
-   $notice='Email sent to '.$sent.' lead'.($sent===1?'':'s').'.'.($failed?' '.$failed.' failed.':''); $noticeClass=$failed?'error':'success';
-  }
- }
+// Send a reminder email to the leads selected on the Contact leads page.
+require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+ly_require_admin();
+$csrf = ly_csrf('lead_message_csrf');
+
+$selected = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['lead_ids'] ?? [])))));
+$notice = $noticeClass = '';
+
+if (isset($_POST['send_campaign'])) {
+    $subject = trim((string)($_POST['email_subject'] ?? ''));
+    $body = trim((string)($_POST['email_body'] ?? ''));
+    $link = trim((string)($_POST['email_link'] ?? ''));
+    $buttonText = trim((string)($_POST['button_text'] ?? ''));
+
+    if (!ly_csrf_valid('lead_message_csrf', $_POST['csrf_token'] ?? '')) { $notice = 'Session expired. Refresh and try again.'; $noticeClass = 'error'; }
+    elseif (!$selected || $subject === '' || $body === '') { $notice = 'Select leads and enter the email subject and message.'; $noticeClass = 'error'; }
+    elseif ($link !== '' && !filter_var($link, FILTER_VALIDATE_URL)) { $notice = 'Please enter a valid full link beginning with https://'; $noticeClass = 'error'; }
+    elseif (count($selected) > 200) { $notice = 'Please send to no more than 200 leads at one time.'; $noticeClass = 'error'; }
+    else {
+        $sent = $failed = 0;
+        foreach ($selected as $id) {
+            $lead = ly_find_lead($id);
+            if (!$lead || !filter_var($lead['email'], FILTER_VALIDATE_EMAIL)) { $failed++; continue; }
+            $html = ly_email_template($subject, 'Hello '.$lead['name'].',', nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')), $link !== '' ? ($buttonText ?: 'Open link') : '', $link);
+            if (ly_send_email($lead['email'], $subject, $html)) $sent++; else $failed++;
+        }
+        $notice = 'Email sent to '.$sent.' lead'.($sent === 1 ? '' : 's').'.'.($failed ? ' '.$failed.' failed.' : '');
+        $noticeClass = $failed ? 'error' : 'success';
+    }
 }
-$where=$selected?'id IN ('.implode(',',$selected).')':'1=1';
-$groups=['live'=>['title'=>'Live Class Leads','rows'=>[]],'free'=>['title'=>'Sunday Free Camp Leads','rows'=>[]],'contact'=>['title'=>'Website Contact Enquiries','rows'=>[]],'newsletter'=>['title'=>'Newsletter Subscribers','rows'=>[]]];
-$q=@mysqli_query($conn,"SELECT id,name,email,phone,subject FROM contact_leads WHERE $where ORDER BY id DESC");
-if($q)while($row=mysqli_fetch_assoc($q)){$s=strtolower((string)$row['subject']);$isLive=strpos($s,'live class')!==false;$isEvent=strpos($s,'event registration')!==false||strpos($s,'sunday free camp')!==false;$key=strpos($s,'newsletter')!==false?'newsletter':($isLive?'live':($isEvent?'free':'contact'));$groups[$key]['rows'][]=$row;}
-$hasLeads=false;foreach($groups as $group)if($group['rows'])$hasLeads=true;
-$defaultSubject='Sunday Free Laughter Camp Reminder'; $defaultBody="Namaste!\n\nThis is a joyful reminder for our Sunday Free Laughter Camp at 8 AM IST.\n\nWe look forward to laughing and practising with you.\n\nWith joy,\nLaughter Yogi";
-?>
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lead Messages</title><link rel="stylesheet" href="css/admin.css">
-<style>.message-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.75fr);gap:22px}.recipient-list{max-height:510px;overflow:auto;border:1px solid #eadfd2;border-radius:12px}.recipient-group h3{position:sticky;top:0;z-index:1;margin:0;padding:10px 12px;background:#fff0df;color:#70452d;font-size:.86rem;display:flex;justify-content:space-between;gap:10px}.group-select-label{font:600 .74rem 'DM Sans',sans-serif;white-space:nowrap}.group-select-label input,.recipient input{width:17px;height:17px;accent-color:#e87535}.recipient{display:flex;gap:10px;padding:11px;border-bottom:1px solid #eadfd2}.recipient small{display:block;color:#746b64}.campaign-note{padding:12px 15px;border-radius:10px;margin-bottom:16px;font-weight:700}.campaign-note.success{background:#e8f4df;color:#287a43}.campaign-note.error{background:#fbe7e3;color:#a43a32}.field-help{display:block;color:#746b64;font-size:.75rem;margin-top:5px}@media(max-width:850px){.message-layout{grid-template-columns:1fr}}</style></head>
-<body><?php include 'sidebar.php';?><main class="main"><header class="topbar"><div><span class="eyebrow">Lead reminder emails</span><h1>Message each lead group.</h1></div></header><section class="content">
-<?php if($notice):?><div class="campaign-note <?=$noticeClass?>"><?=htmlspecialchars($notice)?></div><?php endif;?>
-<form method="post" class="message-layout"><section class="form-box"><h2>Recipients</h2><div class="recipient-list">
-<?php foreach($groups as $groupKey=>$group):?><section class="recipient-group"><h3><span><?=htmlspecialchars($group['title'])?> · <?=count($group['rows'])?></span><label class="group-select-label"><input class="group-select-all" type="checkbox" <?=$group['rows']?'checked':'disabled'?>> Select all</label></h3>
-<?php if($group['rows']):foreach($group['rows'] as $lead):?><label class="recipient"><input class="message-recipient" type="checkbox" name="lead_ids[]" value="<?=(int)$lead['id']?>" checked><span><strong><?=htmlspecialchars($lead['name'])?></strong><small><?=htmlspecialchars($lead['email'])?> · <?=htmlspecialchars($lead['phone'])?></small></span></label><?php endforeach;else:?><p style="padding:10px 12px;color:#746b64">No leads in this group.</p><?php endif;?></section><?php endforeach;?></div></section>
-<section class="form-box"><h2>Email message</h2><div class="form-group"><label>Subject</label><input name="email_subject" maxlength="180" value="<?=htmlspecialchars($_POST['email_subject']??$defaultSubject)?>" required></div><div class="form-group"><label>Message text</label><textarea name="email_body" rows="10" maxlength="8000" required><?=htmlspecialchars($_POST['email_body']??$defaultBody)?></textarea></div><div class="form-group"><label>Link (optional)</label><input type="url" name="email_link" placeholder="https://laughteryogi.in/..." value="<?=htmlspecialchars($_POST['email_link']??'')?>"><small class="field-help">This link will be added as a button inside the email.</small></div><div class="form-group"><label>Link button text</label><input name="button_text" maxlength="80" placeholder="Join Sunday camp" value="<?=htmlspecialchars($_POST['button_text']??'Join Sunday camp')?>"></div><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><button class="btn btn-primary" name="send_campaign" value="1" type="submit" <?=$hasLeads?'':'disabled'?>>Send reminder email →</button></section></form></section></main>
-<script>document.querySelectorAll('.recipient-group').forEach(function(group){var all=group.querySelector('.group-select-all'),items=group.querySelectorAll('.message-recipient');if(!all)return;all.addEventListener('change',function(){items.forEach(function(item){item.checked=all.checked})});items.forEach(function(item){item.addEventListener('change',function(){var n=group.querySelectorAll('.message-recipient:checked').length;all.checked=n===items.length;all.indeterminate=n>0&&n<items.length})})});</script></body></html>
+
+$groups = ly_grouped_leads('id,name,email,phone,subject', $selected);
+$hasLeads = false;
+foreach ($groups as $group) if ($group['rows']) $hasLeads = true;
+
+ly_render('admin/messages', [
+    'csrf' => $csrf,
+    'notice' => $notice,
+    'noticeClass' => $noticeClass,
+    'groups' => $groups,
+    'hasLeads' => $hasLeads,
+    'defaultSubject' => 'Sunday Free Laughter Camp Reminder',
+    'defaultBody' => "Namaste!\n\nThis is a joyful reminder for our Sunday Free Laughter Camp at 8 AM IST.\n\nWe look forward to laughing and practising with you.\n\nWith joy,\nLaughter Yogi",
+], null);

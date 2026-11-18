@@ -90,3 +90,50 @@ function ly_mark_course_complete(int $userId, int $courseId): bool {
     mysqli_stmt_bind_param($query, 'ii', $userId, $courseId);
     return mysqli_stmt_execute($query);
 }
+
+// ---- Admin: lessons ----
+
+function ly_admin_lessons(): array {
+    $rows = [];
+    $q = @mysqli_query(ly_db(), 'SELECT l.*,c.title course_title FROM lessons l JOIN courses c ON c.id=l.course_id ORDER BY c.title,l.position');
+    if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+    return $rows;
+}
+
+function ly_add_lesson(int $courseId, string $title, string $videoUrl, string $pdfFile, int $position): bool {
+    $query = mysqli_prepare(ly_db(), 'INSERT INTO lessons(course_id,title,video_url,pdf_file,position,is_preview,is_locked) VALUES(?,?,?,?,?,0,1)');
+    if (!$query) return false;
+    mysqli_stmt_bind_param($query, 'isssi', $courseId, $title, $videoUrl, $pdfFile, $position);
+    return mysqli_stmt_execute($query);
+}
+
+// Attaches a PDF and deletes the one it replaces.
+function ly_attach_lesson_pdf(int $lessonId, string $pdfFile): bool {
+    $db = ly_db();
+    $oldQuery = mysqli_query($db, "SELECT pdf_file FROM lessons WHERE id=$lessonId LIMIT 1");
+    $oldRow = $oldQuery ? mysqli_fetch_assoc($oldQuery) : null;
+    $update = mysqli_prepare($db, 'UPDATE lessons SET pdf_file=? WHERE id=?');
+    mysqli_stmt_bind_param($update, 'si', $pdfFile, $lessonId);
+    if (!mysqli_stmt_execute($update)) return false;
+    ly_delete_upload('lesson-pdfs', $oldRow['pdf_file'] ?? '');
+    return true;
+}
+
+function ly_delete_lesson(int $id): void {
+    $db = ly_db();
+    $find = mysqli_prepare($db, 'SELECT pdf_file FROM lessons WHERE id=? LIMIT 1');
+    mysqli_stmt_bind_param($find, 'i', $id);
+    mysqli_stmt_execute($find);
+    $pdfFile = (string)(mysqli_fetch_assoc(mysqli_stmt_get_result($find))['pdf_file'] ?? '');
+
+    mysqli_begin_transaction($db);
+    $progress = mysqli_prepare($db, 'DELETE FROM lesson_progress WHERE lesson_id=?');
+    mysqli_stmt_bind_param($progress, 'i', $id);
+    $ok = mysqli_stmt_execute($progress);
+    $delete = mysqli_prepare($db, 'DELETE FROM lessons WHERE id=?');
+    mysqli_stmt_bind_param($delete, 'i', $id);
+    $ok = $ok && mysqli_stmt_execute($delete) && mysqli_stmt_affected_rows($delete) === 1;
+    if (!$ok) { mysqli_rollback($db); return; }
+    mysqli_commit($db);
+    ly_delete_upload('lesson-pdfs', $pdfFile);
+}

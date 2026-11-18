@@ -38,3 +38,21 @@ function ly_redirect_to_checkout_if_pending(string $checkoutReturn): void {
     unset($_SESSION['student_checkout_return']);
     ly_redirect('../'.$checkoutReturn);
 }
+
+// ---- Admin ----
+
+function ly_require_admin(): void {
+    ly_session_start();
+    if (empty($_SESSION['admin'])) ly_redirect('login.php');
+}
+
+function ly_admin_csrf(): string {
+    return ly_csrf('admin_csrf');
+}
+
+// For admin actions (deletes) that only accept a POST carrying the admin token.
+function ly_require_admin_post(string $suffix = ''): void {
+    ly_require_admin();
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('Method not allowed'.$suffix); }
+    if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Security check failed'.$suffix); }
+}

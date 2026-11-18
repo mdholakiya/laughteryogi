@@ -69,3 +69,52 @@ function ly_set_student_password_by_email(string $email, string $password): bool
 function ly_mark_first_login(int $id): void {
     @mysqli_query(ly_db(), 'UPDATE users SET first_login_at=COALESCE(first_login_at,NOW()) WHERE id='.$id);
 }
+
+// ---- Admin: student management ----
+
+function ly_admin_students(): array {
+    $rows = [];
+    $q = @mysqli_query(ly_db(), "SELECT id,full_name,email,phone,created_at FROM users WHERE role='student' ORDER BY id DESC");
+    if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+    return $rows;
+}
+
+function ly_find_student(int $id): ?array {
+    return ly_users_fetch_one("SELECT * FROM users WHERE id=? AND role='student' LIMIT 1", 'i', $id);
+}
+
+// Empty $password keeps the current one.
+function ly_admin_save_student(int $id, string $name, string $email, string $phone, string $password): bool {
+    $db = ly_db();
+    if ($password !== '') {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $query = mysqli_prepare($db, "UPDATE users SET full_name=?,email=?,phone=?,password_hash=? WHERE id=? AND role='student'");
+        mysqli_stmt_bind_param($query, 'ssssi', $name, $email, $phone, $hash, $id);
+    } else {
+        $query = mysqli_prepare($db, "UPDATE users SET full_name=?,email=?,phone=? WHERE id=? AND role='student'");
+        mysqli_stmt_bind_param($query, 'sssi', $name, $email, $phone, $id);
+    }
+    return mysqli_stmt_execute($query);
+}
+
+// Removes the student with progress, access, payments and certificates (all or nothing).
+function ly_delete_student(int $id): void {
+    $db = ly_db();
+    $student = mysqli_query($db, "SELECT id FROM users WHERE id=$id AND role='student' LIMIT 1");
+    if (!$student || !mysqli_num_rows($student)) return;
+    mysqli_begin_transaction($db);
+    $ok = true;
+    foreach (['course_completions', 'certificates'] as $table) {
+        $exists = mysqli_query($db, "SHOW TABLES LIKE '$table'");
+        if ($exists && mysqli_num_rows($exists)) $ok = $ok && (bool) mysqli_query($db, "DELETE FROM $table WHERE user_id=$id");
+    }
+    $ok = $ok && (bool) mysqli_query($db, "DELETE FROM lesson_progress WHERE user_id=$id");
+    $ok = $ok && (bool) mysqli_query($db, "DELETE FROM enrollments WHERE user_id=$id");
+    $ok = $ok && (bool) mysqli_query($db, "DELETE FROM payments WHERE user_id=$id");
+    $ok = $ok && (bool) mysqli_query($db, "DELETE FROM users WHERE id=$id AND role='student'");
+    $ok ? mysqli_commit($db) : mysqli_rollback($db);
+}
+
+function ly_find_admin_login(string $email): ?array {
+    return ly_users_fetch_one('SELECT id,password_hash FROM admins WHERE email=? LIMIT 1', 's', $email);
+}

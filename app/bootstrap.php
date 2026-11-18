@@ -15,6 +15,7 @@ require_once __DIR__.'/services/email.php';
 require_once __DIR__.'/services/razorpay.php';
 require_once __DIR__.'/services/login-otp.php';
 require_once __DIR__.'/services/payment-claim.php';
+require_once __DIR__.'/services/uploads.php';
 
 require_once __DIR__.'/repositories/settings.php';
 require_once __DIR__.'/repositories/courses.php';
@@ -22,3 +23,4 @@ require_once __DIR__.'/repositories/leads.php';
 require_once __DIR__.'/repositories/marketing.php';
 require_once __DIR__.'/repositories/users.php';
 require_once __DIR__.'/repositories/learning.php';
+require_once __DIR__.'/repositories/payments.php';

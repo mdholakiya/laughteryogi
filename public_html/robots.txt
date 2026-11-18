@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /student/
+Disallow: /payment
+Disallow: /checkout
+Disallow: /api/
+Disallow: /includes/
+
+Sitemap: https://laughteryogi.in/sitemap.xml

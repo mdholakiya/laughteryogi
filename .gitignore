@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+public_html/.env
+public_html/uploads/*
+!public_html/uploads/.gitkeep
+*.sql
+!database/*.sql

@@ -1,0 +1,34 @@
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Serve a fresh XML sitemap generated from the current public courses.
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Browser GET requests: redirect old .php URLs to clean extensionless URLs.
+# POST requests are deliberately excluded so forms, AJAX and callbacks keep working.
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php(?:[?\s]) [NC]
+RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,NE]
+
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php(?:[?\s]) [NC]
+RewriteRule ^(.+)\.php$ /$1 [R=301,L,NE]
+
+# Internally serve the matching PHP file while keeping the clean URL visible.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [L,QSA]
+
+<FilesMatch "^(config|smtp-config|razorpay-config)\.php$|^\.env$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

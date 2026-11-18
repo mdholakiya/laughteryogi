@@ -17,3 +17,5 @@ require_once __DIR__.'/services/payment-claim.php';
 
 require_once __DIR__.'/repositories/settings.php';
 require_once __DIR__.'/repositories/courses.php';
+require_once __DIR__.'/repositories/leads.php';
+require_once __DIR__.'/repositories/marketing.php';

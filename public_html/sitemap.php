@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/xml; charset=UTF-8');
-require_once __DIR__.'/config.php';
+require_once dirname(__DIR__).'/app/bootstrap.php';
 
 $urls=array(
     array('https://laughteryogi.in/','1.0'),
@@ -12,11 +12,7 @@ $urls=array(
     array('https://laughteryogi.in/terms-conditions','0.3'),
     array('https://laughteryogi.in/refund-policy','0.3')
 );
-
-if(isset($conn)&&$conn instanceof mysqli&&!$conn->connect_error){
-    $courses=@mysqli_query($conn,"SELECT id FROM courses WHERE status IN ('published','Active','active') ORDER BY id DESC");
-    if($courses)while($course=mysqli_fetch_assoc($courses))$urls[]=array('https://laughteryogi.in/course-detail?id='.(int)$course['id'],'0.8');
-}
+foreach(ly_published_course_ids() as $courseId)$urls[]=array('https://laughteryogi.in/course-detail?id='.$courseId,'0.8');
 
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n";
 ?>

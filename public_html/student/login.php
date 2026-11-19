@@ -16,8 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Max 5 failed attempts per 15 minutes.
     $now = time();
     $attempts = array_values(array_filter($_SESSION['student_login_attempts'] ?? [], fn($t) => $now - (int)$t < 900));
+    // Same limit kept in the database too, so clearing cookies does not reset it.
+    $emailKey = 'email:'.strtolower(trim((string)($_POST['email'] ?? '')));
+    $limitKeys = ['ip:'.ly_client_ip() => 20, $emailKey => 5];
 
-    if (count($attempts) >= 5) {
+    if (count($attempts) >= 5 || ly_rate_limited('student_login', $limitKeys, 900)) {
         $message = 'Too many login attempts. Please wait 15 minutes.';
     } elseif (!ly_csrf_valid('student_login_csrf', $_POST['csrf_token'] ?? '')) {
         $message = 'Security check failed. Refresh and try again.';
@@ -28,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($student && password_verify($password, (string)$student['password_hash'])) {
             unset($_SESSION['student_login_attempts']);
+            ly_rate_clear('student_login', [$emailKey]);
             if (empty($student['first_login_at'])) {
                 // First login must be confirmed with an emailed OTP.
                 unset($_SESSION['student']);
@@ -42,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ly_redirect('dashboard.php'.($claimed ? '?purchase=success' : ''));
             }
         } else {
+            ly_rate_hit('student_login', $limitKeys);
             $attempts[] = $now;
             $_SESSION['student_login_attempts'] = $attempts;
             $message = 'Email or password is incorrect.';

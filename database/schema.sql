@@ -254,6 +254,15 @@ CREATE TABLE `razorpay_orders` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
+-- Failed logins / form sends, counted per hashed email or IP (also created automatically by app/services/rate-limit.php).
+CREATE TABLE IF NOT EXISTS `rate_limits` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `bucket` varchar(40) NOT NULL,
+  `subject` char(64) NOT NULL,
+  `created_at` int unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `bucket_subject` (`bucket`,`subject`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE `site_settings` (
   `setting_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `setting_value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,

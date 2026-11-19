@@ -23,6 +23,14 @@ register_shutdown_function(function () {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') live_json(405, false, 'Method not allowed.');
 require_once dirname(__DIR__).'/app/bootstrap.php';
 
+// Spam protection: page token, hidden bot field, and max 5 registrations per IP per 10 minutes.
+ly_session_start();
+$token = (string)($_POST['form_token'] ?? '');
+if (empty($_SESSION['public_form_token']) || !hash_equals($_SESSION['public_form_token'], $token)) live_json(403, false, 'Your form session expired. Refresh the page and try again.');
+if (trim((string)($_POST['website_url'] ?? '')) !== '') live_json(200, true, 'Seat reserved.');
+$limitKeys = array('ip:'.ly_client_ip() => 5);
+if (ly_rate_limited('free_register', $limitKeys, 600)) live_json(429, false, 'Too many registrations. Please try again after some time.');
+
 $id = (int)($_POST['marketing_id'] ?? 0);
 $name = trim((string)($_POST['name'] ?? ''));
 $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
@@ -40,6 +48,7 @@ if (!$page) live_json(404, false, 'Free live class is not available.');
 $when = !empty($page['session_starts_at']) ? date('d M Y, h:i A', strtotime($page['session_starts_at'])).' IST' : 'To be announced';
 $message = 'Free live class registration. Session: '.$when.' | Marketing page ID: '.$id;
 if (!ly_save_lead($name, $email, $phone, 'Live Class - '.$page['title'], $message)) live_json(500, false, 'Registration could not be saved.');
+ly_rate_hit('free_register', $limitKeys);
 
 $safeTitle = htmlspecialchars($page['title'], ENT_QUOTES, 'UTF-8');
 $safeWhen = htmlspecialchars($when, ENT_QUOTES, 'UTF-8');

@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST
 }
 
 if (isset($_POST['update_course']) && $message === '') {
+    $newThumbnail = $newVideo = '';
     // Optional new thumbnail: must be a real image, same rule as add-course.
     $thumbnail = $course['thumbnail'];
     $image = $_FILES['thumbnail'] ?? [];
@@ -27,7 +28,7 @@ if (isset($_POST['update_course']) && $message === '') {
             $ext = strtolower(pathinfo($image['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) $ext = 'jpg';
             $newName = time().'_'.bin2hex(random_bytes(3)).'.'.$ext;
-            if (move_uploaded_file($image['tmp_name'], ly_upload_dir('course').'/'.$newName)) $thumbnail = $newName;
+            if (move_uploaded_file($image['tmp_name'], ly_upload_dir('course').'/'.$newName)) $thumbnail = $newThumbnail = $newName;
         }
     }
 
@@ -37,7 +38,7 @@ if (isset($_POST['update_course']) && $message === '') {
     if (!empty($video['name'])) {
         if (strtolower(pathinfo($video['name'], PATHINFO_EXTENSION)) === 'mp4' && ($video['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file($video['tmp_name'])) {
             $previewName = time().'_'.substr(md5(uniqid('', true)), 0, 8).'.mp4';
-            if (move_uploaded_file($video['tmp_name'], ly_upload_dir('course-preview').'/'.$previewName)) $videoUrl = 'course-preview/'.$previewName;
+            if (move_uploaded_file($video['tmp_name'], ly_upload_dir('course-preview').'/'.$previewName)) $videoUrl = $newVideo = 'course-preview/'.$previewName;
             else $message = 'Preview video upload failed.';
         } else {
             $message = 'Please upload preview video in MP4 format only.';
@@ -65,6 +66,9 @@ if (isset($_POST['update_course']) && $message === '') {
         }
         $message = mysqli_error(ly_db());
     }
+    // Not saved: remove the files this request uploaded (the old ones stay in use).
+    if ($newThumbnail !== '') ly_delete_upload('course', $newThumbnail);
+    if ($newVideo !== '') ly_delete_upload('course-preview', $newVideo);
 }
 
 ly_render('admin/edit-course', ['csrf' => $csrf, 'message' => $message, 'course' => $course], null);

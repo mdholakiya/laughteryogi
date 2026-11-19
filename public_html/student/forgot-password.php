@@ -14,11 +14,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (isset($_POST['send_otp'])) {
         $now = time();
         $wait = 60 - ($now - (int)($_SESSION['reset_sent_at'] ?? 0));
+        // Also limited in the database (per email and per IP), so new sessions cannot flood a mailbox.
+        $limitKeys = ['ip:'.ly_client_ip() => 10, 'email:'.strtolower(trim((string)($_POST['email'] ?? ''))) => 3];
         if ($wait > 0) {
             $message = 'Please wait '.$wait.' seconds before requesting another OTP.';
+        } elseif (ly_rate_limited('reset_send', $limitKeys, 3600)) {
+            $message = 'Too many OTP requests. Please try again after some time.';
         } else {
             $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
             $_SESSION['reset_sent_at'] = $now;
+            ly_rate_hit('reset_send', $limitKeys);
             if ($email && ly_student_email_registered($email)) {
                 $otp = (string) random_int(100000, 999999);
                 $_SESSION['password_reset'] = ['email' => $email, 'hash' => password_hash($otp, PASSWORD_DEFAULT), 'expires' => $now + 600, 'attempts' => 0];

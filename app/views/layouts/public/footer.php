@@ -51,6 +51,8 @@
     <h2 id="freeCampTitle">Reserve your joyful seat.</h2>
     <p class="muted">Fill this short form and we will email your registration confirmation.</p>
     <form class="form" id="freeCampForm" action="free-camp-register.php" method="post">
+      <input type="hidden" name="form_token" value="<?= ly_e($publicFormToken) ?>">
+      <input class="trap" type="text" name="website_url" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
       <label>Phone number<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+91 98765 43210" required></label>
       <label>Email address<input type="email" name="email" autocomplete="email" maxlength="190" required></label>

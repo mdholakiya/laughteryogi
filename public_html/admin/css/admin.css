@@ -2,15 +2,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap');
 
 :root {
-  --cream: #fff8ec; --paper: #fffdf8; --sand: #f7ead6;
-  --ink: #2b1d14; --ink-soft: #6b5646; --line: #ecdcc6;
-  --marigold: #ffb627; --marigold-soft: #ffe7b0;
-  --coral: #d9472f; --coral-dark: #b9351f; --coral-soft: #ffe1d9;
-  --leaf: #23785c; --leaf-soft: #dff1e8; --white: #fff;
+  --cream: #fbf9ef; --paper: #fffef9; --sand: #eef0dd;
+  --ink: #1d2a1e; --ink-soft: #566357; --line: #e1e4cf;
+  --marigold: #ffc93c; --marigold-soft: #fff1c7;
+  --coral: #2e7d32; --coral-dark: #1f5e23; --coral-soft: #dcefdc;
+  --leaf: #e65100; --leaf-soft: #ffe5d2; --white: #fff;
   --font-display: 'Baloo 2', 'Mukta', system-ui, sans-serif;
   --font-body: 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 20px; --radius-sm: 12px;
-  --shadow: 0 12px 34px rgba(76, 45, 20, .08);
+  --shadow: 0 12px 34px rgba(29, 42, 30,  .08);
   /* names used by older inline styles */
   --brown: var(--ink); --orange: var(--coral); --muted: var(--ink-soft); --green: var(--leaf);
 }
@@ -21,12 +21,12 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
 :focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
 
 /* Sidebar */
-.sidebar { position: fixed; top: 0; bottom: 0; width: 264px; overflow: auto; padding: 26px 16px; display: flex; flex-direction: column; background: var(--ink); color: #e9dccb; }
+.sidebar { position: fixed; top: 0; bottom: 0; width: 264px; overflow: auto; padding: 26px 16px; display: flex; flex-direction: column; background: var(--ink); color: #dfe6d8; }
 .admin-brand { display: flex; align-items: center; gap: 10px; margin: 0 10px 34px; color: var(--white); font: 800 1.1rem/1.05 var(--font-display); }
 .admin-brand img { width: 46px; height: 46px; object-fit: contain; padding: 3px; background: var(--cream); border-radius: 50%; }
 .side-label { margin: 0 12px 10px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--marigold); }
 .sidebar nav a, .side-bottom a { display: block; margin: 3px 0; padding: 11px 14px; border-radius: var(--radius-sm); font-size: .95rem; font-weight: 600; }
-.sidebar nav a:hover, .sidebar nav a.active { background: rgba(255, 182, 39, .16); color: var(--white); }
+.sidebar nav a:hover, .sidebar nav a.active { background: rgba(255, 201, 60,  .16); color: var(--white); }
 .sidebar nav a.active { box-shadow: inset 3px 0 0 var(--marigold); }
 .side-bottom { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .12); }
 
@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
 
 /* Login */
 .admin-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--cream); }
-.login-card { width: min(420px, 100%); display: grid; gap: 14px; padding: 34px; background: var(--paper); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 24px 60px rgba(76, 45, 20, .14); }
+.login-card { width: min(420px, 100%); display: grid; gap: 14px; padding: 34px; background: var(--paper); border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 24px 60px rgba(29, 42, 30,  .14); }
 .login-card .admin-brand { margin: 0 0 6px; color: var(--ink); }
 .login-card h1 { margin: 0; font-size: 2.2rem; }
 .login-card p { margin: 0; color: var(--ink-soft); }

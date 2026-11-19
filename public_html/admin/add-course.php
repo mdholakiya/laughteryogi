@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST
 }
 
 if (isset($_POST['save_course']) && $message === '') {
+    $saved = false;
     // Thumbnail (required): must be a real image.
     $thumbnail = '';
     $image = $_FILES['thumbnail'] ?? [];
@@ -53,6 +54,11 @@ if (isset($_POST['save_course']) && $message === '') {
             'status' => (string)$_POST['status'],
         ]);
         $message = $saved ? '✅ Course Added Successfully.' : 'Database error: '.mysqli_error(ly_db());
+    }
+    // Not saved: remove the files this request uploaded, so they do not pile up on the server.
+    if (!$saved) {
+        if ($thumbnail !== '') ly_delete_upload('course', $thumbnail);
+        if ($videoUrl !== '') ly_delete_upload('course-preview', $videoUrl);
     }
 }
 

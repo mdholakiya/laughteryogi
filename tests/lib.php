@@ -130,3 +130,6 @@ function fixture(string $name, string $content): CURLFile {
 function pngBytes(): string { return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='); }
 function mp4Bytes(): string { return "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".str_repeat("\0", 256); }
 function pdfBytes(): string { return "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"; }
+
+// Local DB only: forget all rate-limit counters (tests make many attempts from 127.0.0.1).
+function clearLimits(): void { try { mysqli_query(db(), 'DELETE FROM rate_limits'); } catch (Throwable $e) {} }

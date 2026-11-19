@@ -41,7 +41,7 @@ $seoGraph = [
 <?php if (!empty($noindex)): ?><meta name="robots" content="noindex,nofollow">
 <?php endif; ?>
 <link rel="canonical" href="<?= ly_e($canonicalUrl) ?>">
-<meta name="theme-color" content="#fff8ec">
+<meta name="theme-color" content="#fbf9ef">
 <link rel="icon" type="image/png" href="https://laughteryogi.in/images/Logo.png">
 <link rel="apple-touch-icon" href="https://laughteryogi.in/images/Logo.png">
 <meta property="og:type" content="website">

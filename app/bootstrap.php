@@ -11,6 +11,7 @@ require_once __DIR__.'/core/session.php';
 require_once __DIR__.'/core/view.php';
 require_once __DIR__.'/core/auth.php';
 
+require_once __DIR__.'/services/rate-limit.php';
 require_once __DIR__.'/services/email.php';
 require_once __DIR__.'/services/razorpay.php';
 require_once __DIR__.'/services/login-otp.php';

@@ -1,6 +1,6 @@
 <?php
 // AJAX: marks one lesson complete. Lessons must be finished in order.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_session_start();
 if (empty($_SESSION['student'])) { http_response_code(401); exit('login'); }
 

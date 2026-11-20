@@ -6,3 +6,30 @@
 @media(max-width:600px){.course-grid{gap:18px}.course-card{border-radius:21px}.course-card .course-content{padding:19px}.course-card h2{font-size:1.5rem}.locked-course-media>.locked-badge{left:10px;top:10px;min-height:27px;padding:4px 10px;font-size:11px}.program-actions a{padding:8px 10px;font-size:.76rem}}
 .bundle-offer-modal{display:none;position:fixed;inset:0;z-index:4500;align-items:center;justify-content:center;padding:16px;background:rgba(24,15,10,.82);backdrop-filter:blur(10px)}.bundle-offer-modal.open{display:flex}.bundle-offer-card{position:relative;width:min(520px,100%);padding:42px;background:linear-gradient(145deg,var(--cream),var(--cream));border:1px solid #fff;border-radius:28px;box-shadow:0 35px 100px rgba(25,14,8,.42);text-align:center}.bundle-offer-card h2{margin:12px 35px 10px;font:700 clamp(2rem,5vw,2.7rem)/1.08 var(--font-display);color:var(--ink)}.bundle-offer-card>p{color:var(--ink-soft)}.bundle-offer-card ul{display:grid;gap:8px;padding:0;margin:20px 0;text-align:left}.bundle-offer-card li{list-style:none;padding:10px 13px;border-radius:11px;background:#fff;color:#2a4a2c;font-weight:700}.bundle-offer-card li:before{content:'✓';margin-right:9px;color:var(--leaf)}.bundle-offer-close{position:absolute;right:14px;top:14px;width:40px;height:40px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:25px;cursor:pointer}.bundle-offer-price{color:var(--coral);font:700 2.5rem var(--font-display)}.bundle-offer-time{display:flex;justify-content:center;align-items:center;gap:10px;margin:7px 0 20px;color:var(--ink-soft)}.bundle-offer-time strong{color:var(--ink);font-size:1.25rem}.bundle-offer-card .button{width:100%;min-height:52px}.bundle-offer-card .button.disabled{pointer-events:none;opacity:.55}@media(max-width:550px){.bundle-offer-modal{padding:9px}.bundle-offer-card{padding:35px 20px 24px;border-radius:22px}.bundle-offer-card h2{margin-left:15px;margin-right:35px}.bundle-offer-card ul{margin:15px 0}}
 .course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),380px));justify-content:center}
+
+/* Compact programs grid: 3 per row on desktop, 2 on tablet, 1 on phone; the whole card opens the course. */
+.page-hero{padding-bottom:clamp(20px,3vw,32px)}
+.program-intro{padding:8px 0 clamp(24px,4vw,40px)}
+.program-intro .premium-video-frame{max-width:640px;margin:auto}
+.course-list{padding-top:clamp(16px,3vw,32px)}
+.course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1120px;margin:0 auto}
+.course-card{position:relative;display:flex;flex-direction:column;border-radius:20px}
+.course-card:hover{transform:translateY(-4px)}
+.locked-course-media{aspect-ratio:16/10;background:var(--sand)}
+.locked-course-media img{height:100%;object-fit:cover}
+.course-card:hover .locked-course-media img{transform:scale(1.03)}
+.locked-course-media>.locked-badge.owned{background:var(--coral)}
+.course-card .course-content{display:flex;flex:1;flex-direction:column;padding:18px 20px 20px}
+.course-meta{margin:0;color:var(--leaf);font-size:.78rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.course-card h2{margin:6px 0 6px;font-size:1.3rem}
+.course-detail-link::after{content:'';position:absolute;inset:0;z-index:1}
+.course-card .course-content>p:not(.course-meta){min-height:0;margin:0 0 14px;font-size:.95rem}
+.program-footer{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+.program-footer>strong{font-size:1.25rem}
+.program-actions{position:relative;z-index:2;gap:8px}
+.program-actions a{min-height:40px;padding:8px 14px}
+@media(max-width:1000px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.program-footer{flex-direction:row;align-items:center}.program-actions{width:auto;display:flex}.program-actions a{width:auto}}
+@media(max-width:620px){.course-grid{grid-template-columns:1fr;gap:18px}.program-footer{flex-wrap:wrap}}
+.course-card .course-content>p.course-meta{display:block;min-height:0;margin:0}
+.bundle-offer-card h2{font-size:clamp(1.6rem,4vw,2.1rem)}

@@ -1,6 +1,6 @@
 <?php
 // AJAX: starts the timed offer on a course page (after its preview video ends).
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 header('Content-Type: application/json; charset=UTF-8');
 

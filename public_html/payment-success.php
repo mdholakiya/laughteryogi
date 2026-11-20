@@ -1,6 +1,6 @@
 <?php
 // Razorpay posts here after payment. Access is granted only after server-side verification.
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('Invalid payment request.'); }
 
@@ -21,5 +21,5 @@ try {
 
 // Logged in: unlock now. Otherwise the payment is claimed at the next login.
 $uid = ly_student_id();
-if ($uid > 0 && ly_claim_verified_payment(ly_db(), $uid)) ly_redirect('student/dashboard.php?purchase=success');
-ly_redirect('student/login.php?payment=success');
+if ($uid > 0 && ly_claim_verified_payment(ly_db(), $uid)) ly_redirect('student/dashboard?purchase=success');
+ly_redirect('student/login?payment=success');

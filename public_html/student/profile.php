@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 $uid = ly_require_student();
 
 $csrf = ly_csrf('profile_csrf');
@@ -15,10 +15,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fail('Your session expired. Please refresh the page and try again.');
     } elseif (isset($_POST['save_profile'])) {
         $name = trim((string)($_POST['full_name'] ?? ''));
-        $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
-        $phone = trim((string)($_POST['phone'] ?? ''));
-        if ($name === '' || !$email) $fail('Please enter a valid name and email address.');
-        elseif (strlen($name) > 150 || strlen($phone) > 30) $fail('Name or phone number is too long.');
+        $email = filter_var(strtolower(trim((string)($_POST['email'] ?? ''))), FILTER_VALIDATE_EMAIL);
+        $rawPhone = trim((string)($_POST['phone'] ?? ''));
+        $phone = $rawPhone === '' ? '' : ly_clean_phone($rawPhone);
+        if (strlen($name) > 150) $fail('Name is too long.');
+        elseif (!ly_valid_name($name) || !$email) $fail('Please enter a valid name and email address.');
+        elseif ($rawPhone !== '' && $phone === '') $fail(LY_PHONE_ERROR);
         elseif (ly_email_taken($email, $uid)) $fail('This email address is already registered.');
         elseif (ly_update_student_profile($uid, $name, $email, $phone)) $message = 'Profile updated successfully.';
         else $fail('Profile could not be updated. Please try again.');
@@ -28,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirmPassword = (string)($_POST['confirm_password'] ?? '');
         $hash = ly_student_password_hash($uid);
         if ($hash === null || !password_verify($currentPassword, $hash)) $fail('Current password is incorrect.');
-        elseif (strlen($newPassword) < 8) $fail('New password must have at least 8 characters.');
+        elseif ($passwordError = ly_password_error($newPassword)) $fail($passwordError);
         elseif ($newPassword !== $confirmPassword) $fail('New password and confirmation do not match.');
         elseif (password_verify($newPassword, $hash)) $fail('New password must be different from the current password.');
         elseif (ly_set_student_password($uid, $newPassword)) {
@@ -43,7 +45,7 @@ $student = ly_find_student_profile($uid);
 if (!$student) {
     session_unset();
     session_destroy();
-    ly_redirect('login.php');
+    ly_redirect('login');
 }
 
 ly_render('student/profile', [

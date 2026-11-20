@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 
 $id = (int)($_GET['id'] ?? 0);
 $course = ly_find_course_page($id);
@@ -12,9 +12,13 @@ if (!$course) {
 $pageDescription = trim(strip_tags((string)($course['about_text'] ?: $course['description'])));
 if ($pageDescription === '') $pageDescription = 'Explore '.(string)$course['title'].' from Laughter Yogi and get secure access to guided online lessons.';
 
+// One item per line; a leading "*", "-" or "•" typed in admin is dropped.
 $lines = function (string $text): array {
-    return array_values(array_filter(array_map('trim', preg_split('/\R/', $text))));
+    $items = array_map(fn($line) => trim(preg_replace('/^\s*[\*\-•]+\s*/u', '', $line)), preg_split('/\R/', $text));
+    return array_values(array_filter($items, 'strlen'));
 };
+ly_session_start();
+$studentId = ly_student_id();
 
 $includeImages = json_decode((string)($course['includes_images'] ?? ''), true);
 if (!is_array($includeImages)) $includeImages = [];
@@ -42,6 +46,8 @@ ly_render('public/course-detail', [
     'includes' => $lines((string)($course['includes_text'] ?? '')),
     'includeImages' => $includeImages,
     'groups' => $groups,
+    'lessons' => ly_course_lesson_titles($id),
+    'owned' => $studentId && ly_is_enrolled($studentId, $id),
     'preview' => $preview,
-    'thumb' => 'course-image.php?file='.urlencode((string)($course['thumbnail'] ?? '')),
+    'thumb' => 'course-image?file='.urlencode((string)($course['thumbnail'] ?? '')),
 ]);

@@ -1,9 +1,9 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 
-if (!isset($_GET['id'])) ly_redirect('manage-courses.php');
+if (!isset($_GET['id'])) ly_redirect('manage-courses');
 $id = (int)$_GET['id'];
 $course = ly_find_course($id);
 if (!$course) die("Course Not Found");
@@ -45,6 +45,11 @@ if (isset($_POST['update_course']) && $message === '') {
         }
     }
 
+    // Title and price are checked here too, not only in the browser.
+    $priceInput = trim((string)($_POST['price'] ?? ''));
+    if ($message === '' && trim((string)($_POST['title'] ?? '')) === '') $message = 'Please enter a course title.';
+    elseif ($message === '' && (!is_numeric($priceInput) || (float)$priceInput < 1 || (float)$priceInput > 1000000)) $message = 'Please enter a valid price (₹1 or more).';
+
     if ($message === '') {
         $saved = ly_update_course($id, [
             'title' => (string)$_POST['title'],
@@ -62,7 +67,7 @@ if (isset($_POST['update_course']) && $message === '') {
             $oldPreview = basename((string)($course['video_url'] ?? ''));
             if ($oldThumbnail !== '' && $oldThumbnail !== basename((string)$thumbnail)) ly_delete_upload('course', $oldThumbnail);
             if ($oldPreview !== '' && $oldPreview !== basename($videoUrl)) ly_delete_upload('course-preview', $oldPreview);
-            ly_redirect('manage-courses.php');
+            ly_redirect('manage-courses');
         }
         $message = mysqli_error(ly_db());
     }

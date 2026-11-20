@@ -1,8 +1,8 @@
 <?php
 // Streams a lesson PDF to enrolled students only (supports range requests for PDF viewers).
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_session_start();
-if (empty($_SESSION['student'])) ly_redirect('login.php');
+if (empty($_SESSION['student'])) ly_redirect('login');
 
 $notFound = function (): void { http_response_code(404); exit('PDF not found.'); };
 

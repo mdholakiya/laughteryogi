@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 
 $nextProgram = ly_next_program();
 

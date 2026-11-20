@@ -1,6 +1,6 @@
 <?php
 // Public landing page for a course or live class: marketing?slug=...
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 
 $slug = preg_replace('/[^a-z0-9-]/', '', strtolower($_GET['slug'] ?? ''));
@@ -31,7 +31,7 @@ ly_render('marketing/page', [
     'offerActive' => $offerActive,
     'offerExpires' => is_array($saved) ? (int)($saved['expires'] ?? 0) : 0,
     'displayPrice' => $offerActive ? (float)$m['offer_price'] : $normalPrice,
-    'paymentUrl' => 'payment.php?marketing_id='.(int)$m['id'],
+    'paymentUrl' => 'payment?marketing_id='.(int)$m['id'],
     'benefits' => array_slice($benefits, 0, 4),
     'benefitsHeading' => trim((string)($m['benefits_heading'] ?? '')) ?: 'Everything you need to begin.',
     'benefitsSubheading' => trim((string)($m['benefits_subheading'] ?? '')) ?: 'Clear guidance, flexible learning and support wherever you are.',

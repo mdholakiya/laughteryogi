@@ -1,6 +1,6 @@
 <?php
 // Admin: the 3-course bundle offer shown after the programs video.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 
@@ -17,7 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $title = trim((string)($_POST['title'] ?? ''));
         $price = (float)($_POST['price'] ?? 0);
         $minutes = (int)($_POST['minutes'] ?? 0);
-        if ($enabled === '1' && count($selected) !== 3) $error = 'Please select exactly 3 courses.';
+        if (mb_strlen($title) > 180) $error = 'Offer title must be 180 characters or less.';
+        elseif ($enabled === '1' && count($selected) !== 3) $error = 'Please select exactly 3 courses.';
         elseif ($enabled === '1' && ($title === '' || $price < 1 || $minutes < 1 || $minutes > 1440)) $error = 'Enter a valid title, price and countdown time.';
         else {
             ly_save_settings(['program_offer_enabled' => $enabled, 'program_offer_title' => $title, 'program_offer_price' => (string)$price, 'program_offer_minutes' => (string)$minutes, 'program_offer_course_ids' => implode(',', $selected)]);

@@ -1,10 +1,10 @@
 <?php
 // Content of the public course sales page (course-detail.php).
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 
 $id = (int)($_GET['id'] ?? 0);
-if ($id < 1) ly_redirect('manage-courses.php');
+if ($id < 1) ly_redirect('manage-courses');
 $course = ly_find_course($id);
 if (!$course) die('Course not found');
 
@@ -43,7 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($uploaded) $savedImages = $uploaded;
         }
 
-        $saved = ly_save_course_page($id, [
+        // Same limits as the database columns.
+        $tooLong = mb_strlen(trim((string)($_POST['instructor'] ?? ''))) > 120 || mb_strlen(trim((string)($_POST['duration_text'] ?? ''))) > 80;
+        $saved = !$tooLong && ly_save_course_page($id, [
             'instructor' => trim((string)($_POST['instructor'] ?? '')),
             'duration_text' => trim((string)($_POST['duration_text'] ?? '')),
             'about_text' => trim((string)($_POST['about_text'] ?? '')),
@@ -52,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'includes_text' => trim((string)($_POST['includes_text'] ?? '')),
             'includes_images' => json_encode(array_values($savedImages)),
         ]);
-        $notice = $saved ? 'Course page saved successfully.' : 'Save failed.';
+        $notice = $saved ? 'Course page saved successfully.' : ($tooLong ? 'Instructor (max 120) or duration (max 80) is too long.' : 'Save failed.');
         if (!$saved) $noticeClass = 'notice error';
         // On success remove replaced photos; on failure remove what this request uploaded.
         foreach ($saved ? array_diff($oldImages, $savedImages) : $uploaded as $file) ly_delete_upload('course-includes', $file);

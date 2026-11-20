@@ -1,13 +1,13 @@
 <?php
 // Handles the contact form and the footer newsletter form.
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') ly_redirect('contact.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') ly_redirect('contact');
 
 $ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) || isset($_POST['ajax']);
 $respond = function (bool $ok, string $message, int $status = 200, array $extra = []) use ($ajax): void {
     if ($ajax) ly_json($status, array_merge(['ok' => $ok, 'message' => $message], $extra));
-    ly_redirect('contact.php?'.($ok ? 'success=1' : 'error=mail'));
+    ly_redirect('contact?'.($ok ? 'success=1' : 'error=mail'));
 };
 
 $token = (string)($_POST['form_token'] ?? '');
@@ -31,6 +31,11 @@ $message = trim($_POST['message'] ?? '');
 $isNewsletter = stripos($subject, 'newsletter') !== false;
 
 if (!$email) $respond(false, 'Please enter a valid email address.', 422);
+if (strlen($name) <= 120 && !ly_valid_name($name)) $respond(false, LY_NAME_ERROR, 422);
+if ($phone !== '' && strlen($phone) <= 40) {
+    $phone = ly_clean_phone($phone);
+    if ($phone === '') $respond(false, LY_PHONE_ERROR, 422);
+}
 if (strlen($name) > 120 || strlen($phone) > 40 || strlen($subject) > 150 || strlen($message) > 5000) {
     $respond(false, 'Submitted information is too long.', 422);
 }
@@ -41,14 +46,14 @@ if (!$leadId) $respond(false, 'Your request could not be saved. Please try again
 $adminContent = '<p><strong>Name:</strong> '.htmlspecialchars($name).'<br><strong>Email:</strong> '.htmlspecialchars($email).'<br><strong>Phone:</strong> '.htmlspecialchars($phone ?: 'Not provided').'<br><strong>Interest:</strong> '.htmlspecialchars($subject).'</p>';
 if ($message !== '') $adminContent .= '<p><strong>Message:</strong><br>'.nl2br(htmlspecialchars($message)).'</p>';
 $adminTitle = $isNewsletter ? 'New newsletter subscriber' : 'New website enquiry';
-$adminHtml = ly_email_template($adminTitle, $name.' submitted a website form.', $adminContent, 'View contact leads', 'https://laughteryogi.in/admin/contacts.php');
+$adminHtml = ly_email_template($adminTitle, $name.' submitted a website form.', $adminContent, 'View contact leads', 'https://laughteryogi.in/admin/contacts');
 $adminSent = ly_send_email(LY_ADMIN_EMAIL, $adminTitle.' - '.$name, $adminHtml, $email);
 
 if ($isNewsletter) {
     $visitorHtml = ly_email_template('You are on the joyful list', 'Hello '.$name.', thank you for subscribing.', '<p>We will send thoughtful updates about laughter yoga, upcoming sessions and new learning programs.</p>', 'Explore Laughter Yogi', 'https://laughteryogi.in');
     $visitorSent = ly_send_email($email, 'Welcome to the Laughter Yogi community', $visitorHtml);
 } else {
-    $visitorHtml = ly_email_template('We received your message', 'Hello '.$name.', thank you for connecting with us.', '<p>Your enquiry is safely received. Our team will review it and connect with you soon.</p><p><strong>Your interest:</strong> '.htmlspecialchars($subject).'</p>', 'Explore our programs', 'https://laughteryogi.in/course.php');
+    $visitorHtml = ly_email_template('We received your message', 'Hello '.$name.', thank you for connecting with us.', '<p>Your enquiry is safely received. Our team will review it and connect with you soon.</p><p><strong>Your interest:</strong> '.htmlspecialchars($subject).'</p>', 'Explore our programs', 'https://laughteryogi.in/course');
     $visitorSent = ly_send_email($email, 'Thank you for connecting - Laughter Yogi', $visitorHtml);
 }
 

@@ -1,6 +1,6 @@
 <?php
 // Starts Razorpay checkout for a course, a marketing page (course or paid live class) or the 3-course bundle.
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 
 // Only these parameters are kept, so the student can be sent back here after login.
@@ -14,7 +14,7 @@ if (($_GET['bundle_offer'] ?? '') === '1') {
     }
     if (($_GET['preview_offer'] ?? '') === '1') $params['preview_offer'] = '1';
 }
-$checkoutReturn = 'payment.php'.($params ? '?'.http_build_query($params) : '');
+$checkoutReturn = 'payment'.($params ? '?'.http_build_query($params) : '');
 
 if (isset($params['bundle_offer']) && !ly_active_bundle_offer()) {
     unset($_SESSION['program_bundle_offer']);
@@ -25,9 +25,14 @@ if (isset($params['bundle_offer']) && !ly_active_bundle_offer()) {
 // Purchases are always tied to a student account.
 if (empty($_SESSION['student'])) {
     $_SESSION['student_checkout_return'] = $checkoutReturn;
-    ly_redirect('student/register.php?checkout=1');
+    ly_redirect('student/register?checkout=1');
 }
 unset($_SESSION['student_checkout_return']);
+
+// Already bought this course: open it instead of charging again.
+if (isset($params['course_id']) && !isset($params['marketing_id']) && ly_is_enrolled(ly_student_id(), (int)$params['course_id'])) {
+    ly_redirect('student/course-player?id='.(int)$params['course_id']);
+}
 
 if (!ly_razorpay_is_configured()) {
     http_response_code(503);
@@ -48,7 +53,7 @@ $user = ly_find_student_profile($uid);
 if (!$user) {
     unset($_SESSION['student']);
     $_SESSION['student_checkout_return'] = $checkoutReturn;
-    ly_redirect('student/register.php?checkout=1');
+    ly_redirect('student/register?checkout=1');
 }
 
 try {

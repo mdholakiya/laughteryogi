@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 $uid = ly_require_student();
 $cid = (int)($_GET['id'] ?? 0);
 $layout = ['title' => 'Your course', 'active' => 'courses'];

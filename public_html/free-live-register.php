@@ -21,7 +21,7 @@ register_shutdown_function(function () {
 });
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') live_json(405, false, 'Method not allowed.');
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 
 // Spam protection: page token, hidden bot field, and max 5 registrations per IP per 10 minutes.
 ly_session_start();
@@ -34,8 +34,10 @@ if (ly_rate_limited('free_register', $limitKeys, 600)) live_json(429, false, 'To
 $id = (int)($_POST['marketing_id'] ?? 0);
 $name = trim((string)($_POST['name'] ?? ''));
 $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
-$phone = trim((string)($_POST['phone'] ?? ''));
-if ($id < 1 || $name === '' || !$email || $phone === '') live_json(422, false, 'Please enter your name, valid email and phone number.');
+$phone = ly_clean_phone((string)($_POST['phone'] ?? ''));
+if ($id < 1 || $name === '' || !$email || trim((string)($_POST['phone'] ?? '')) === '') live_json(422, false, 'Please enter your name, valid email and phone number.');
+if (strlen($name) <= 120 && !ly_valid_name($name)) live_json(422, false, LY_NAME_ERROR);
+if ($phone === '') live_json(422, false, LY_PHONE_ERROR);
 if (strlen($name) > 120 || strlen($phone) > 30) live_json(422, false, 'Submitted information is too long.');
 
 try {
@@ -55,7 +57,7 @@ $safeWhen = htmlspecialchars($when, ENT_QUOTES, 'UTF-8');
 $visitor = ly_email_template('Your free live-class seat is reserved', 'Hello '.$name.', thank you for registering.', '<p><strong>Live class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'</p><p>We will email the private joining details before the session.</p>', 'Visit Laughter Yogi', 'https://laughteryogi.in');
 $sent = ly_send_email($email, 'Free live class registration - '.$page['title'], $visitor);
 
-$admin = ly_email_template('New free live-class registration', $name.' reserved a free seat.', '<p><strong>Class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'<br><strong>Email:</strong> '.htmlspecialchars($email, ENT_QUOTES, 'UTF-8').'<br><strong>Phone:</strong> '.htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>', 'Open Live Class leads', 'https://laughteryogi.in/admin/contacts.php');
+$admin = ly_email_template('New free live-class registration', $name.' reserved a free seat.', '<p><strong>Class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'<br><strong>Email:</strong> '.htmlspecialchars($email, ENT_QUOTES, 'UTF-8').'<br><strong>Phone:</strong> '.htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>', 'Open Live Class leads', 'https://laughteryogi.in/admin/contacts');
 ly_send_email(LY_ADMIN_EMAIL, 'New live class lead - '.$page['title'], $admin, $email);
 
 live_json(200, true, $sent ? 'Seat reserved. Please check your email.' : 'Seat reserved. Confirmation email may take a few minutes.');

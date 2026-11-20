@@ -1,6 +1,6 @@
 <?php
 // Homepage "next program" banner.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 
@@ -19,7 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $enabled = isset($_POST['event_enabled']) ? '1' : '0';
         $validDate = $starts !== '' && DateTime::createFromFormat('Y-m-d H:i', $starts) !== false;
 
-        if ($enabled === '1' && (!$validDate || !$title || !$details)) $error = 'Event दिखाने के लिए सही future date/time, title और details भरें।';
+        if (mb_strlen($title) > 180 || mb_strlen($details) > 255) $error = 'Title (max 180) or details (max 255) is too long.';
+        elseif ($enabled === '1' && (!$validDate || !$title || !$details)) $error = 'Event दिखाने के लिए सही future date/time, title और details भरें।';
         elseif ($enabled === '1' && strtotime($starts) <= time()) $error = 'Expired date save नहीं होगी। कृपया future event date चुनें।';
         else {
             ly_save_settings(['event_starts_at' => $starts, 'event_title' => $title, 'event_details' => $details, 'event_enabled' => $enabled]);

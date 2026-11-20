@@ -1,6 +1,6 @@
 <?php
 // Send a reminder email to the leads selected on the Contact leads page.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_csrf('lead_message_csrf');
 
@@ -15,7 +15,8 @@ if (isset($_POST['send_campaign'])) {
 
     if (!ly_csrf_valid('lead_message_csrf', $_POST['csrf_token'] ?? '')) { $notice = 'Session expired. Refresh and try again.'; $noticeClass = 'error'; }
     elseif (!$selected || $subject === '' || $body === '') { $notice = 'Select leads and enter the email subject and message.'; $noticeClass = 'error'; }
-    elseif ($link !== '' && !filter_var($link, FILTER_VALIDATE_URL)) { $notice = 'Please enter a valid full link beginning with https://'; $noticeClass = 'error'; }
+    elseif (mb_strlen($subject) > 150 || mb_strlen($buttonText) > 40) { $notice = 'Subject (max 150) or button text (max 40) is too long.'; $noticeClass = 'error'; }
+    elseif ($link !== '' && (!filter_var($link, FILTER_VALIDATE_URL) || stripos($link, 'https://') !== 0)) { $notice = 'Please enter a valid full link beginning with https://'; $noticeClass = 'error'; }
     elseif (count($selected) > 200) { $notice = 'Please send to no more than 200 leads at one time.'; $noticeClass = 'error'; }
     else {
         $sent = $failed = 0;

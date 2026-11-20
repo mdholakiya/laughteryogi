@@ -1,6 +1,6 @@
 <?php
 // Admin: edit a course or live marketing page.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($saved) {
             if ($newVideo && !empty($page['video_path'])) $oldDelete[] = $page['video_path'];
             foreach ($oldDelete as $file) ly_delete_marketing_file($file);
-            ly_redirect($type === 'live' ? 'live-marketing.php' : 'marketing.php');
+            ly_redirect($type === 'live' ? 'live-marketing' : 'marketing');
         }
         $err = 'Save failed.';
     }

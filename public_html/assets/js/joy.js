@@ -6,10 +6,11 @@
   document.documentElement.classList.add('js');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Laugh-burst: "ha", "ho", smiles and marigolds fly out of an element ----------
+
+  // ---------- Laugh-burst: "ha", "ho", smiles and marigolds fly out of an element (home page only) ----------
   var BURST = ['ha', 'ho', 'he', 'ha ha', '😄', '🌼', '😂', 'HA!', '🌼'];
   function laughBurst(el, count) {
-    if (reduceMotion || !el) return;
+    if (reduceMotion || !el || !document.body.classList.contains('page-index')) return;
     var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     for (var i = 0; i < (count || 14); i++) {
       var s = document.createElement('span'), angle = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 110;
@@ -77,6 +78,12 @@
           status.textContent = res.data.message;
           laughBurst(button, 18);
           form.reset();
+          // Close the popup a moment after success, so the visitor can read the message.
+          setTimeout(function () {
+            if (modal.classList.contains('open')) closeCamp();
+            status.className = 'form-status';
+            status.textContent = '';
+          }, 2800);
         })
         .catch(function (err) {
           status.className = 'form-status error';
@@ -87,7 +94,7 @@
   }
 
   // ---------- Contact + newsletter forms (sendmail.php, AJAX with thank-you toast) ----------
-  $$('form[action="sendmail.php"]').forEach(function (f) {
+  $$('form[action="sendmail"]').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = f.querySelector('button[type=submit]');

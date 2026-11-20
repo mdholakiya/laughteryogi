@@ -1,12 +1,12 @@
 <?php
 // Second step of a student's first login: confirm the 6-digit code sent by email.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_session_start();
 ly_email_bootstrap(ly_db());
 header('Cache-Control:no-store');
 
 $pending = $_SESSION['first_login_otp'] ?? null;
-if (!is_array($pending) || empty($pending['user_id'])) ly_redirect('login.php');
+if (!is_array($pending) || empty($pending['user_id'])) ly_redirect('login');
 
 $csrf = ly_csrf('login_otp_csrf');
 $message = '';
@@ -42,13 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($_SESSION['first_login_otp'], $_SESSION['login_otp_csrf']);
             ly_student_sign_in($uid);
             ly_send_first_login_email(ly_db(), $uid, $name, $email);
-            if (strpos($checkoutReturn, 'payment.php') === 0) {
+            if (strpos($checkoutReturn, 'payment') === 0) {
                 $_SESSION['student_checkout_return'] = $checkoutReturn;
                 ly_claim_verified_payment(ly_db(), $uid);
                 ly_redirect('../'.$checkoutReturn);
             }
             $claimed = ly_claim_verified_payment(ly_db(), $uid);
-            ly_redirect('dashboard.php'.($claimed ? '?purchase=success' : '?otp=verified'));
+            ly_redirect('dashboard'.($claimed ? '?purchase=success' : '?otp=verified'));
         }
     }
 }

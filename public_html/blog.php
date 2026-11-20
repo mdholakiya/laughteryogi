@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 
 $articles = [
     ['blog1.jpeg','Why laughter is a powerful daily ritual','Laughter can be a simple way to soften stress and reconnect with yourself.'],

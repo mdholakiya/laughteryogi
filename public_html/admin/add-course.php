@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 $message = '';
@@ -41,6 +41,11 @@ if (isset($_POST['save_course']) && $message === '') {
     } else {
         $message = 'Please select a 2-minute MP4 preview video.';
     }
+
+    // Title and price are checked here too, not only in the browser.
+    $priceInput = trim((string)($_POST['price'] ?? ''));
+    if ($message === '' && trim((string)($_POST['title'] ?? '')) === '') $message = 'Please enter a course title.';
+    elseif ($message === '' && (!is_numeric($priceInput) || (float)$priceInput < 1 || (float)$priceInput > 1000000)) $message = 'Please enter a valid price (₹1 or more).';
 
     if ($message === '') {
         $saved = ly_create_course([

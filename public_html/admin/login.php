@@ -1,10 +1,10 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params(['httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
     session_start();
 }
-if (!empty($_SESSION['admin'])) ly_redirect('dashboard.php');
+if (!empty($_SESSION['admin'])) ly_redirect('dashboard');
 
 $csrf = ly_csrf('admin_login_csrf');
 $error = '';
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['admin'] = (int)$admin['id'];
             unset($_SESSION['admin_login_attempts'], $_SESSION['admin_login_csrf']);
             ly_rate_clear('admin_login', [$emailKey]);
-            ly_redirect('dashboard.php');
+            ly_redirect('dashboard');
         }
         ly_rate_hit('admin_login', $limitKeys);
         $attempts[] = $now;

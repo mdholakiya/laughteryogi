@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Edit Course</title>
+
+<link rel="stylesheet" href="css/admin.css">
+
+</head>
+
+<body>
+
+<?php ly_partial('layouts/admin/sidebar'); ?>
+
+<div class="main">
+
+<div class="topbar">
+
+<h2>Edit Course</h2>
+
+<div class="admin-name">
+
+Laughter Yogi Admin
+
+</div>
+
+</div>
+
+<div class="content">
+
+<?php
+
+if($message!=""){
+echo "<div class='form-box'>$message</div>";
+}
+
+?>
+
+<div class="form-box">
+
+<form method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>">
+    
+    <div class="form-group">
+<label>Course Title</label>
+<input type="text" name="title" value="<?= htmlspecialchars($course['title']); ?>" required>
+</div>
+
+<div class="form-group">
+<label>Fees (INR ₹)</label>
+<input type="number" min="1" max="1000000" step="0.01" name="price" required value="<?= htmlspecialchars($course['price_inr'] ?? $course['price'] ?? 0); ?>" required>
+</div>
+
+<div class="form-group"><label>Change 2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4"><small>Optional: upload a new MP4 to replace the current preview.</small></div>
+
+<div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" value="<?= htmlspecialchars($course['preview_offer_price'] ?? '') ?>" required></div>
+
+<div class="form-group"><label>Offer countdown (minutes)</label><input type="number" name="preview_offer_minutes" min="1" max="1440" value="<?= htmlspecialchars($course['preview_offer_minutes'] ?? 10) ?>" required></div>
+
+<div class="form-group">
+<label>Description</label>
+<textarea name="description" rows="6"><?= htmlspecialchars($course['description']); ?></textarea>
+</div>
+
+<div class="form-group">
+<label>Current Thumbnail</label><br><br>
+
+<img src="../uploads/course/<?= htmlspecialchars(basename((string)($course['thumbnail'] ?? ''))); ?>" onerror="this.onerror=null;this.src='../images/gallery2.jpg'" width="180" style="border-radius:10px;">
+
+</div>
+
+<div class="form-group">
+<label>Change Thumbnail (Optional)</label>
+<input type="file" name="thumbnail">
+</div>
+
+<div class="form-group">
+<label>Status</label>
+
+<select name="status">
+
+<?php $isActive = in_array((string)$course['status'], ['Active', 'active', 'published'], true); ?><option value="Active" <?= $isActive ? "selected" : ""; ?>>Active</option>
+
+<option value="Inactive" <?= $isActive ? "" : "selected"; ?>>Inactive</option>
+
+</select>
+
+</div>
+
+<button type="submit" name="update_course" class="btn btn-green">
+💾 Update Course
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

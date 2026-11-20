@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/xml; charset=UTF-8');
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 
 $urls=array(
     array('https://laughteryogi.in/','1.0'),

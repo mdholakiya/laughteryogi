@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_session_start();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
@@ -7,4 +7,4 @@ if (ini_get('session.use_cookies')) {
     setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 }
 session_destroy();
-ly_redirect('login.php');
+ly_redirect('login');

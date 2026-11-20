@@ -84,9 +84,6 @@
 .auth-side { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; background: var(--marigold); }
 .auth-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
 .auth-side p { position: relative; z-index: 1; margin: 0; padding: 16px 22px; align-self: flex-start; background: var(--paper); border-radius: var(--radius); font: 800 1.6rem/1.2 var(--font-display); box-shadow: var(--shadow-lift); }
-.auth-ha { position: absolute; z-index: 1; padding: 8px 16px; background: var(--white); border-radius: 20px; font: 800 1.3rem/1 var(--font-display); color: var(--coral); box-shadow: var(--shadow); }
-.auth-ha.a1 { top: 12%; left: 10%; transform: rotate(-8deg); }
-.auth-ha.a2 { top: 26%; right: 10%; color: var(--leaf); }
 .auth-main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 18px; }
 .auth-brand { margin-bottom: 22px; }
 .auth-card { width: min(440px, 100%); display: grid; gap: 14px; padding: clamp(24px, 5vw, 38px); background: var(--paper); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow-lift); }
@@ -103,3 +100,23 @@
 .alert.success { background: var(--leaf-soft); color: var(--leaf); }
 .link-button { border: 0; background: none; padding: 8px; color: var(--coral-dark); font: 700 var(--text-sm) var(--font-body); text-decoration: underline; cursor: pointer; }
 @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .auth-side { display: none; } }
+
+/* Form helpers added by assets/js/forms.js: show/hide password and the live password checklist. */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 76px !important; }
+.pw-toggle { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font: 700 .8rem var(--font-body); cursor: pointer; }
+.pw-toggle:hover { background: var(--marigold-soft); }
+.pw-rules { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -6px 0 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--ink-soft); }
+.settings-card .pw-rules { margin-top: 8px; }
+.pw-rules li::before { content: '○'; margin-right: 5px; }
+.pw-rules li.ok { color: var(--coral); font-weight: 700; }
+.pw-rules li.ok::before { content: '✓'; }
+button[disabled] { opacity: .7; cursor: wait; }
+.settings-card input, .auth-card input:not([type=hidden]) { font-weight: 400; font-size: 1rem; }
+.auth-card input.otp { font: 800 1.8rem/1 var(--font-display); letter-spacing: .35em; }
+
+/* Professional scale (matches joy.css). */
+.portal-head h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.portal-stat strong { font-size: 1.8rem !important; }
+.auth-card h1 { font-size: clamp(1.7rem, 4vw, 2.1rem); }
+.auth-card { border-radius: 20px; }

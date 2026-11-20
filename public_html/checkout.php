@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 
 $id = (int)($_GET['id'] ?? 0);

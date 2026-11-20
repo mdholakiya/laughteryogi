@@ -1,6 +1,6 @@
 <?php
 // Admin: create and list live-class marketing pages (paid or free).
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
 $err = '';

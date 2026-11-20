@@ -1,6 +1,6 @@
 <?php
 // AJAX: starts the timed offer on a marketing page (after its video ends).
-require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/backend/bootstrap.php';
 ly_session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

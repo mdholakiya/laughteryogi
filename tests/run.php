@@ -41,7 +41,11 @@ foreach (['/', '/index.php', '/about.php', '/about', '/course.php', '/blog.php',
     $res = $pub->get($path);
     check("GET $path -> 200", $res->status === 200, $res->short());
     $noErrors($res, $path);
+    // Clean URLs: no internal link, form or image points at a .php file.
+    preg_match_all('~(?:href|action|src)="(?!https?://(?!(?:www\.)?laughteryogi\.in))([^"]*\.php(?:[?#][^"]*)?)"~', $res->body, $phpLinks);
+    check("$path links use clean URLs (no .php)", !$phpLinks[1], implode(', ', array_slice($phpLinks[1], 0, 3)));
 }
+check('guest redirect uses a clean URL', redirectsTo($r = $pub->get('/student/dashboard.php'), 'login') && strpos($r->location(), '.php') === false, $r->location());
 $res = $pub->get('/sitemap.xml');
 check('sitemap.xml is XML with course link', $res->status === 200 && $res->has('<urlset') && $res->has('course-detail'), $res->short());
 check('course-detail unknown id -> 404', $pub->get('/course-detail.php?id=999999')->status === 404);
@@ -51,13 +55,13 @@ check('checkout unknown course -> "Course not found"', $pub->get('/checkout.php?
 check('marketing unknown slug -> 404', $pub->get('/marketing.php?slug=no-such-page')->status === 404);
 check('marketing slug injection -> 404', $pub->get('/marketing.php?slug='.urlencode("' OR '1'='1"))->status === 404);
 check('unknown page -> 404', $pub->get('/does-not-exist.php')->status === 404);
-check('student/index redirects to dashboard', redirectsTo($pub->get('/student/'), 'dashboard.php'));
+check('student/index redirects to dashboard', redirectsTo($pub->get('/student/'), 'dashboard'));
 check('buy-course without id -> course list', redirectsTo($pub->get('/student/buy-course.php'), '../course'));
 check('buy-course id=15 -> payment', redirectsTo($pub->get('/student/buy-course.php?id=15'), '../payment?course_id=15'));
 
 section('2. File protection');
 foreach (['/.env', '/config.php', '/smtp-config.php', '/razorpay-config.php'] as $path) check("$path is blocked", $pub->get($path)->status === 403);
-check('app/ code is not reachable from the web', $pub->get('/../app/bootstrap.php')->status !== 200 || !$pub->get('/../app/bootstrap.php')->has('ly_'));
+check('backend/ code is not reachable from the web', $pub->get('/../backend/bootstrap.php')->status !== 200 || !$pub->get('/../backend/bootstrap.php')->has('ly_'));
 $res = $pub->get('/course-image.php?file='.urlencode('../../.env'));
 check('course-image blocks path traversal (returns an image)', strpos($res->header('content-type'), 'image/') === 0 && !$res->has('DB_PASS'), $res->header('content-type'));
 check('course-image unknown file -> fallback image', strpos($pub->get('/course-image.php?file=nope.png')->header('content-type'), 'image/') === 0);
@@ -71,7 +75,7 @@ $contactPost = function (array $override = [], bool $ajax = true) use ($BASE, $m
     $fields = array_merge(['form_token' => token($page, 'form_token'), 'name' => 'QA Visitor', 'email' => $mail('contact'), 'phone' => '9999999999', 'subject' => 'QA enquiry', 'message' => 'Hello from QA', 'website_url' => ''], $override);
     return [$b, $ajax ? $b->ajax('/sendmail.php', $fields) : $b->post('/sendmail.php', $fields)];
 };
-check('GET sendmail -> back to contact page', redirectsTo($pub->get('/sendmail.php'), 'contact.php'));
+check('GET sendmail -> back to contact page', redirectsTo($pub->get('/sendmail.php'), 'contact'));
 [, $res] = $contactPost(['form_token' => '']);
 check('no form token -> 403', $res->status === 403 && $res->json()['ok'] === false, $res->short());
 [, $res] = $contactPost(['form_token' => str_repeat('a', 64)]);
@@ -88,10 +92,17 @@ $before = (int) val('SELECT COUNT(*) FROM contact_leads');
 [, $res] = $contactPost(['website_url' => 'http://spam.example', 'email' => $mail('bot')]);
 check('honeypot (bot) -> fake OK, nothing saved', $res->status === 200 && (int) val('SELECT COUNT(*) FROM contact_leads') === $before, $res->short());
 $m = mailMark();
-[$b, $res] = $contactPost(['name' => "QA <script>alert(1)</script> O'Brien", 'message' => "QA'; DROP TABLE contact_leads; --"]);
+[, $res] = $contactPost(['name' => 'QA <script>alert(1)</script>']);
+check('name with symbols/HTML -> 422', $res->status === 422 && $res->has('valid name'), $res->short());
+[, $res] = $contactPost(['phone' => '98765abc10']);
+check('phone with letters -> 422', $res->status === 422 && $res->has('10 digits'), $res->short());
+[, $res] = $contactPost(['phone' => '98765432101234']);
+check('phone longer than 10 digits -> 422', $res->status === 422 && $res->has('10 digits'), $res->short());
+[$b, $res] = $contactPost(['name' => "QA O'Brien", 'phone' => '+91 98765 43210', 'message' => "QA <script>alert(1)</script>'; DROP TABLE contact_leads; --"]);
 $lead = row('SELECT * FROM contact_leads WHERE email=? ORDER BY id DESC LIMIT 1', [$mail('contact')]);
 check('valid enquiry -> 200 ok', $res->status === 200 && $res->json()['ok'] === true, $res->short());
-check('enquiry saved exactly as typed (SQL injection harmless)', $lead && $lead['message'] === "QA'; DROP TABLE contact_leads; --");
+check('enquiry saved exactly as typed (SQL injection harmless)', $lead && $lead['message'] === "QA <script>alert(1)</script>'; DROP TABLE contact_leads; --");
+check('phone +91 98765 43210 saved as 9876543210', $lead && $lead['phone'] === '9876543210');
 check('enquiry emails: visitor + admin', mailCount($m, $mail('contact')) === 1 && mailCount($m, 'info@laughteryogi.in') === 1);
 $res = $b->ajax('/sendmail.php', ['form_token' => token($b->get('/contact.php'), 'form_token'), 'name' => 'QA', 'email' => $mail('contact'), 'subject' => 'x']);
 check('second submit within 8s -> 429', $res->status === 429, $res->short());
@@ -100,9 +111,9 @@ $m = mailMark();
 check('newsletter signup -> "Subscription confirmed"', $res->status === 200 && strpos($res->json()['message'] ?? '', 'Subscription') === 0, $res->short());
 check('newsletter welcome email sent', strpos(mailSince($m), 'Welcome to the Laughter Yogi community') !== false);
 [, $res] = $contactPost(['email' => $mail('form')], false);
-check('normal (non-AJAX) submit -> contact.php?success=1', redirectsTo($res, 'contact.php?success=1'), $res->location());
+check('normal (non-AJAX) submit -> contact.php?success=1', redirectsTo($res, 'contact?success=1'), $res->location());
 [, $res] = $contactPost(['email' => 'bad'], false);
-check('normal submit with bad email -> contact.php?error', redirectsTo($res, 'contact.php?error='), $res->location());
+check('normal submit with bad email -> contact.php?error', redirectsTo($res, 'contact?error='), $res->location());
 
 section('4. Free Sunday camp (free-camp-register.php)');
 $camp = function (array $f) use ($BASE) { $b = new Browser($BASE); return $b->post('/free-camp-register.php', $f + ['form_token' => token($b->get('/'), 'form_token'), 'website_url' => '']); };
@@ -136,10 +147,10 @@ clearLimits();
 section('5. Admin login + access control');
 $adminPages = ['dashboard.php', 'contacts.php', 'students.php', 'payments.php', 'manage-courses.php', 'add-course.php', 'edit-course.php?id=15', 'lessons.php', 'course-page.php?id=15', 'marketing.php', 'live-marketing.php', 'edit-marketing.php?id=20', 'program-offer.php', 'settings.php', 'messages.php'];
 $guest = new Browser($BASE);
-foreach ($adminPages as $p) check("guest: admin/$p -> login", redirectsTo($guest->get("/admin/$p"), 'login.php'));
-foreach (['delete-course', 'delete-lead', 'delete-lesson', 'delete-marketing', 'delete-payment', 'delete-student'] as $p) check("guest: POST admin/$p -> login", redirectsTo($guest->post("/admin/$p.php", ['id' => 1]), 'login.php'));
-check('guest: edit-lead -> login', redirectsTo($guest->get('/admin/edit-lead.php?id=1'), 'login.php'));
-check('guest: edit-student -> login', redirectsTo($guest->get('/admin/edit-student.php?id=28'), 'login.php'));
+foreach ($adminPages as $p) check("guest: admin/$p -> login", redirectsTo($guest->get("/admin/$p"), 'login'));
+foreach (['delete-course', 'delete-lead', 'delete-lesson', 'delete-marketing', 'delete-payment', 'delete-student'] as $p) check("guest: POST admin/$p -> login", redirectsTo($guest->post("/admin/$p.php", ['id' => 1]), 'login'));
+check('guest: edit-lead -> login', redirectsTo($guest->get('/admin/edit-lead.php?id=1'), 'login'));
+check('guest: edit-student -> login', redirectsTo($guest->get('/admin/edit-student.php?id=28'), 'login'));
 
 $b = new Browser($BASE);
 $res = $b->post('/admin/login.php', ['email' => $ADMIN[0], 'password' => $ADMIN[1], 'csrf_token' => '']);
@@ -163,8 +174,8 @@ clearLimits();
 
 $admin = new Browser($BASE);
 $res = $admin->post('/admin/login.php', ['email' => $ADMIN[0], 'password' => $ADMIN[1], 'csrf_token' => token($admin->get('/admin/login.php'))]);
-check('correct login -> dashboard', redirectsTo($res, 'dashboard.php'), $res->short());
-check('login page when logged in -> dashboard', redirectsTo($admin->get('/admin/login.php'), 'dashboard.php'));
+check('correct login -> dashboard', redirectsTo($res, 'dashboard'), $res->short());
+check('login page when logged in -> dashboard', redirectsTo($admin->get('/admin/login.php'), 'dashboard'));
 foreach ($adminPages as $p) {
     $res = $admin->get("/admin/$p");
     check("admin/$p -> 200", $res->status === 200, $res->short());
@@ -174,7 +185,7 @@ $csrf = token($admin->get('/admin/dashboard.php'));
 if ($csrf === '') $csrf = token($admin->get('/admin/contacts.php'));
 check('admin CSRF token available', strlen($csrf) === 64);
 $res = $admin->get('/admin/contacts.php');
-check('contacts page escapes HTML in names (no XSS)', !$res->has('<script>alert(1)</script>') && $res->has('&lt;script&gt;'));
+check('contacts page escapes HTML in messages (no XSS)', !$res->has('<script>alert(1)</script>') && $res->has('&lt;script&gt;'));
 foreach (['delete-course', 'delete-lead', 'delete-lesson', 'delete-marketing', 'delete-payment', 'delete-student'] as $p) {
     check("GET admin/$p -> 405", $admin->get("/admin/$p.php?id=1")->status === 405);
     check("POST admin/$p without CSRF -> 403", $admin->post("/admin/$p.php", ['id' => 999999])->status === 403);
@@ -189,6 +200,8 @@ $filesBefore = $uploadCount();
 check('add course without video -> asks for MP4', $add(['thumbnail' => fixture('t.png', pngBytes())])->has('MP4 preview video'));
 check('add course with non-MP4 video -> rejected', $add(['thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.avi', mp4Bytes())])->has('MP4 format only'));
 check('add course with fake image -> "Invalid Image"', $add(['thumbnail' => fixture('fake.png', 'not an image'), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('Invalid Image'));
+foreach (['-5', '0', 'abc', ''] as $badPrice) check("add course price \"$badPrice\" -> rejected", $add(['price' => $badPrice, 'thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('valid price'));
+check('add course empty title -> rejected', $add(['title' => '  ', 'thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('course title'));
 check('nothing saved by failed attempts', !row('SELECT id FROM courses WHERE title=?', ["$QA Course A"]));
 check('failed attempts leave no files behind', $uploadCount() === $filesBefore, $uploadCount().' vs '.$filesBefore);
 $res = $add(['thumbnail' => fixture('shell.php', "GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;<?php echo 'hacked'; ?>"), 'preview_video' => fixture('v.mp4', mp4Bytes())]);
@@ -202,17 +215,18 @@ q("INSERT INTO courses(title,slug,description,price_inr,status) VALUES(?,?,?,?,'
 $cB = (int) val('SELECT id FROM courses WHERE title=?', ["$QA Course B"]);
 $cC = (int) val('SELECT id FROM courses WHERE title=?', ["$QA Course C"]);
 
-check('edit-course without id -> manage-courses', redirectsTo($admin->get('/admin/edit-course.php'), 'manage-courses.php'));
+check('edit-course without id -> manage-courses', redirectsTo($admin->get('/admin/edit-course.php'), 'manage-courses'));
 check('edit-course unknown id -> "Course Not Found"', $admin->get('/admin/edit-course.php?id=999999')->has('Course Not Found'));
 $editBase = ['update_course' => '1', 'title' => "$QA Course A", 'description' => 'QA course edited', 'price' => '450', 'preview_offer_price' => '199', 'preview_offer_minutes' => '10', 'status' => 'Active'];
 check('edit-course without CSRF -> 403', $admin->post("/admin/edit-course.php?id=$cA", $editBase)->status === 403);
 check('edit-course with fake image -> rejected', $admin->post("/admin/edit-course.php?id=$cA", $editBase + ['csrf_token' => $csrf, 'thumbnail' => fixture('bad.jpg', 'text')])->has('Invalid Image'));
 $filesBefore = $uploadCount();
 check('edit-course new image + bad video -> rejected, new image removed', $admin->post("/admin/edit-course.php?id=$cA", $editBase + ['csrf_token' => $csrf, 'thumbnail' => fixture('ok.png', pngBytes()), 'preview_video' => fixture('v.mov', 'x')])->has('MP4 format only') && $uploadCount() === $filesBefore);
+check('edit-course negative price -> rejected', $admin->post("/admin/edit-course.php?id=$cA", ['price' => '-1', 'csrf_token' => $csrf] + $editBase)->has('valid price'));
 check('edit-course with non-MP4 video -> rejected', $admin->post("/admin/edit-course.php?id=$cA", $editBase + ['csrf_token' => $csrf, 'preview_video' => fixture('v.mov', 'x')])->has('MP4 format only'));
 $res = $admin->post("/admin/edit-course.php?id=$cA", $editBase + ['csrf_token' => $csrf, 'thumbnail' => fixture('new.png', pngBytes())]);
 $after = row('SELECT * FROM courses WHERE id=?', [$cA]);
-check('edit-course valid -> saved + redirect', redirectsTo($res, 'manage-courses.php') && $after['description'] === 'QA course edited' && (float) $after['price_inr'] === 450.0, $res->short());
+check('edit-course valid -> saved + redirect', redirectsTo($res, 'manage-courses') && $after['description'] === 'QA course edited' && (float) $after['price_inr'] === 450.0, $res->short());
 check('replaced thumbnail file deleted', !is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$courseA['thumbnail']) && is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$after['thumbnail']));
 
 $res = $admin->post("/admin/course-page.php?id=$cA", ['instructor' => 'QA']);
@@ -222,6 +236,7 @@ $res = $admin->post("/admin/course-page.php?id=$cA", ['csrf_token' => $cpCsrf, '
 check('course-page save -> success', $res->has('Course page saved successfully'), $res->short());
 $res = $pub->get("/course-detail.php?id=$cA");
 check('public course page shows saved content', $res->status === 200 && $res->has('QA Lesson One') && $res->has('Point two'));
+check('course-page instructor > 120 -> rejected', $admin->post("/admin/course-page.php?id=$cA", ['csrf_token' => $cpCsrf, 'instructor' => str_repeat('a', 121), 'duration_text' => '2 weeks'])->has('too long'));
 check('course-page unknown id -> "Course not found"', $admin->get('/admin/course-page.php?id=999999')->has('Course not found'));
 
 section('7. Admin: lessons');
@@ -229,6 +244,9 @@ $lesson = fn(array $f) => $admin->post('/admin/lessons.php', $f + ['csrf_token' 
 check('lessons POST without CSRF -> 403', $admin->post('/admin/lessons.php', ['title' => 'x'])->status === 403);
 check('lesson without title -> required fields error', $lesson(['title' => '', 'video_url' => 'https://youtu.be/x'])->has('complete all required fields'));
 check('lesson without video or PDF -> error', $lesson(['title' => 'QA L'])->has('complete all required fields'));
+check('lesson title > 180 -> rejected', $lesson(['title' => str_repeat('a', 181), 'video_url' => 'https://youtu.be/x'])->has('180 characters'));
+check('lesson video link not https URL -> rejected', $lesson(['title' => 'QA L', 'video_url' => 'javascript:alert(1)'])->has('full video link'));
+check('lesson for unknown course -> rejected', $lesson(['title' => 'QA L', 'video_url' => 'https://youtu.be/x', 'course_id' => '999999'])->has('valid course'));
 check('lesson with fake PDF -> rejected', $lesson(['title' => 'QA L', 'lesson_pdf' => fixture('fake.pdf', 'not a pdf')])->has('valid PDF'));
 check('lesson valid (video) -> added', $lesson(['title' => "$QA Lesson 1", 'video_url' => 'https://www.youtube.com/embed/qa', 'position' => '1'])->has('Lesson added successfully'));
 check('lesson valid (PDF) -> added', $lesson(['title' => "$QA Lesson 2", 'position' => '2', 'lesson_pdf' => fixture('notes.pdf', pdfBytes())])->has('Lesson added successfully'));
@@ -273,7 +291,7 @@ check('edit-marketing without CSRF -> not saved', val('SELECT title FROM marketi
 check('edit-marketing missing title -> error', $admin->post('/admin/edit-marketing.php', ['title' => '', 'csrf_token' => $csrf] + $editM)->has('required fields'));
 check('edit-marketing live with http link -> error', $admin->post('/admin/edit-marketing.php', ['page_type' => 'live', 'join_url' => 'http://x.com', 'session_starts_at' => $future, 'csrf_token' => $csrf] + $editM)->has('HTTPS'));
 $res = $admin->post('/admin/edit-marketing.php', ['csrf_token' => $csrf, 'remove_benefit_image_1' => '1'] + $editM);
-check('edit-marketing valid -> saved + redirect', redirectsTo($res, 'marketing.php') && val('SELECT title FROM marketing_pages WHERE id=?', [$mCourse['id']]) === "$QA Promo Edited", $res->short());
+check('edit-marketing valid -> saved + redirect', redirectsTo($res, 'marketing') && val('SELECT title FROM marketing_pages WHERE id=?', [$mCourse['id']]) === "$QA Promo Edited", $res->short());
 $oldBenefit = json_decode($mCourse['benefits_json'], true)[0]['image'] ?? '';
 check('removed benefit photo deleted from disk', $oldBenefit !== '' && !is_file(LY_TEST_ROOT.'/public_html/'.$oldBenefit));
 
@@ -281,6 +299,7 @@ section('9. Admin: settings + bundle offer');
 check('settings without CSRF -> 403', $admin->post('/admin/settings.php', ['event_enabled' => '1'])->status === 403);
 check('settings enabled with past date -> error', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '1', 'event_starts_at' => str_replace(' ', 'T', $past), 'event_title' => 'QA', 'event_details' => 'QA'])->has('Expired date'));
 check('settings enabled without title -> error', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '1', 'event_starts_at' => str_replace(' ', 'T', $future), 'event_title' => '', 'event_details' => 'QA'])->has('Event'));
+check('settings title > 180 -> error', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '0', 'event_title' => str_repeat('a', 181), 'event_details' => 'QA'])->has('too long'));
 check('settings bad date -> error', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '1', 'event_starts_at' => 'tomorrow', 'event_title' => 'QA', 'event_details' => 'QA'])->has('Event'));
 check('settings valid -> saved', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '1', 'event_starts_at' => str_replace(' ', 'T', $future), 'event_title' => "$QA Event", 'event_details' => 'QA details'])->has('updated successfully'));
 check('home page shows the event', $pub->get('/')->has("$QA Event"));
@@ -355,7 +374,9 @@ check('register honeypot -> rejected', $res->has('could not be created') && !row
 [, $res] = $reg(['full_name' => 'Q']);
 check('register 1-letter name -> rejected', $res->has('valid name'));
 [, $res] = $reg(['email' => 'bad@']);
-check('register invalid email -> rejected', $res->has('valid name and email'));
+check('register invalid email -> rejected', $res->has('valid email'));
+[, $res] = $reg(['full_name' => 'QA 123']);
+check('register name with numbers -> rejected', $res->has('valid name'));
 [, $res] = $reg(['phone' => '123']);
 check('register short phone -> rejected', $res->has('valid phone'));
 [, $res] = $reg(['phone' => str_repeat('9', 16)]);
@@ -366,6 +387,7 @@ check('register password < 8 -> rejected', $res->has('8–72 characters'));
 check('register password without number -> rejected', $res->has('8–72 characters'));
 [, $res] = $reg(['password' => '1234567890']);
 check('register password without letter -> rejected', $res->has('8–72 characters'));
+check('register error keeps name, email and phone filled in', $res->has('value="QA Student"') && $res->has('value="'.$mail('s1').'"') && $res->has('value="98765 43210"'));
 [, $res] = $reg(['password' => str_repeat('a1', 37)]);
 check('register password > 72 -> rejected', $res->has('8–72 characters'));
 [, $res] = $reg(['email' => strtoupper($STUDENT[0])]);
@@ -373,12 +395,12 @@ check('register existing email (any case) -> rejected', $res->has('already regis
 $m = mailMark();
 [$s1, $res] = $reg(['email' => strtoupper($mail('s1'))]);
 $u1 = row('SELECT * FROM users WHERE email=?', [$mail('s1')]);
-check('register valid -> OTP page', redirectsTo($res, 'verify-login-otp.php'), $res->short());
+check('register valid -> OTP page', redirectsTo($res, 'verify-login-otp'), $res->short());
 check('account saved (lower-case email, digits-only phone, hashed password)', $u1 && $u1['phone'] === '9876543210' && password_verify('QaPass123', $u1['password_hash']) && $u1['first_login_at'] === null);
 check('OTP email sent', mailOtp($m, $mail('s1')) !== '');
 [, $res] = $reg(['email' => $mail('s1b')], $s1);
 check('second account from same browser within 1h -> blocked', $res->has('recently created') || redirectsTo($res, 'dashboard'), $res->short());
-check('dashboard locked before OTP', redirectsTo($s1->get('/student/dashboard.php'), 'login.php'));
+check('dashboard locked before OTP', redirectsTo($s1->get('/student/dashboard.php'), 'login'));
 $vt = token($s1->get('/student/verify-login-otp.php'));
 check('OTP page masks email', $s1->get('/student/verify-login-otp.php')->has('@example.test') && !$s1->get('/student/verify-login-otp.php')->has($mail('s1')));
 check('OTP bad CSRF -> rejected', $s1->post('/student/verify-login-otp.php', ['csrf_token' => 'x', 'otp' => '123456'])->has('Security check failed'));
@@ -388,11 +410,11 @@ check('OTP wrong code -> rejected', $s1->post('/student/verify-login-otp.php', [
 check('OTP 5-digit code -> rejected', $s1->post('/student/verify-login-otp.php', ['csrf_token' => $vt, 'otp' => '12345'])->has('Incorrect OTP'));
 $m2 = mailMark();
 $res = $s1->post('/student/verify-login-otp.php', ['csrf_token' => $vt, 'otp' => $code]);
-check('OTP correct -> dashboard', redirectsTo($res, 'dashboard.php'), $res->short());
+check('OTP correct -> dashboard', redirectsTo($res, 'dashboard'), $res->short());
 check('first login time saved', val('SELECT first_login_at FROM users WHERE id=?', [$u1['id']]) !== null);
 check('welcome email after first login', mailCount($m2, $mail('s1')) >= 1);
 check('dashboard opens after OTP', $s1->get('/student/dashboard.php')->status === 200);
-check('OTP page without pending OTP -> login', redirectsTo((new Browser($BASE))->get('/student/verify-login-otp.php'), 'login.php'));
+check('OTP page without pending OTP -> login', redirectsTo((new Browser($BASE))->get('/student/verify-login-otp.php'), 'login'));
 
 // OTP brute force: a second QA user who has never logged in.
 q("INSERT INTO users(role,full_name,email,phone,password_hash) VALUES('student','QA Student 2',?,'9999999999',?)", [$mail('s2'), password_hash('QaPass123', PASSWORD_DEFAULT)]);
@@ -400,7 +422,7 @@ $u2 = (int) val('SELECT id FROM users WHERE email=?', [$mail('s2')]);
 $s2 = new Browser($BASE);
 $m = mailMark();
 $res = $s2->post('/student/login.php', ['csrf_token' => token($s2->get('/student/login.php')), 'email' => $mail('s2'), 'password' => 'QaPass123']);
-check('first login with correct password -> OTP step', redirectsTo($res, 'verify-login-otp.php'), $res->short());
+check('first login with correct password -> OTP step', redirectsTo($res, 'verify-login-otp'), $res->short());
 $code = mailOtp($m, $mail('s2'));
 $vt = token($s2->get('/student/verify-login-otp.php'));
 for ($i = 0; $i < 5; $i++) $s2->post('/student/verify-login-otp.php', ['csrf_token' => $vt, 'otp' => '000000']);
@@ -411,8 +433,8 @@ $login = function (string $email, string $pw, ?Browser $b = null) use ($BASE) {
     $b = $b ?: new Browser($BASE);
     return [$b, $b->post('/student/login.php', ['csrf_token' => token($b->get('/student/login.php')), 'email' => $email, 'password' => $pw])];
 };
-foreach (['dashboard.php', 'my-courses.php', 'profile.php', 'course-player.php?id=15'] as $p) check("guest: student/$p -> login", redirectsTo($guest->get("/student/$p"), 'login.php'));
-check('guest: lesson-pdf -> login', redirectsTo($guest->get('/student/lesson-pdf.php?id=1'), 'login.php'));
+foreach (['dashboard.php', 'my-courses.php', 'profile.php', 'course-player.php?id=15'] as $p) check("guest: student/$p -> login", redirectsTo($guest->get("/student/$p"), 'login'));
+check('guest: lesson-pdf -> login', redirectsTo($guest->get('/student/lesson-pdf.php?id=1'), 'login'));
 check('guest: complete-lesson -> 401', $guest->post('/student/complete-lesson.php', ['lesson_id' => 1])->status === 401);
 check('guest: mark-course-complete -> 401', $guest->post('/student/mark-course-complete.php', ['course_id' => 1])->status === 401);
 $b = new Browser($BASE);
@@ -435,12 +457,12 @@ for ($i = 0; $i < 5; $i++) $login($mail('s1'), 'wrong');
 check('5 wrong tries with new cookies each time -> still locked', $res->has('Too many login attempts'));
 clearLimits();
 [$st, $res] = $login($mail('s1'), 'QaPass123');
-check('login correct -> dashboard', redirectsTo($res, 'dashboard.php'), $res->short());
-check('login page when logged in -> dashboard', redirectsTo($st->get('/student/login.php'), 'dashboard.php'));
-check('register page when logged in -> dashboard', redirectsTo($st->get('/student/register.php'), 'dashboard.php'));
+check('login correct -> dashboard', redirectsTo($res, 'dashboard'), $res->short());
+check('login page when logged in -> dashboard', redirectsTo($st->get('/student/login.php'), 'dashboard'));
+check('register page when logged in -> dashboard', redirectsTo($st->get('/student/register.php'), 'dashboard'));
 foreach (['dashboard.php', 'my-courses.php', 'profile.php'] as $p) { $res = $st->get("/student/$p"); check("student/$p -> 200", $res->status === 200); $noErrors($res, "student/$p"); }
-check('student session cannot open admin', redirectsTo($st->get('/admin/dashboard.php'), 'login.php'));
-check('admin session is not a student session', redirectsTo($admin->get('/student/dashboard.php'), 'login.php'));
+check('student session cannot open admin', redirectsTo($st->get('/admin/dashboard.php'), 'login'));
+check('admin session is not a student session', redirectsTo($admin->get('/student/dashboard.php'), 'login'));
 
 section('14. Course player + lesson progress');
 $res = $st->get("/student/course-player.php?id=$cA");
@@ -484,14 +506,16 @@ check('profile name > 150 -> rejected', $prof(['save_profile' => '1', 'full_name
 check("profile another student's email -> rejected", $prof(['save_profile' => '1', 'full_name' => 'QA', 'email' => $STUDENT[0]])->has('already registered'));
 check('profile valid -> updated', $prof(['save_profile' => '1', 'full_name' => 'QA Student Renamed', 'email' => $mail('s1'), 'phone' => '9123456789'])->has('Profile updated') && val('SELECT full_name FROM users WHERE id=?', [$u1['id']]) === 'QA Student Renamed');
 check('password: wrong current -> rejected', $prof(['change_password' => '1', 'current_password' => 'nope', 'new_password' => 'QaNew1234', 'confirm_password' => 'QaNew1234'])->has('Current password is incorrect'));
-check('password: new < 8 -> rejected', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'a1', 'confirm_password' => 'a1'])->has('at least 8'));
+check('password: new < 8 -> rejected', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'a1', 'confirm_password' => 'a1'])->has('8–72 characters'));
+check('password: no number -> rejected', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'onlyletters', 'confirm_password' => 'onlyletters'])->has('letter and a number'));
+check('profile phone with letters -> rejected', $prof(['save_profile' => '1', 'full_name' => 'QA', 'email' => $mail('s1'), 'phone' => 'abc123'])->has('valid phone'));
 check('password: mismatch -> rejected', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'QaNew1234', 'confirm_password' => 'QaNew9999'])->has('do not match'));
 check('password: same as current -> rejected', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'QaPass123', 'confirm_password' => 'QaPass123'])->has('must be different'));
 check('password: valid -> changed', $prof(['change_password' => '1', 'current_password' => 'QaPass123', 'new_password' => 'QaNew1234', 'confirm_password' => 'QaNew1234'])->has('Password updated'));
 [, $res] = $login($mail('s1'), 'QaPass123');
 check('old password no longer works', $res->has('incorrect'));
 [, $res] = $login($mail('s1'), 'QaNew1234');
-check('new password works', redirectsTo($res, 'dashboard.php'));
+check('new password works', redirectsTo($res, 'dashboard'));
 
 section('16. Forgot password');
 $fp = function (Browser $b, array $f) { return $b->post('/student/forgot-password.php', $f + ['csrf_token' => token($b->get('/student/forgot-password.php'))]); };
@@ -508,12 +532,13 @@ check('reset code emailed', $code !== '');
 check('second request within 60s -> wait', $fp($r, ['send_otp' => '1', 'email' => $mail('s1')])->has('Please wait'));
 for ($i = 0; $i < 3; $i++) $fp(new Browser($BASE), ['send_otp' => '1', 'email' => $mail('s2')]);
 check('4th code request for one email in 1 hour (new cookies) -> blocked', $fp(new Browser($BASE), ['send_otp' => '1', 'email' => $mail('s2')])->has('Too many OTP requests'));
-check('reset short password -> rejected', $fp($r, ['reset_password' => '1', 'otp' => $code, 'new_password' => 'short'])->has('at least 8'));
+check('reset short password -> rejected', $fp($r, ['reset_password' => '1', 'otp' => $code, 'new_password' => 'short'])->has('8–72 characters'));
+check('reset password without a number -> rejected', $fp($r, ['reset_password' => '1', 'otp' => $code, 'new_password' => 'onlyletters'])->has('letter and a number'));
 check('reset wrong code -> rejected', $fp($r, ['reset_password' => '1', 'otp' => $code === '111111' ? '222222' : '111111', 'new_password' => 'QaReset123'])->has('Invalid OTP'));
 $res = $fp($r, ['reset_password' => '1', 'otp' => $code, 'new_password' => 'QaReset123']);
-check('reset correct code -> login?reset=success', redirectsTo($res, 'login.php?reset=success'), $res->short());
+check('reset correct code -> login?reset=success', redirectsTo($res, 'login?reset=success'), $res->short());
 [, $res] = $login($mail('s1'), 'QaReset123');
-check('login with reset password works', redirectsTo($res, 'dashboard.php'));
+check('login with reset password works', redirectsTo($res, 'dashboard'));
 check('reset without code request -> expired', $fp(new Browser($BASE), ['reset_password' => '1', 'otp' => '123456', 'new_password' => 'QaReset123'])->has('OTP expired'));
 $r = new Browser($BASE);
 $m = mailMark();
@@ -525,8 +550,8 @@ check('after 5 wrong codes the correct code is refused', $fp($r, ['reset_passwor
 // =====================================================================
 section('17. Payment start (payment.php)');
 $g = new Browser($BASE);
-check('guest buying -> asked to register first', redirectsTo($g->get('/payment.php?course_id=15'), 'student/register.php?checkout=1'));
-check('login page offers to continue checkout', redirectsTo($g->get('/student/login.php?checkout=1'), 'register.php?checkout=1'));
+check('guest buying -> asked to register first', redirectsTo($g->get('/payment.php?course_id=15'), 'student/register?checkout=1'));
+check('login page offers to continue checkout', redirectsTo($g->get('/student/login.php?checkout=1'), 'register?checkout=1'));
 check('bundle without active offer -> 409', $g->get('/payment.php?bundle_offer=1')->status === 409);
 [$st, ] = $login($mail('s1'), 'QaReset123');
 check('Razorpay keys missing -> 503 (safe stop)', $st->get('/payment.php?course_id=15')->status === 503);
@@ -540,12 +565,15 @@ check('unknown course -> 404', $res->status === 404 && $res->has('Course not fou
 check('unpublished course -> 404', ($cC && q("UPDATE courses SET status='draft' WHERE id=?", [$cC])) && $pay->get("/payment.php?course_id=$cC")->status === 404);
 q("UPDATE courses SET status='published' WHERE id=?", [$cC]);
 check('course price 0 -> 400 minimum INR 1', $pay->get("/payment.php?course_id=$cC")->status === 400);
-check('preview offer not started -> refused', $pay->get("/payment.php?course_id=$cA&preview_offer=1")->has('Preview offer expired'));
+check('preview offer not started -> refused', $pay->get("/payment.php?course_id=$cB&preview_offer=1")->has('Preview offer expired'));
+check('programs page: owned course shows Continue learning', $pay->get('/course.php')->has("student/course-player?id=$cA"));
+check('course page: owned course shows Go to my course', $pay->get("/course-detail.php?id=$cA")->has('Go to my course'));
+check('already enrolled course -> opens the course, no new order', redirectsTo($pay->get("/payment.php?course_id=$cA"), "student/course-player?id=$cA"));
 check('unknown marketing page -> 404', $pay->get('/payment.php?marketing_id=999999')->status === 404);
 check('free live class cannot be paid -> 400', $pay->get('/payment.php?marketing_id='.$mFree['id'])->status === 400);
 check('course_id=-5 / abc ignored safely', $pay->get('/payment.php?course_id=abc')->status === 404);
 $before = (int) val('SELECT COUNT(*) FROM razorpay_orders');
-$res = $pay->get("/payment.php?course_id=$cA");
+$res = $pay->get("/payment.php?course_id=$cB");
 check('valid course -> Razorpay contacted; fake key rejected, no crash', in_array($res->status, [401, 500], true) && $res->has('Payment could not start'), $res->short());
 check('no order saved when Razorpay refuses', (int) val('SELECT COUNT(*) FROM razorpay_orders') === $before);
 $res = $pay->get('/payment.php?marketing_id='.$mPaid['id']);
@@ -593,24 +621,27 @@ check('admin payments page lists the payment', $admin->get('/admin/payments.php'
 section('20. Admin: leads, students, messages');
 $leadId = (int) val('SELECT id FROM contact_leads WHERE email=? ORDER BY id DESC LIMIT 1', [$mail('camp')]);
 check('edit-lead unknown id -> 404', $admin->get('/admin/edit-lead.php?id=999999')->status === 404);
-$el = ['id' => $leadId, 'name' => 'QA Lead Edited', 'email' => $mail('camp'), 'phone' => '1', 'subject' => 'QA', 'message' => 'QA'];
+$el = ['id' => $leadId, 'name' => 'QA Lead Edited', 'email' => $mail('camp'), 'phone' => '9876543210', 'subject' => 'QA', 'message' => 'QA'];
 check('edit-lead without CSRF -> 403', $admin->post('/admin/edit-lead.php', $el)->status === 403);
 check('edit-lead invalid email -> error', $admin->post('/admin/edit-lead.php', ['email' => 'x', 'csrf_token' => $csrf] + $el)->has('valid information'));
+check('edit-lead bad phone -> error', $admin->post('/admin/edit-lead.php', ['phone' => '1', 'csrf_token' => $csrf] + $el)->has('valid information'));
 check('edit-lead name too short -> error', $admin->post('/admin/edit-lead.php', ['name' => 'Q', 'csrf_token' => $csrf] + $el)->has('valid information'));
-check('edit-lead valid -> saved', redirectsTo($admin->post('/admin/edit-lead.php', ['csrf_token' => $csrf] + $el), 'contacts.php') && val('SELECT name FROM contact_leads WHERE id=?', [$leadId]) === 'QA Lead Edited');
+check('edit-lead valid -> saved', redirectsTo($admin->post('/admin/edit-lead.php', ['csrf_token' => $csrf] + $el), 'contacts') && val('SELECT name FROM contact_leads WHERE id=?', [$leadId]) === 'QA Lead Edited');
 
 check('edit-student unknown id -> 404', $admin->get('/admin/edit-student.php?id=999999')->status === 404);
-$es = ['id' => $u2, 'full_name' => 'QA Student 2', 'email' => $mail('s2'), 'phone' => '9999999999', 'password' => ''];
+$es = ['id' => $u2, 'full_name' => 'QA Student Two', 'email' => $mail('s2'), 'phone' => '9999999999', 'password' => ''];
 check('edit-student without CSRF -> 403', $admin->post('/admin/edit-student.php', $es)->status === 403);
 check('edit-student bad phone -> error', $admin->post('/admin/edit-student.php', ['phone' => '12', 'csrf_token' => $csrf] + $es)->has('valid name'));
 check('edit-student weak password -> error', $admin->post('/admin/edit-student.php', ['password' => 'abc', 'csrf_token' => $csrf] + $es)->has('letter and number'));
 check('edit-student email of another -> error', $admin->post('/admin/edit-student.php', ['email' => $STUDENT[0], 'csrf_token' => $csrf] + $es)->has('already used'));
-check('edit-student valid + new password -> saved', redirectsTo($admin->post('/admin/edit-student.php', ['password' => 'QaAdmin123', 'csrf_token' => $csrf] + $es), 'students.php') && password_verify('QaAdmin123', (string) val('SELECT password_hash FROM users WHERE id=?', [$u2])));
+check('edit-student valid + new password -> saved', redirectsTo($admin->post('/admin/edit-student.php', ['password' => 'QaAdmin123', 'csrf_token' => $csrf] + $es), 'students') && password_verify('QaAdmin123', (string) val('SELECT password_hash FROM users WHERE id=?', [$u2])));
 
 $mt = token($admin->get('/admin/messages.php'));
 $msg = ['csrf_token' => $mt, 'send_campaign' => '1', 'lead_ids' => [$leadId], 'email_subject' => "$QA reminder", 'email_body' => 'QA body', 'email_link' => '', 'button_text' => ''];
 check('messages without CSRF -> rejected', $admin->post('/admin/messages.php', ['csrf_token' => 'x'] + $msg)->has('Session expired'));
 check('messages no lead selected -> error', $admin->post('/admin/messages.php', ['lead_ids' => []] + $msg)->has('Select leads'));
+check('messages http:// link (not https) -> error', $admin->post('/admin/messages.php', ['email_link' => 'http://example.com'] + $msg)->has('valid full link'));
+check('messages subject > 150 -> error', $admin->post('/admin/messages.php', ['email_subject' => str_repeat('a', 151)] + $msg)->has('too long'));
 check('messages empty subject -> error', $admin->post('/admin/messages.php', ['email_subject' => ''] + $msg)->has('Select leads'));
 check('messages bad link -> error', $admin->post('/admin/messages.php', ['email_link' => 'javascript:alert(1)'] + $msg)->has('valid full link') || $admin->post('/admin/messages.php', ['email_link' => 'not a url'] + $msg)->has('valid full link'));
 check('messages > 200 leads -> error', $admin->post('/admin/messages.php', ['lead_ids' => range(1000000, 1000200)] + $msg)->has('no more than 200'));
@@ -620,20 +651,20 @@ check('messages valid -> sent to 1 lead', $admin->post('/admin/messages.php', $m
 section('21. Admin deletes (also cleans up test data)');
 $del = fn(string $what, $id) => $admin->post("/admin/delete-$what.php", ['csrf_token' => $csrf, 'id' => $id]);
 $payId = (int) val('SELECT id FROM payments WHERE gateway_payment_id=?', ["pay_QA$RUN"]);
-check('delete payment -> removed + access removed', redirectsTo($del('payment', $payId), 'payments.php') && !row('SELECT 1 FROM payments WHERE id=?', [$payId]) && !row('SELECT 1 FROM enrollments WHERE user_id=? AND course_id=?', [$u1['id'], $cB]));
-check('delete unknown payment -> no crash', redirectsTo($del('payment', 999999999), 'payments.php'));
+check('delete payment -> removed + access removed', redirectsTo($del('payment', $payId), 'payments') && !row('SELECT 1 FROM payments WHERE id=?', [$payId]) && !row('SELECT 1 FROM enrollments WHERE user_id=? AND course_id=?', [$u1['id'], $cB]));
+check('delete unknown payment -> no crash', redirectsTo($del('payment', 999999999), 'payments'));
 $pdfFile = (string) val('SELECT pdf_file FROM lessons WHERE id=?', [$l2]);
-check('delete lesson -> removed + PDF file deleted', redirectsTo($del('lesson', $l2), 'lessons.php') && !row('SELECT 1 FROM lessons WHERE id=?', [$l2]) && !is_file(LY_TEST_ROOT.'/public_html/uploads/lesson-pdfs/'.$pdfFile));
+check('delete lesson -> removed + PDF file deleted', redirectsTo($del('lesson', $l2), 'lessons') && !row('SELECT 1 FROM lessons WHERE id=?', [$l2]) && !is_file(LY_TEST_ROOT.'/public_html/uploads/lesson-pdfs/'.$pdfFile));
 check('delete marketing id 0 -> 400', $del('marketing', 0)->status === 400);
 foreach ([$mCourse, $mFree, $mPaid] as $p) {
-    check('delete marketing "'.$p['title'].'" -> removed + video deleted', redirectsTo($del('marketing', $p['id']), 'marketing.php') && !row('SELECT 1 FROM marketing_pages WHERE id=?', [$p['id']]) && !is_file(LY_TEST_ROOT.'/public_html/'.$p['video_path']));
+    check('delete marketing "'.$p['title'].'" -> removed + video deleted', redirectsTo($del('marketing', $p['id']), 'marketing') && !row('SELECT 1 FROM marketing_pages WHERE id=?', [$p['id']]) && !is_file(LY_TEST_ROOT.'/public_html/'.$p['video_path']));
 }
 check('deleted marketing page -> public 404', $pub->get("/marketing.php?slug=qa-test-$RUN")->status === 404);
 $thumb = (string) val('SELECT thumbnail FROM courses WHERE id=?', [$cA]);
-foreach ([$cA, $cB, $cC] as $cid) check("delete course #$cid -> removed", redirectsTo($del('course', $cid), 'manage-courses.php') && !row('SELECT 1 FROM courses WHERE id=?', [$cid]));
+foreach ([$cA, $cB, $cC] as $cid) check("delete course #$cid -> removed", redirectsTo($del('course', $cid), 'manage-courses') && !row('SELECT 1 FROM courses WHERE id=?', [$cid]));
 check('course files + lessons removed', !is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$thumb) && !row('SELECT 1 FROM lessons WHERE course_id=?', [$cA]));
 check('deleted course -> public 404', $pub->get("/course-detail.php?id=$cA")->status === 404);
-foreach ([(int) $u1['id'], $u2] as $uid) check("delete student #$uid -> removed with progress", redirectsTo($del('student', $uid), 'students.php') && !row('SELECT 1 FROM users WHERE id=?', [$uid]) && !row('SELECT 1 FROM enrollments WHERE user_id=?', [$uid]));
+foreach ([(int) $u1['id'], $u2] as $uid) check("delete student #$uid -> removed with progress", redirectsTo($del('student', $uid), 'students') && !row('SELECT 1 FROM users WHERE id=?', [$uid]) && !row('SELECT 1 FROM enrollments WHERE user_id=?', [$uid]));
 check('delete admin id as student -> ignored', $del('student', (int) val('SELECT id FROM admins LIMIT 1')) && (bool) row('SELECT 1 FROM admins'));
 check('deleted student can no longer log in', $login($mail('s1'), 'QaReset123')[1]->has('incorrect'));
 check('deleted student session is closed', $st->get('/student/profile.php')->status !== 200 || !$st->get('/student/profile.php')->has('QA Student'));
@@ -641,14 +672,14 @@ $leadIds = [];
 $r = q("SELECT id FROM contact_leads WHERE email LIKE ?", ["qa$RUN.%"]);
 while ($x = $r->fetch_assoc()) $leadIds[] = (int) $x['id'];
 $ok = true;
-foreach ($leadIds as $id) $ok = $ok && redirectsTo($del('lead', $id), 'contacts.php');
+foreach ($leadIds as $id) $ok = $ok && redirectsTo($del('lead', $id), 'contacts');
 check('delete '.count($leadIds).' QA leads -> removed', $ok && (int) val('SELECT COUNT(*) FROM contact_leads WHERE email LIKE ?', ["qa$RUN.%"]) === 0);
 
 section('22. Logout');
-check('student logout -> login page', redirectsTo($s1->get('/student/logout.php'), 'login.php'));
-check('after logout dashboard is locked', redirectsTo($s1->get('/student/dashboard.php'), 'login.php'));
-check('admin logout -> login page', redirectsTo($admin->get('/admin/logout.php'), 'login.php'));
-check('after logout admin is locked', redirectsTo($admin->get('/admin/dashboard.php'), 'login.php'));
+check('student logout -> login page', redirectsTo($s1->get('/student/logout.php'), 'login'));
+check('after logout dashboard is locked', redirectsTo($s1->get('/student/dashboard.php'), 'login'));
+check('admin logout -> login page', redirectsTo($admin->get('/admin/logout.php'), 'login'));
+check('after logout admin is locked', redirectsTo($admin->get('/admin/dashboard.php'), 'login'));
 
 // =====================================================================
 // Cleanup anything left behind and restore settings.

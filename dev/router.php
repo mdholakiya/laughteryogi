@@ -15,6 +15,15 @@ if ($path === '/sitemap.xml') {
     $path = '/sitemap.php';
 }
 
+// Like .htaccess: a browser opening an old .php address is sent to the clean URL.
+// Only for browser page loads (Accept: text/html), so forms, AJAX and the test suite are untouched.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^(.*?)(?:/index)?\.php$#', $path, $m)
+    && strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html') !== false && is_file($root.$path)) {
+    $query = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+    header('Location: '.($m[1] === '' || substr($path, -10) === '/index.php' ? $m[1].'/' : $m[1]).($query !== '' ? '?'.$query : ''), true, 301);
+    exit;
+}
+
 $file = $root.$path;
 
 // Real static files (css, images, uploads) are served directly.

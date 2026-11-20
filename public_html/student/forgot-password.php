@@ -1,6 +1,6 @@
 <?php
 // Password reset in two steps: email a 6-digit code, then set a new password.
-require_once dirname(__DIR__, 2).'/app/bootstrap.php';
+require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_session_start();
 header('Cache-Control:no-store');
 
@@ -41,16 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!is_array($pending) || time() > (int)($pending['expires'] ?? 0)) $message = 'OTP expired. Please request a new one.';
         elseif ((int)($pending['attempts'] ?? 0) >= 5) $message = 'Too many incorrect attempts. Request a new OTP.';
-        elseif (strlen($password) < 8) $message = 'Password must be at least 8 characters.';
+        elseif ($passwordError = ly_password_error($password)) $message = $passwordError;
         elseif (strlen($otp) !== 6 || !password_verify($otp, (string)$pending['hash'])) {
             $_SESSION['password_reset']['attempts'] = (int)$pending['attempts'] + 1;
             $message = 'Invalid OTP. Please try again.';
         } elseif (ly_set_student_password_by_email($pending['email'], $password)) {
-            $done = ly_email_template('Password changed successfully', 'Your Laughter Yogi password has been updated.', '<p>If you did not make this change, please contact us immediately.</p>', 'Student login', 'https://laughteryogi.in/student/login.php');
+            $done = ly_email_template('Password changed successfully', 'Your Laughter Yogi password has been updated.', '<p>If you did not make this change, please contact us immediately.</p>', 'Student login', 'https://laughteryogi.in/student/login');
             ly_send_email($pending['email'], 'Your password was changed - Laughter Yogi', $done);
             unset($_SESSION['password_reset'], $_SESSION['reset_csrf'], $_SESSION['reset_sent_at']);
             session_regenerate_id(true);
-            ly_redirect('login.php?reset=success');
+            ly_redirect('login?reset=success');
         } else {
             $message = 'Password could not be changed.';
         }

@@ -17,4 +17,4 @@
  </nav>
  <div class="side-bottom"><a href="../" target="_blank">View website</a><a href="logout">Sign out</a></div>
 </aside>
-<script src="../assets/js/forms.js" defer></script>
+<script src="<?= ly_asset('../assets/js/forms.js') ?>" defer></script>

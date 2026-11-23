@@ -73,7 +73,7 @@
 </aside>
 <?php endif; ?>
 
-<script src="assets/js/joy.js" defer></script>
-<script src="assets/js/forms.js" defer></script>
+<script src="<?= ly_asset('assets/js/joy.js') ?>" defer></script>
+<script src="<?= ly_asset('assets/js/forms.js') ?>" defer></script>
 </body>
 </html>

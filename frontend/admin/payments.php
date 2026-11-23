@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payments</title><link rel="stylesheet" href="css/admin.css"><style>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payments</title><link rel="stylesheet" href="<?= ly_asset('css/admin.css') ?>"><style>
 .badge{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--marigold-soft);color:var(--coral);font-size:12px}.offer{color:var(--coral);font-weight:700}.paytable{min-width:900px}.table-box{overflow:auto}
 </style></head><body>
 <?php ly_partial('layouts/admin/sidebar'); ?>

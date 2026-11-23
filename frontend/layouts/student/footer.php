@@ -1,1 +1,1 @@
-</div><script src="../assets/js/forms.js" defer></script></body></html>
+</div><script src="<?= ly_asset('../assets/js/forms.js') ?>" defer></script></body></html>

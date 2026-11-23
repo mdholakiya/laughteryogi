@@ -10,7 +10,7 @@
 
 <title>Add Course</title>
 
-<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="<?= ly_asset('css/admin.css') ?>">
 
 </head>
 

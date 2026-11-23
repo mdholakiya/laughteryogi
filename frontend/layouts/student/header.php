@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="../images/Logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/joy.css"><link rel="stylesheet" href="css/student.css"></head><body class="portal">
+<link rel="stylesheet" href="<?= ly_asset('../assets/css/joy.css') ?>"><link rel="stylesheet" href="<?= ly_asset('css/student.css') ?>"></head><body class="portal">
 <aside class="portal-side"><a class="brand" href="dashboard"><img src="../images/Logo.png" alt="Laughter Yogi"><span>Laughter<br>Yogi</span></a>
 <p class="portal-label">My learning</p><a class="<?= $active === 'dashboard' ? 'selected' : '' ?>" href="dashboard">🏠 Overview</a>
 <a class="<?= $active === 'courses' ? 'selected' : '' ?>" href="my-courses">🎬 My programs</a><a class="<?= $active === 'profile' ? 'selected' : '' ?>" href="profile">👤 Profile &amp; settings</a>

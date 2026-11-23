@@ -1,3 +1,3 @@
 </main>
-<script src="../assets/js/forms.js" defer></script>
+<script src="<?= ly_asset('../assets/js/forms.js') ?>" defer></script>
 </body></html>

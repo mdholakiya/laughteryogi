@@ -55,8 +55,8 @@ $seoGraph = [
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/joy.css">
-<?php if (!empty($pageCss)): ?><link rel="stylesheet" href="assets/css/pages/<?= ly_e($pageCss) ?>.css">
+<link rel="stylesheet" href="<?= ly_asset('assets/css/joy.css') ?>">
+<?php if (!empty($pageCss)): ?><link rel="stylesheet" href="<?= ly_asset('assets/css/pages/'.$pageCss.'.css') ?>">
 <?php endif; ?>
 </head>
 <body class="page-<?= ly_e(basename($currentFile, '.php')) ?>">

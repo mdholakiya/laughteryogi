@@ -50,4 +50,6 @@ ly_render('public/course-detail', [
     'owned' => $studentId && ly_is_enrolled($studentId, $id),
     'preview' => $preview,
     'thumb' => 'course-image?file='.urlencode((string)($course['thumbnail'] ?? '')),
+    // "You may also like": other published courses.
+    'related' => array_slice(array_values(array_filter(ly_published_courses(), fn($c) => (int)$c['id'] !== $id)), 0, 8),
 ]);

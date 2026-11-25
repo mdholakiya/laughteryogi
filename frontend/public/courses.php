@@ -1,6 +1,9 @@
-<section class="page-hero"><span class="eyebrow">Learn with us</span><h1>Programs for more joy, ease and everyday energy.</h1><p>Beautifully guided practices you can take at your own pace.</p></section>
-<?php if ($programVideo): ?><section class="section program-intro"><div class="container"><div class="premium-video-frame native-video-player program-feature-video" ><video id="mainProgramVideo" controls playsinline preload="auto" controlslist="nodownload"><source src="<?=htmlspecialchars($programVideo, ENT_QUOTES)?>" type="video/mp4"></video></div></div></section><?php endif; ?>
-<section class="section course-list"><div class="container"><div class="course-grid">
+<section class="courses-top"><span class="eyebrow">Learn with us</span><h1>Laughter Yogi programs</h1><p>Guided practices for more joy and everyday energy, at your own pace.</p>
+<label class="course-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="courseSearch" placeholder="Search programs…" aria-label="Search programs" autocomplete="off"></label></section>
+<?php if ($programVideo): ?><section class="program-intro"><div class="container"><h2>Watch: what you’ll learn</h2><div class="premium-video-frame native-video-player program-feature-video" ><video id="mainProgramVideo" controls playsinline preload="auto" controlslist="nodownload"><source src="<?=htmlspecialchars($programVideo, ENT_QUOTES)?>" type="video/mp4"></video></div></div></section><?php endif; ?>
+<section class="course-list"><div class="container">
+<p class="course-count" id="courseCount">Showing <strong><?=count($courses)?></strong> <?=count($courses)===1?'program':'programs'?></p>
+<div class="course-grid">
 <?php foreach ($courses as $course):
     $price = $course['price_inr'] ?? $course['price'] ?? 0;
     $thumb = trim((string)($course['thumbnail'] ?? ''));
@@ -10,12 +13,15 @@
     $duration = (string)($courseMeta[$cid]['duration'] ?? '');
     $owned = !empty($enrolled[$cid]);
 ?>
-<article class="course-card">
-    <div class="locked-course-media"><img src="course-image?file=<?=urlencode($thumb)?>" onerror="this.src='images/dip.jpeg'" alt="" loading="lazy"><?php if($owned):?><span class="locked-badge owned">✓ Enrolled</span><?php endif;?></div>
-    <div class="course-content"><?php if($lessonCount||$duration):?><p class="course-meta"><?=$lessonCount?$lessonCount.' lessons':''?><?=$lessonCount&&$duration?' · ':''?><?=htmlspecialchars($duration)?></p><?php endif;?><h2><a class="course-detail-link" href="course-detail?id=<?=$cid?>"><?=htmlspecialchars($title)?></a></h2><p><?=htmlspecialchars($course['description']??'')?></p><div class="program-footer"><?php if($owned):?><span class="program-actions"><a href="student/course-player?id=<?=$cid?>">Continue learning &rarr;</a></span><?php else:?><strong>&#8377;<?=number_format((float)$price)?></strong><span class="program-actions"><a href="course-detail?id=<?=$cid?>">View course</a><a href="payment?course_id=<?=$cid?>">Enroll now &rarr;</a></span><?php endif;?></div></div>
+<article class="course-card" data-title="<?=htmlspecialchars(mb_strtolower($title.' '.($course['description'] ?? '')))?>">
+    <div class="course-media"><img src="course-image?file=<?=urlencode($thumb)?>" onerror="this.onerror=null;this.src='images/dip.jpeg'" alt="" loading="lazy"><?php if($owned):?><span class="course-badge">✓ Enrolled</span><?php endif;?></div>
+    <div class="course-body"><?php if($lessonCount||$duration):?><p class="course-meta"><?=$lessonCount?$lessonCount.' lessons':''?><?=$lessonCount&&$duration?' · ':''?><?=htmlspecialchars($duration)?></p><?php endif;?><h2><a class="course-link" href="course-detail?id=<?=$cid?>"><?=htmlspecialchars($title)?></a></h2>
+    <?php if($owned):?><a class="course-cta" href="student/course-player?id=<?=$cid?>">Continue learning &rarr;</a><?php else:?><p class="course-price">&#8377;<?=number_format((float)$price)?></p><a class="course-cta" href="payment?course_id=<?=$cid?>">Enroll now &rarr;</a><?php endif;?></div>
 </article>
 <?php endforeach; ?>
-</div></div></section>
+</div><p class="course-empty" id="courseEmpty" hidden>No programs match your search.</p></div></section>
+<script>(function(){var input=document.getElementById('courseSearch'),cards=[].slice.call(document.querySelectorAll('.course-card')),count=document.getElementById('courseCount'),empty=document.getElementById('courseEmpty');if(!input)return;input.addEventListener('input',function(){var q=input.value.trim().toLowerCase(),shown=0;cards.forEach(function(card){var match=!q||card.getAttribute('data-title').indexOf(q)>-1;card.hidden=!match;if(match)shown++;});count.innerHTML='Showing <strong>'+shown+'</strong> '+(shown===1?'program':'programs');empty.hidden=shown>0;});})();</script>
+
 
 <?php if($programVideo):?><div class="bundle-offer-modal" id="bundleOfferModal" aria-hidden="true"><div class="bundle-offer-card" role="dialog" aria-modal="true" aria-labelledby="bundleOfferTitle"><button class="bundle-offer-close" id="bundleOfferClose" type="button" aria-label="Close">×</button><span class="eyebrow">Video viewer special</span><h2 id="bundleOfferTitle">Special 3 Course Bundle</h2><p>Get instant access to all three selected courses.</p><ul id="bundleOfferCourses"></ul><div class="bundle-offer-price" id="bundleOfferPrice"></div><div class="bundle-offer-time"><span>Offer ends in</span><strong id="bundleOfferCountdown">00:00</strong></div><a class="button orange" id="bundleOfferPay" href="payment?bundle_offer=1">Pay now &amp; unlock all 3 →</a></div></div><?php endif;?>
 

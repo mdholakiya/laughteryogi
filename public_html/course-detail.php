@@ -42,6 +42,8 @@ ly_render('public/course-detail', [
     'course' => $course,
     'price' => (float)($course['price_inr'] ?? $course['price'] ?? 0),
     'offer' => (float)($course['preview_offer_price'] ?? 0),
+    'original' => (float)($course['original_price'] ?? 0),
+    'faqs' => ly_faq_items((string)($course['faq'] ?? '')),
     'points' => $lines((string)($course['practice_points'] ?? '')),
     'includes' => $lines((string)($course['includes_text'] ?? '')),
     'includeImages' => $includeImages,

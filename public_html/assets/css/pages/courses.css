@@ -41,3 +41,12 @@
 
 @media(max-width:1100px){.course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.course-body{padding:10px 11px 12px}.course-card h2{font-size:.92rem}.course-meta{font-size:.64rem}.course-price{font-size:1.1rem;padding-top:9px}.course-cta{min-height:40px;margin-top:9px;font-size:.82rem}.course-badge{left:7px;top:7px;font-size:.64rem;padding:4px 8px}}
+
+/* Category chips + discount */
+.course-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:2px 0 6px;scrollbar-width:none}
+.course-chips::-webkit-scrollbar{display:none}
+.course-chips button{flex:none;min-height:36px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:600 .88rem var(--font-body);cursor:pointer;white-space:nowrap}
+.course-chips button:hover{border-color:var(--leaf)}
+.course-chips button.active{background:var(--coral);border-color:var(--coral);color:#fff}
+.course-badge.off{background:#c0392b}
+.course-price del{margin-left:4px;color:var(--ink-soft);font:500 .85rem var(--font-body)}

@@ -12,5 +12,7 @@
 <div class="form-group"><label>This course includes — text</label><textarea name="includes_text" rows="6" placeholder="24 powerful lessons&#10;PDF and detailed notes&#10;Practice audios"><?=htmlspecialchars($p['includes_text'] ?? '')?></textarea><small class="help">Write one item on each line.</small></div>
 <div class="form-group"><label>This course includes — photos</label><input type="file" name="includes_images[]" accept="image/jpeg,image/png,image/webp" multiple><small class="help">Select photos together in the same order as the text lines. JPG, PNG or WEBP; maximum 5 MB each. Uploading new photos replaces the current photo set.</small>
 <?php if ($savedImages): ?><div class="current-images"><?php foreach ($savedImages as $image): ?><img src="../uploads/course-includes/<?=rawurlencode(basename($image))?>" alt="Uploaded include photo"><?php endforeach; ?></div><label class="check-row"><input type="checkbox" name="remove_include_images" value="1"> Remove all current photos</label><?php endif; ?>
-</div><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><button class="btn btn-primary" type="submit">Save course page →</button>
+</div>
+<div class="form-group"><label>Frequently asked questions (optional)</label><textarea name="faq" rows="8" maxlength="8000"><?=htmlspecialchars($p['faq'] ?? '')?></textarea><small class="help">One question per line: Question | Answer. Example: Who is this course for? | Anyone who wants more joy. No experience needed. When this is empty, the FAQ section stays hidden.</small></div>
+<input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><button class="btn btn-primary" type="submit">Save course page →</button>
 </form></section></main></body></html>

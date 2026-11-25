@@ -59,6 +59,10 @@ echo "<div style='background:#d4edda;padding:15px;border-radius:8px;margin-botto
 <input type="number" min="1" max="1000000" step="0.01" name="price" required>
 </div>
 
+<div class="form-group"><label>Original price (INR ₹, optional)</label><input type="number" min="1" max="1000000" step="0.01" name="original_price"><small>Shown crossed out next to the fees with a “% OFF” badge. Must be more than the fees. Leave empty for no discount.</small></div>
+
+<div class="form-group"><label>Category (optional)</label><input type="text" name="category" maxlength="60" list="courseCategories" autocomplete="off"><datalist id="courseCategories"><?php foreach ($categories as $cat): ?><option value="<?= htmlspecialchars($cat) ?>"><?php endforeach; ?></datalist><small>Used for the filter buttons on the Programs page, e.g. Beginners, Corporate, Seniors.</small></div>
+
 <div class="form-group"><label>2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4" required><small>Upload an MP4 up to 2 minutes. It opens when visitors click the course thumbnail.</small></div>
 
 <div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" required><small>This price appears only after the preview video finishes.</small></div>

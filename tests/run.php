@@ -229,6 +229,32 @@ $after = row('SELECT * FROM courses WHERE id=?', [$cA]);
 check('edit-course valid -> saved + redirect', redirectsTo($res, 'manage-courses') && $after['description'] === 'QA course edited' && (float) $after['price_inr'] === 450.0, $res->short());
 check('replaced thumbnail file deleted', !is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$courseA['thumbnail']) && is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$after['thumbnail']));
 
+// Original price (crossed out, "% OFF") and category (filter chips).
+$files = fn() => ['thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.mp4', mp4Bytes())];
+check('add course original price below fees -> rejected', $add(['title' => "$QA Course X", 'original_price' => '100'] + $files())->has('Original price must be more'));
+check('add course original price "abc" -> rejected', $add(['title' => "$QA Course X", 'original_price' => 'abc'] + $files())->has('valid original price'));
+check('add course category with < > -> rejected', $add(['title' => "$QA Course X", 'category' => '<script>'] + $files())->has('Category can use'));
+check('add course category > 60 chars -> rejected', $add(['title' => "$QA Course X", 'category' => str_repeat('a', 61)] + $files())->has('60 characters'));
+check('rejected courses not saved', !row('SELECT id FROM courses WHERE title=?', ["$QA Course X"]));
+check('edit-course original = fees -> rejected', $admin->post("/admin/edit-course.php?id=$cA", ['csrf_token' => $csrf, 'original_price' => '450'] + $editBase)->has('Original price must be more'));
+$res = $admin->post("/admin/edit-course.php?id=$cA", ['csrf_token' => $csrf, 'original_price' => '900', 'category' => 'QA Beginners'] + $editBase);
+$after = row('SELECT * FROM courses WHERE id=?', [$cA]);
+check('edit-course original price + category -> saved', redirectsTo($res, 'manage-courses') && (float) $after['original_price'] === 900.0 && $after['category'] === 'QA Beginners', $res->short());
+check('edit-course form shows saved original price + category', ($r = $admin->get("/admin/edit-course.php?id=$cA"))->has('name="original_price"') && $r->has('value="900.00"') && $r->has('value="QA Beginners"'));
+$res = $pub->get('/course.php');
+check('programs page: "50% OFF" badge + crossed-out price', $res->has('50% OFF') && $res->has('<del>&#8377;900</del>'));
+check('programs page: category chip + card category', $res->has('data-cat="qa beginners"') && $res->has('data-category="qa beginners"'));
+$res = $pub->get("/course-detail.php?id=$cA");
+check('course page: original price + "50% OFF"', $res->has('id="detailOriginal"') && $res->has('₹900') && $res->has('50% OFF'));
+$admin->post("/admin/edit-course.php?id=$cA", ['csrf_token' => $csrf, 'original_price' => '', 'category' => ''] + $editBase);
+$after = row('SELECT * FROM courses WHERE id=?', [$cA]);
+check('edit-course empty original price + category -> cleared', $after['original_price'] === null && $after['category'] === null);
+check('course page: no "% OFF" when no original price', !($r = $pub->get("/course-detail.php?id=$cA"))->has('id="detailOriginal"') && !$r->has('% OFF'));
+check('programs page: QA chip gone when no course uses it', !$pub->get('/course.php')->has('data-cat="qa beginners"'));
+$admin->post("/admin/edit-course.php?id=$cA", ['csrf_token' => $csrf, 'original_price' => '900', 'category' => 'QA Beginners'] + $editBase);
+check('add course with original price + category -> saved', $add(['title' => "$QA Course D", 'original_price' => '999', 'category' => 'QA Seniors'] + $files())->has('Course Added Successfully') && ($d = row('SELECT * FROM courses WHERE title=?', ["$QA Course D"])) && (float) $d['original_price'] === 999.0 && $d['category'] === 'QA Seniors');
+if (!empty($d['id'])) check('delete course D -> removed with its files', redirectsTo($admin->post('/admin/delete-course.php', ['csrf_token' => $csrf, 'id' => $d['id']]), 'manage-courses') && !row('SELECT 1 FROM courses WHERE id=?', [$d['id']]) && !is_file(LY_TEST_ROOT.'/public_html/uploads/course/'.$d['thumbnail']));
+
 $res = $admin->post("/admin/course-page.php?id=$cA", ['instructor' => 'QA']);
 check('course-page without CSRF -> "Security check failed"', $res->has('Security check failed'));
 $cpCsrf = token($admin->get("/admin/course-page.php?id=$cA"));
@@ -236,6 +262,20 @@ $res = $admin->post("/admin/course-page.php?id=$cA", ['csrf_token' => $cpCsrf, '
 check('course-page save -> success', $res->has('Course page saved successfully'), $res->short());
 $res = $pub->get("/course-detail.php?id=$cA");
 check('public course page shows saved content', $res->status === 200 && $res->has('QA Lesson One') && $res->has('Point two'));
+// FAQ: one "Question | Answer" per line.
+$cpBase = ['csrf_token' => $cpCsrf, 'instructor' => 'QA Dip', 'duration_text' => '2 weeks', 'about_text' => 'QA about', 'practice_points' => "Point one\nPoint two", 'curriculum' => "Week 1 | QA Lesson One | Video", 'includes_text' => 'Notes'];
+$res = $admin->post("/admin/course-page.php?id=$cA", ['faq' => "QA question without answer"] + $cpBase);
+check('course-page FAQ line without answer -> rejected, text kept', $res->has('needs a question and an answer') && $res->has('QA question without answer'));
+check('course-page FAQ > 8000 chars -> rejected', $admin->post("/admin/course-page.php?id=$cA", ['faq' => str_repeat('Q? | A. ', 1200)] + $cpBase)->has('FAQ is too long'));
+$res = $admin->post("/admin/course-page.php?id=$cA", ['faq' => "QA first question? | QA first answer\n\n<b>QA bold</b>? | QA second answer"] + $cpBase);
+check('course-page FAQ valid -> saved', $res->has('Course page saved successfully') && $res->has('QA first question? | QA first answer'));
+$res = $pub->get("/course-detail.php?id=$cA");
+check('course page shows FAQ', $res->has('Frequently asked questions') && $res->has('QA first question?') && $res->has('QA second answer'));
+check('course page FAQ HTML is escaped', $res->has('&lt;b&gt;QA bold&lt;/b&gt;') && !$res->has('<b>QA bold</b>'));
+check('course page keeps other content after FAQ save', $res->has('QA Lesson One') && $res->has('Point two'));
+check('course page shows mentor card', $res->has('Your mentor') && $res->has('Dip Tarsariya'));
+$admin->post("/admin/course-page.php?id=$cA", ['faq' => ''] + $cpBase);
+check('empty FAQ -> section hidden', !$pub->get("/course-detail.php?id=$cA")->has('Frequently asked questions'));
 check('course-page instructor > 120 -> rejected', $admin->post("/admin/course-page.php?id=$cA", ['csrf_token' => $cpCsrf, 'instructor' => str_repeat('a', 121), 'duration_text' => '2 weeks'])->has('too long'));
 check('course-page unknown id -> "Course not found"', $admin->get('/admin/course-page.php?id=999999')->has('Course not found'));
 

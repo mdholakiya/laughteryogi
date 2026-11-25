@@ -2,6 +2,7 @@
 <label class="course-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="courseSearch" placeholder="Search programs…" aria-label="Search programs" autocomplete="off"></label></section>
 <?php if ($programVideo): ?><section class="program-intro"><div class="container"><h2>Watch: what you’ll learn</h2><div class="premium-video-frame native-video-player program-feature-video" ><video id="mainProgramVideo" controls playsinline preload="auto" controlslist="nodownload"><source src="<?=htmlspecialchars($programVideo, ENT_QUOTES)?>" type="video/mp4"></video></div></div></section><?php endif; ?>
 <section class="course-list"><div class="container">
+<?php if ($categories): ?><div class="course-chips" id="courseChips" role="group" aria-label="Filter by category"><button type="button" class="active" data-cat="">All</button><?php foreach ($categories as $cat): ?><button type="button" data-cat="<?=htmlspecialchars(mb_strtolower($cat))?>"><?=htmlspecialchars($cat)?></button><?php endforeach; ?></div><?php endif; ?>
 <p class="course-count" id="courseCount">Showing <strong><?=count($courses)?></strong> <?=count($courses)===1?'program':'programs'?></p>
 <div class="course-grid">
 <?php foreach ($courses as $course):
@@ -12,15 +13,22 @@
     $lessonCount = (int)($courseMeta[$cid]['lessons'] ?? 0);
     $duration = (string)($courseMeta[$cid]['duration'] ?? '');
     $owned = !empty($enrolled[$cid]);
+    $original = (float)($course['original_price'] ?? 0);
+    $off = ly_percent_off($price, $original);
 ?>
-<article class="course-card" data-title="<?=htmlspecialchars(mb_strtolower($title.' '.($course['description'] ?? '')))?>">
-    <div class="course-media"><img src="course-image?file=<?=urlencode($thumb)?>" onerror="this.onerror=null;this.src='images/dip.jpeg'" alt="" loading="lazy"><?php if($owned):?><span class="course-badge">✓ Enrolled</span><?php endif;?></div>
+<article class="course-card" data-title="<?=htmlspecialchars(mb_strtolower($title.' '.($course['description'] ?? '')))?>" data-category="<?=htmlspecialchars(mb_strtolower(trim((string)($course['category'] ?? ''))))?>">
+    <div class="course-media"><img src="course-image?file=<?=urlencode($thumb)?>" onerror="this.onerror=null;this.src='images/dip.jpeg'" alt="" loading="lazy"><?php if($owned):?><span class="course-badge">✓ Enrolled</span><?php elseif($off):?><span class="course-badge off"><?=$off?>% OFF</span><?php endif;?></div>
     <div class="course-body"><?php if($lessonCount||$duration):?><p class="course-meta"><?=$lessonCount?$lessonCount.' lessons':''?><?=$lessonCount&&$duration?' · ':''?><?=htmlspecialchars($duration)?></p><?php endif;?><h2><a class="course-link" href="course-detail?id=<?=$cid?>"><?=htmlspecialchars($title)?></a></h2>
-    <?php if($owned):?><a class="course-cta" href="student/course-player?id=<?=$cid?>">Continue learning &rarr;</a><?php else:?><p class="course-price">&#8377;<?=number_format((float)$price)?></p><a class="course-cta" href="payment?course_id=<?=$cid?>">Enroll now &rarr;</a><?php endif;?></div>
+    <?php if($owned):?><a class="course-cta" href="student/course-player?id=<?=$cid?>">Continue learning &rarr;</a><?php else:?><p class="course-price">&#8377;<?=number_format((float)$price)?><?php if($off):?> <del>&#8377;<?=number_format($original)?></del><?php endif;?></p><a class="course-cta" href="payment?course_id=<?=$cid?>">Enroll now &rarr;</a><?php endif;?></div>
 </article>
 <?php endforeach; ?>
 </div><p class="course-empty" id="courseEmpty" hidden>No programs match your search.</p></div></section>
-<script>(function(){var input=document.getElementById('courseSearch'),cards=[].slice.call(document.querySelectorAll('.course-card')),count=document.getElementById('courseCount'),empty=document.getElementById('courseEmpty');if(!input)return;input.addEventListener('input',function(){var q=input.value.trim().toLowerCase(),shown=0;cards.forEach(function(card){var match=!q||card.getAttribute('data-title').indexOf(q)>-1;card.hidden=!match;if(match)shown++;});count.innerHTML='Showing <strong>'+shown+'</strong> '+(shown===1?'program':'programs');empty.hidden=shown>0;});})();</script>
+<script>(function(){
+  var input=document.getElementById('courseSearch'),chips=document.getElementById('courseChips'),cards=[].slice.call(document.querySelectorAll('.course-card')),count=document.getElementById('courseCount'),empty=document.getElementById('courseEmpty'),cat='';
+  function filter(){var q=input?input.value.trim().toLowerCase():'',shown=0;cards.forEach(function(card){var match=(!q||card.getAttribute('data-title').indexOf(q)>-1)&&(!cat||card.getAttribute('data-category')===cat);card.hidden=!match;if(match)shown++;});count.innerHTML='Showing <strong>'+shown+'</strong> '+(shown===1?'program':'programs');empty.hidden=shown>0;}
+  if(input)input.addEventListener('input',filter);
+  if(chips)chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cat=b.getAttribute('data-cat');[].forEach.call(chips.children,function(x){x.classList.toggle('active',x===b);});filter();});
+})();</script>
 
 
 <?php if($programVideo):?><div class="bundle-offer-modal" id="bundleOfferModal" aria-hidden="true"><div class="bundle-offer-card" role="dialog" aria-modal="true" aria-labelledby="bundleOfferTitle"><button class="bundle-offer-close" id="bundleOfferClose" type="button" aria-label="Close">×</button><span class="eyebrow">Video viewer special</span><h2 id="bundleOfferTitle">Special 3 Course Bundle</h2><p>Get instant access to all three selected courses.</p><ul id="bundleOfferCourses"></ul><div class="bundle-offer-price" id="bundleOfferPrice"></div><div class="bundle-offer-time"><span>Offer ends in</span><strong id="bundleOfferCountdown">00:00</strong></div><a class="button orange" id="bundleOfferPay" href="payment?bundle_offer=1">Pay now &amp; unlock all 3 →</a></div></div><?php endif;?>

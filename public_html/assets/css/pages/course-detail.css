@@ -112,3 +112,19 @@ body{background:var(--cream)}
 .cd-mentor-row span{display:grid;gap:2px}
 .cd-mentor-row strong{font-size:1.05rem;color:var(--ink)}
 .cd-mentor-row small{color:var(--ink-soft);font-size:.88rem}
+
+/* Original price + % OFF */
+.cd-original{display:inline-flex;align-items:center;gap:8px}
+.cd-original[hidden]{display:none}
+.cd-original del{font:500 1rem var(--font-body);color:var(--ink-soft)}
+.cd-off{padding:3px 9px;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);font:800 .78rem var(--font-body)}
+.cd-mini strong del,.detail-mobile-buy strong del{margin-left:3px;color:var(--ink-soft);font:500 .8rem var(--font-body)}
+
+/* FAQ */
+.cd-faq details{border-top:1px solid var(--line)}
+.cd-faq details:first-of-type{border-top:0}
+.cd-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;cursor:pointer;list-style:none;font-weight:700;color:var(--ink)}
+.cd-faq summary::-webkit-details-marker{display:none}
+.cd-faq summary:after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);transition:transform .2s}
+.cd-faq details[open] summary:after{transform:rotate(-135deg)}
+.cd-faq details p{margin:0 0 14px;color:var(--ink-soft);line-height:1.6}

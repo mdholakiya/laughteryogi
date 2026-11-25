@@ -57,6 +57,10 @@ echo "<div class='form-box'>$message</div>";
 <input type="number" min="1" max="1000000" step="0.01" name="price" required value="<?= htmlspecialchars($course['price_inr'] ?? $course['price'] ?? 0); ?>" required>
 </div>
 
+<div class="form-group"><label>Original price (INR ₹, optional)</label><input type="number" min="1" max="1000000" step="0.01" name="original_price" value="<?= htmlspecialchars((string)($course['original_price'] ?? '')) ?>"><small>Shown crossed out next to the fees with a “% OFF” badge. Must be more than the fees. Leave empty for no discount.</small></div>
+
+<div class="form-group"><label>Category (optional)</label><input type="text" name="category" maxlength="60" list="courseCategories" autocomplete="off" value="<?= htmlspecialchars((string)($course['category'] ?? '')) ?>"><datalist id="courseCategories"><?php foreach ($categories as $cat): ?><option value="<?= htmlspecialchars($cat) ?>"><?php endforeach; ?></datalist><small>Used for the filter buttons on the Programs page, e.g. Beginners, Corporate, Seniors.</small></div>
+
 <div class="form-group"><label>Change 2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4"><small>Optional: upload a new MP4 to replace the current preview.</small></div>
 
 <div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" value="<?= htmlspecialchars($course['preview_offer_price'] ?? '') ?>" required></div>

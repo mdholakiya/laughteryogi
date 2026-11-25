@@ -15,6 +15,7 @@ ly_render('public/courses', [
     'pageCss' => 'courses',
     'courses' => ly_published_courses(),
     'courseMeta' => ly_course_card_meta(),
+    'categories' => ly_course_categories(),
     'enrolled' => $studentId ? ly_enrolled_course_ids($studentId) : [],
     'programVideo' => $programVideo,
 ]);

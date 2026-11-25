@@ -45,7 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Same limits as the database columns.
         $tooLong = mb_strlen(trim((string)($_POST['instructor'] ?? ''))) > 120 || mb_strlen(trim((string)($_POST['duration_text'] ?? ''))) > 80;
-        $saved = !$tooLong && ly_save_course_page($id, [
+        $faq = trim((string)($_POST['faq'] ?? ''));
+        $faqError = ly_faq_error($faq);
+        $saved = !$tooLong && $faqError === '' && ly_save_course_page($id, [
+            'faq' => $faq,
             'instructor' => trim((string)($_POST['instructor'] ?? '')),
             'duration_text' => trim((string)($_POST['duration_text'] ?? '')),
             'about_text' => trim((string)($_POST['about_text'] ?? '')),
@@ -54,13 +57,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'includes_text' => trim((string)($_POST['includes_text'] ?? '')),
             'includes_images' => json_encode(array_values($savedImages)),
         ]);
-        $notice = $saved ? 'Course page saved successfully.' : ($tooLong ? 'Instructor (max 120) or duration (max 80) is too long.' : 'Save failed.');
+        $notice = $saved ? 'Course page saved successfully.' : ($tooLong ? 'Instructor (max 120) or duration (max 80) is too long.' : ($faqError ?: 'Save failed.'));
         if (!$saved) $noticeClass = 'notice error';
         // On success remove replaced photos; on failure remove what this request uploaded.
         foreach ($saved ? array_diff($oldImages, $savedImages) : $uploaded as $file) ly_delete_upload('course-includes', $file);
 
         $p = ly_course_page_content($id);
         $savedImages = $imagesOf($p);
+        // Not saved: keep what the admin typed so nothing has to be re-entered.
+        if (!$saved) foreach (['instructor', 'duration_text', 'about_text', 'practice_points', 'curriculum', 'includes_text', 'faq'] as $field) $p[$field] = (string)($_POST[$field] ?? '');
     }
 }
 

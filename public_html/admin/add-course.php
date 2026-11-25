@@ -46,12 +46,18 @@ if (isset($_POST['save_course']) && $message === '') {
     $priceInput = trim((string)($_POST['price'] ?? ''));
     if ($message === '' && trim((string)($_POST['title'] ?? '')) === '') $message = 'Please enter a course title.';
     elseif ($message === '' && (!is_numeric($priceInput) || (float)$priceInput < 1 || (float)$priceInput > 1000000)) $message = 'Please enter a valid price (₹1 or more).';
+    // Optional: original price (shown crossed out with "% OFF") and category (filter chips).
+    $originalPrice = trim((string)($_POST['original_price'] ?? ''));
+    $category = trim((string)($_POST['category'] ?? ''));
+    if ($message === '') $message = ly_course_extra_error($originalPrice, $priceInput, $category);
 
     if ($message === '') {
         $saved = ly_create_course([
             'title' => (string)$_POST['title'],
             'description' => (string)$_POST['description'],
             'price' => (string)$_POST['price'],
+            'original_price' => $originalPrice,
+            'category' => $category,
             'video_url' => $videoUrl,
             'preview_offer_price' => max(0, (float)($_POST['preview_offer_price'] ?? 0)),
             'preview_offer_minutes' => max(1, (int)($_POST['preview_offer_minutes'] ?? 10)),
@@ -67,4 +73,4 @@ if (isset($_POST['save_course']) && $message === '') {
     }
 }
 
-ly_render('admin/add-course', ['csrf' => $csrf, 'message' => $message], null);
+ly_render('admin/add-course', ['csrf' => $csrf, 'message' => $message, 'categories' => ly_course_categories(true)], null);

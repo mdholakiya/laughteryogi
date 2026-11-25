@@ -101,6 +101,7 @@ CREATE TABLE `course_page_content` (
   `curriculum` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `includes_text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `includes_images` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `faq` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`course_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -117,8 +118,10 @@ CREATE TABLE `courses` (
   `preview_offer_price` decimal(10,2) DEFAULT NULL,
   `preview_offer_minutes` int unsigned NOT NULL DEFAULT '10',
   `price_inr` decimal(10,2) NOT NULL,
+  `original_price` decimal(10,2) DEFAULT NULL,
   `price_usd` decimal(10,2) DEFAULT NULL,
   `status` enum('draft','published','archived') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'draft',
+  `category` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `thumbnail` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

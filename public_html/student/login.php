@@ -13,15 +13,15 @@ $csrf = ly_csrf('student_login_csrf');
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Max 5 failed attempts per 15 minutes.
+    // Max 5 failed attempts per 5 minutes.
     $now = time();
-    $attempts = array_values(array_filter($_SESSION['student_login_attempts'] ?? [], fn($t) => $now - (int)$t < 900));
+    $attempts = array_values(array_filter($_SESSION['student_login_attempts'] ?? [], fn($t) => $now - (int)$t < 300));
     // Same limit kept in the database too, so clearing cookies does not reset it.
     $emailKey = 'email:'.strtolower(trim((string)($_POST['email'] ?? '')));
     $limitKeys = ['ip:'.ly_client_ip() => 20, $emailKey => 5];
 
-    if (count($attempts) >= 5 || ly_rate_limited('student_login', $limitKeys, 900)) {
-        $message = 'Too many login attempts. Please wait 15 minutes.';
+    if (count($attempts) >= 5 || ly_rate_limited('student_login', $limitKeys, 300)) {
+        $message = 'Too many login attempts. Please wait 5 minutes.';
     } elseif (!ly_csrf_valid('student_login_csrf', $_POST['csrf_token'] ?? '')) {
         $message = 'Security check failed. Refresh and try again.';
     } else {

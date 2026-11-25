@@ -30,8 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     else {
         $_SESSION['registration_completed_at'] = time();
         unset($_SESSION['student'], $_SESSION['register_csrf']);
+        // OTP first (the student needs it right now), then the welcome + admin emails.
+        $otpSent = ly_first_login_otp_send($uid, $name, $email);
         ly_send_registration_emails(ly_db(), $uid, $name, $email, $phone);
-        if (ly_first_login_otp_send($uid, $name, $email)) ly_redirect('verify-login-otp');
+        if ($otpSent) ly_redirect('verify-login-otp');
         $message = 'Account created, but OTP email could not be sent. Use login to request it again.';
     }
 }

@@ -37,7 +37,7 @@ $noErrors = function (Res $r, string $what) { $e = $r->phpErrors(); check("$what
 // =====================================================================
 section('1. Public pages');
 $pub = new Browser($BASE);
-foreach (['/', '/index.php', '/about.php', '/about', '/course.php', '/blog.php', '/blog-details.php', '/contact.php', '/privacy-policy.php', '/refund-policy.php', '/terms-conditions.php', '/course-detail.php?id=15', '/checkout.php?id=15', '/marketing.php?slug=laughter', '/student/login.php', '/student/register.php', '/student/forgot-password.php', '/admin/login.php'] as $path) {
+foreach (['/', '/index.php', '/about.php', '/about', '/course.php', '/blog.php', '/contact.php', '/privacy-policy.php', '/refund-policy.php', '/terms-conditions.php', '/course-detail.php?id=15', '/checkout.php?id=15', '/marketing.php?slug=laughter', '/student/login.php', '/student/register.php', '/student/forgot-password.php', '/admin/login.php'] as $path) {
     $res = $pub->get($path);
     check("GET $path -> 200", $res->status === 200, $res->short());
     $noErrors($res, $path);
@@ -45,6 +45,9 @@ foreach (['/', '/index.php', '/about.php', '/about', '/course.php', '/blog.php',
     preg_match_all('~(?:href|action|src)="(?!https?://(?!(?:www\.)?laughteryogi\.in))([^"]*\.php(?:[?#][^"]*)?)"~', $res->body, $phpLinks);
     check("$path links use clean URLs (no .php)", !$phpLinks[1], implode(', ', array_slice($phpLinks[1], 0, 3)));
 }
+$res = $pub->get('/blog.php');
+check('Journal: no articles, shows coming soon', $res->has('New articles coming soon') && !$res->has('blog-details'));
+check('old article link -> Journal page', redirectsTo($pub->get('/blog-details.php?id=1'), 'blog'));
 check('guest redirect uses a clean URL', redirectsTo($r = $pub->get('/student/dashboard.php'), 'login') && strpos($r->location(), '.php') === false, $r->location());
 $res = $pub->get('/sitemap.xml');
 check('sitemap.xml is XML with course link', $res->status === 200 && $res->has('<urlset') && $res->has('course-detail'), $res->short());
@@ -438,6 +441,8 @@ $u1 = row('SELECT * FROM users WHERE email=?', [$mail('s1')]);
 check('register valid -> OTP page', redirectsTo($res, 'verify-login-otp'), $res->short());
 check('account saved (lower-case email, digits-only phone, hashed password)', $u1 && $u1['phone'] === '9876543210' && password_verify('QaPass123', $u1['password_hash']) && $u1['first_login_at'] === null);
 check('OTP email sent', mailOtp($m, $mail('s1')) !== '');
+$log = mailSince($m); $otpAt = strpos($log, 'Subject: Your Laughter Yogi login OTP'); $welcomeAt = strpos($log, 'Subject: Welcome to Laughter Yogi');
+check('register: OTP email sent before welcome + admin emails', $otpAt !== false && $welcomeAt !== false && $otpAt < $welcomeAt && $otpAt < (int) strpos($log, 'Subject: New student registration'));
 [, $res] = $reg(['email' => $mail('s1b')], $s1);
 check('second account from same browser within 1h -> blocked', $res->has('recently created') || redirectsTo($res, 'dashboard'), $res->short());
 check('dashboard locked before OTP', redirectsTo($s1->get('/student/dashboard.php'), 'login'));
@@ -490,7 +495,7 @@ check('login empty -> rejected', $res->has('incorrect'));
 $b = new Browser($BASE);
 for ($i = 0; $i < 5; $i++) $login($mail('s1'), 'wrong', $b);
 [, $res] = $login($mail('s1'), 'QaPass123', $b);
-check('6th attempt (even correct) -> locked 15 min', $res->has('Too many login attempts'));
+check('6th attempt (even correct) -> locked 5 min', $res->has('Too many login attempts. Please wait 5 minutes'));
 clearLimits();
 for ($i = 0; $i < 5; $i++) $login($mail('s1'), 'wrong');
 [, $res] = $login($mail('s1'), 'QaPass123');

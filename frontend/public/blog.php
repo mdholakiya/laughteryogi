@@ -5,6 +5,9 @@
 </section>
 
 <section class="section" style="padding-top:0">
+  <?php if (!$articles): ?>
+  <p class="shell" style="text-align:center;color:var(--muted,#666)">New articles coming soon.</p>
+  <?php else: ?>
   <div class="shell grid-3">
     <?php foreach ($articles as $i => $article): ?>
     <a class="post reveal" href="blog-details?id=<?= $i + 1 ?>">
@@ -18,4 +21,5 @@
     </a>
     <?php endforeach; ?>
   </div>
+  <?php endif; ?>
 </section>

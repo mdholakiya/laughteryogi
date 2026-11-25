@@ -104,7 +104,7 @@ Experience the benefits of Yoga, Laughter Yoga, and Meditation with Laughter Yog
 </p>
 
 <p>
-
+<a href="contact" class="btn">
 Book Free Session
 </a>
 </p>

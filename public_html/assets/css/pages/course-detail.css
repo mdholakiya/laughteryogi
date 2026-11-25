@@ -22,8 +22,8 @@ body{background:var(--cream)}.detail-wrap{position:relative;width:min(1180px,92%
   .detail-mobile-buy small{color:var(--ink-soft);font-size:.75rem}
   .detail-mobile-buy strong{font:700 1.35rem var(--font-display);color:var(--ink)}
   .detail-mobile-buy .button{min-height:48px;padding:0 20px;white-space:nowrap}
-  body{padding-bottom:76px}
-  .wa-float{display:grid;bottom:88px;width:52px;height:52px}
+  .site-footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .wa-float{display:grid;bottom:84px;right:12px;width:46px;height:46px}
 }
 
 /* Professional scale: calmer headings, tighter spacing (matches joy.css). */
@@ -36,3 +36,11 @@ body{background:var(--cream)}.detail-wrap{position:relative;width:min(1180px,92%
 .includes,.lesson-list{margin-top:28px}
 .detail-card{border-radius:16px;box-shadow:var(--shadow-lift)}
 @media(max-width:600px){.detail-wrap{padding:22px 0 48px}.detail-title{font-size:1.75rem}}
+
+/* Tablets and small laptops: one column, buy card on top (two columns are too tight below 1024px). */
+@media(max-width:1024px){.detail-grid{grid-template-columns:1fr;gap:24px}.detail-card{position:relative;top:auto;order:-1;width:min(100%,680px);margin:0 auto}.detail-main{width:100%}}
+/* Course card details (duration, coach) never break mid-name. */
+.detail-meta span{overflow-wrap:anywhere}
+/* "Laughter Yogi premium program" label: readable when it wraps on phones. */
+.detail-kicker{line-height:1.35}
+@media(max-width:600px){.detail-kicker{letter-spacing:.1em}.detail-trust-row span{font-size:.72rem}}

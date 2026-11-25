@@ -120,3 +120,20 @@ button[disabled] { opacity: .7; cursor: wait; }
 .portal-stat strong { font-size: 1.8rem !important; }
 .auth-card h1 { font-size: clamp(1.7rem, 4vw, 2.1rem); }
 .auth-card { border-radius: 20px; }
+
+/* Phones: menu in one row you can swipe sideways (instead of 4 rows). */
+@media (max-width: 860px) {
+  .portal-side { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .portal-side::-webkit-scrollbar { display: none; }
+  .portal-side .brand { flex: none; width: auto; margin: 0 8px 0 0; }
+  .portal-side > a:not(.brand) { flex: none; white-space: nowrap; margin: 0; }
+}
+/* Phones: the three dashboard numbers side by side, smaller. */
+@media (max-width: 680px) {
+  .portal-grid:has(.portal-stat) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .portal-grid:has(.portal-stat) .portal-stat:last-of-type { grid-column: auto; }
+  .portal-grid:has(.portal-stat) > :not(.portal-stat) { grid-column: 1 / -1 !important; }
+  .portal-stat { min-height: 0 !important; padding: 12px !important; }
+  .portal-stat p { font-size: .72rem; line-height: 1.25; }
+  .portal-stat strong { font-size: 1.3rem !important; }
+}

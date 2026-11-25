@@ -112,3 +112,12 @@
     });
   });
 })();
+
+// Phones: the swipeable menu (student and admin) starts scrolled to the current page.
+(function () {
+  var current = document.querySelector('.portal-side > a.selected, .sidebar nav a.active');
+  if (!current || window.innerWidth > 860) return;
+  var bar = current.parentNode;
+  var r = current.getBoundingClientRect(), b = bar.getBoundingClientRect();
+  if (r.right > b.right) bar.scrollLeft += r.right - b.right + 40;
+})();

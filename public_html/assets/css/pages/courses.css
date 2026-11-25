@@ -33,3 +33,6 @@
 @media(max-width:620px){.course-grid{grid-template-columns:1fr;gap:18px}.program-footer{flex-wrap:wrap}}
 .course-card .course-content>p.course-meta{display:block;min-height:0;margin:0}
 .bundle-offer-card h2{font-size:clamp(1.6rem,4vw,2.1rem)}
+
+/* Phones: bigger, easy-to-tap course buttons. */
+@media(max-width:600px){.program-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.program-actions a{width:100%;min-height:44px;padding:10px 12px;font-size:.85rem}}

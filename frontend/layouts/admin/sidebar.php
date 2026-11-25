@@ -1,6 +1,6 @@
 <?php $current=basename($_SERVER['PHP_SELF']); ?>
 <aside class="sidebar">
- <a class="admin-brand" href="dashboard"><img src="../images/Logo.png" alt="Laughter Yogi"><span>Laughter<br>Yogi</span></a>
+ <a class="admin-brand" href="dashboard"><img src="../images/Logo.png" alt="Laughter Yogi"><span>Laughter <br>Yogi</span></a>
  <p class="side-label">Website management</p>
  <nav>
   <a class="<?=$current==='dashboard.php'?'active':''?>" href="dashboard">Overview</a>

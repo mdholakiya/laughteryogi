@@ -28,6 +28,18 @@ function ly_next_program(): ?array {
     ];
 }
 
+// Programs page video. Uploaded from Admin > Program video offer; 'off' = removed by admin.
+// If nothing was uploaded yet, an old manually added file in uploads/ is still used.
+function ly_program_video(): string {
+    $saved = (string)(ly_settings(['program_video'])['program_video'] ?? '');
+    if ($saved === 'off') return '';
+    if ($saved !== '' && is_file(LY_PUBLIC_DIR.'/'.$saved)) return $saved;
+    foreach (['uploads/program uplod.mp4', 'uploads/program video.mp4', 'uploads/program-video.mp4', 'uploads/program_video.mp4'] as $video) {
+        if (is_file(LY_PUBLIC_DIR.'/'.$video)) return $video;
+    }
+    return '';
+}
+
 function ly_save_settings(array $values): void {
     $query = mysqli_prepare(ly_db(), 'INSERT INTO site_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
     foreach ($values as $key => $value) {

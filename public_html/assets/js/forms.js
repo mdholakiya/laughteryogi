@@ -121,3 +121,96 @@
   var r = current.getBoundingClientRect(), b = bar.getBoundingClientRect();
   if (r.right > b.right) bar.scrollLeft += r.right - b.right + 40;
 })();
+
+// Admin lists: the search box hides table rows that do not contain the typed text.
+(function () {
+  var box = document.querySelector('[data-table-search]');
+  if (!box) return;
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.table-box tbody tr')).filter(function (r) { return !r.querySelector('td[colspan]'); });
+  var none = document.createElement('p');
+  none.className = 'search-empty'; none.textContent = 'No matches found.'; none.hidden = true;
+  box.parentNode.insertBefore(none, box.nextSibling);
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+  box.addEventListener('input', function () {
+    var q = box.value.trim().toLowerCase(), shown = 0;
+    rows.forEach(function (r) { var ok = !q || r.textContent.toLowerCase().indexOf(q) > -1; r.hidden = !ok; if (ok) shown++; });
+    none.hidden = !q || shown > 0;
+  });
+})();
+
+// Admin marketing forms: "+ Add benefit" adds another benefit card, "Remove" deletes one. No limit on cards.
+(function () {
+  var list = document.querySelector('[data-benefits]'), tpl = document.getElementById('benefitTemplate'), add = document.querySelector('[data-add-benefit]');
+  if (!list || !tpl || !add) return;
+  var next = parseInt(list.getAttribute('data-next'), 10) || list.children.length + 1;
+  function renumber() {
+    Array.prototype.forEach.call(list.children, function (card, k) {
+      var h = card.querySelector('[data-card-title]'); if (h) h.textContent = 'Benefit card ' + (k + 1);
+    });
+  }
+  add.addEventListener('click', function () {
+    list.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/\{N\}/g, String(next++)));
+    renumber();
+    list.lastElementChild.querySelector('input').focus();
+  });
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-remove-benefit]');
+    if (!btn) return;
+    btn.closest('.benefit-card').remove();
+    renumber();
+  });
+})();
+
+// Common popup for admin pages (instead of the browser's confirm/alert box at the top).
+//   <form data-confirm="Delete this lesson?" data-confirm-title="Delete lesson?" data-confirm-ok="Yes, delete">  -> asks before submit
+//   lyConfirm(message, {title, ok, danger}).then(function (yes) { ... });   lyAlert(message, {title});
+(function () {
+  var modal, titleEl, textEl, okBtn, cancelBtn, done = null, lastFocus = null;
+  function build() {
+    if (modal) return;
+    modal = document.createElement('div');
+    modal.className = 'ly-modal'; modal.hidden = true;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'lyModalTitle');
+    modal.innerHTML = '<div class="ly-modal-card"><h3 id="lyModalTitle"></h3><p></p><div class="ly-modal-actions"><button type="button" class="btn btn-ghost" data-ly-cancel>Cancel</button><button type="button" class="btn" data-ly-ok>OK</button></div></div>';
+    document.body.appendChild(modal);
+    titleEl = modal.querySelector('h3'); textEl = modal.querySelector('p');
+    okBtn = modal.querySelector('[data-ly-ok]'); cancelBtn = modal.querySelector('[data-ly-cancel]');
+    okBtn.addEventListener('click', function () { close(true); });
+    cancelBtn.addEventListener('click', function () { close(false); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(false); });
+    document.addEventListener('keydown', function (e) { if (!modal.hidden && e.key === 'Escape') close(false); });
+  }
+  function close(result) {
+    modal.hidden = true;
+    var cb = done; done = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (cb) cb(result);
+  }
+  function open(message, opts, alertOnly) {
+    build(); opts = opts || {};
+    return new Promise(function (resolve) {
+      if (done) done(false);
+      done = resolve; lastFocus = document.activeElement;
+      titleEl.textContent = opts.title || (alertOnly ? 'Please check' : 'Are you sure?');
+      textEl.textContent = message || '';
+      okBtn.textContent = opts.ok || (alertOnly ? 'OK' : 'Yes, continue');
+      okBtn.className = 'btn ' + (opts.danger === false || alertOnly ? 'btn-primary' : 'btn-danger');
+      cancelBtn.hidden = !!alertOnly;
+      modal.hidden = false; okBtn.focus();
+    });
+  }
+  window.lyConfirm = function (message, opts) { return open(message, opts, false); };
+  window.lyAlert = function (message, opts) { return open(message, opts, true); };
+
+  // Forms with data-confirm: ask in the popup, submit only after "Yes".
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.hasAttribute || !form.hasAttribute('data-confirm') || form.__lyConfirmed) return;
+    e.preventDefault();
+    window.lyConfirm(form.getAttribute('data-confirm'), { title: form.getAttribute('data-confirm-title'), ok: form.getAttribute('data-confirm-ok') }).then(function (yes) {
+      if (!yes) return;
+      form.__lyConfirmed = true;
+      HTMLFormElement.prototype.submit.call(form);
+    });
+  }, true);
+})();

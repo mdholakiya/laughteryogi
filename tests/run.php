@@ -338,6 +338,35 @@ check('edit-marketing valid -> saved + redirect', redirectsTo($res, 'marketing')
 $oldBenefit = json_decode($mCourse['benefits_json'], true)[0]['image'] ?? '';
 check('removed benefit photo deleted from disk', $oldBenefit !== '' && !is_file(LY_TEST_ROOT.'/public_html/'.$oldBenefit));
 
+// Benefit cards: no limit, empty cards skipped, card numbers may have gaps (cards removed in the form).
+$cards = fn() => json_decode((string) val('SELECT benefits_json FROM marketing_pages WHERE id=?', [$mCourse['id']]), true) ?: [];
+$res = $admin->post('/admin/edit-marketing.php', ['csrf_token' => $csrf, 'benefit_title_1' => 'QA card A', 'benefit_title_2' => '', 'benefit_text_2' => '', 'benefit_title_5' => 'QA card B', 'benefit_text_9' => 'QA card C text', 'benefit_title_12' => 'QA card D', 'benefit_image_12' => fixture('d.png', pngBytes()), 'benefit_title_13' => 'QA card E', 'benefit_title_14' => 'QA card F'] + $editM);
+$saved = $cards();
+check('edit: 6 filled cards saved, empty card skipped, order kept', redirectsTo($res, 'marketing') && array_column($saved, 'title') === ['QA card A', 'QA card B', '', 'QA card D', 'QA card E', 'QA card F'] && ($saved[2]['text'] ?? '') === 'QA card C text', json_encode(array_column($saved, 'title')));
+$cardPhoto = $saved[3]['image'] ?? '';
+check('edit: photo saved on card 4', $cardPhoto !== '' && is_file(LY_TEST_ROOT.'/public_html/'.$cardPhoto));
+$res = $pub->get("/marketing.php?slug=qa-test-$RUN");
+check('public page shows all 6 cards (no 4-card limit)', $res->has('QA card A') && $res->has('QA card F') && substr_count($res->body, 'class="mk-benefit"') === 6);
+$admin->post('/admin/edit-marketing.php', ['csrf_token' => $csrf, 'benefit_title_1' => 'QA card A', 'benefit_title_2' => 'QA card B', 'benefit_text_3' => 'QA card C text'] + $editM);
+clearstatcache(); $r2 = array_column($cards(), 'title'); check('edit: removed cards dropped, their photo deleted', $r2 === ['QA card A', 'QA card B', ''] && !is_file(LY_TEST_ROOT.'/public_html/'.$cardPhoto), json_encode($r2).' photo_exists='.(int)is_file(LY_TEST_ROOT.'/public_html/'.$cardPhoto));
+$res = $admin->get('/admin/edit-marketing.php?id='.$mCourse['id']);
+check('edit form: shows saved cards + "+ Add benefit"', $res->has('name="benefit_title_3"') && !$res->has('name="benefit_title_4"') && $res->has('data-add-benefit') && $res->has('benefit_title_{N}'));
+$res = $admin->get('/admin/marketing.php');
+check('create form: starts with 1 card + "+ Add benefit"', $res->has('name="benefit_title_1"') && !$res->has('name="benefit_title_2"') && $res->has('data-add-benefit'));
+check('live form: starts with 1 card + "+ Add benefit"', ($r = $admin->get('/admin/live-marketing.php'))->has('name="benefit_title_1"') && !$r->has('name="benefit_title_2"') && $r->has('data-add-benefit'));
+$many = ['video' => fixture('v.mp4', mp4Bytes()), 'slug' => "qa-test-many-$RUN", 'title' => "$QA Many"];
+for ($i = 1; $i <= 7; $i++) $many["benefit_title_$i"] = "QA many $i";
+$many['benefit_title_8'] = '';
+$res = $mkt($many);
+$mMany = row('SELECT * FROM marketing_pages WHERE slug=?', ["qa-test-many-$RUN"]);
+check('create: 7 cards saved, empty 8th skipped', $res->has('created successfully') && count(json_decode((string) ($mMany['benefits_json'] ?? ''), true) ?: []) === 7);
+$res = $mkt(['video' => fixture('v.mp4', mp4Bytes()), 'slug' => "qa-test-none-$RUN", 'title' => "$QA None", 'benefit_title_1' => '']);
+$mNone = row('SELECT * FROM marketing_pages WHERE slug=?', ["qa-test-none-$RUN"]);
+check('create: no cards filled -> nothing saved (no blank cards)', $mNone && json_decode((string) $mNone['benefits_json'], true) === []);
+check('public page with no cards shows default cards', $pub->get("/marketing.php?slug=qa-test-none-$RUN")->has('Easy to follow'));
+foreach ([$mMany, $mNone] as $p) if ($p) $admin->post('/admin/delete-marketing.php', ['csrf_token' => $csrf, 'id' => $p['id']]);
+check('extra QA pages deleted', !row("SELECT 1 FROM marketing_pages WHERE slug IN (?,?)", ["qa-test-many-$RUN", "qa-test-none-$RUN"]));
+
 section('9. Admin: settings + bundle offer');
 check('settings without CSRF -> 403', $admin->post('/admin/settings.php', ['event_enabled' => '1'])->status === 403);
 check('settings enabled with past date -> error', $admin->post('/admin/settings.php', ['csrf_token' => $csrf, 'event_enabled' => '1', 'event_starts_at' => str_replace(' ', 'T', $past), 'event_title' => 'QA', 'event_details' => 'QA'])->has('Expired date'));

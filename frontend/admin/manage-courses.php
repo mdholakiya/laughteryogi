@@ -19,21 +19,12 @@
 
 <div class="main">
 
-<div class="topbar">
-
-<h2>Manage Courses</h2>
-
-<div class="admin-name">
-Laughter Yogi Admin
-</div>
-
-</div>
+<header class="topbar"><div><span class="eyebrow">Courses</span><h1>All courses</h1></div><a class="btn btn-primary" href="add-course">+ Add new course</a></header>
 
 <div class="content">
 
-<div class="table-box">
+<div class="table-box scroll-box">
 
-<h2 style="margin-bottom:20px;">All Courses</h2>
 
 <table>
 
@@ -41,7 +32,7 @@ Laughter Yogi Admin
 
 <tr>
 
-<th>ID</th>
+<th>#</th>
 
 <th>Thumbnail</th>
 
@@ -61,11 +52,11 @@ Laughter Yogi Admin
 
 <tbody>
 
-<?php foreach($courses as $row){ ?>
+<?php $serial = 0; foreach($courses as $row){ $serial++; ?>
 
 <tr>
 
-<td><?= $row['id']; ?></td>
+<td class="num"><?= $serial; ?></td>
 
 <td>
 
@@ -92,7 +83,7 @@ Laughter Yogi Admin
 </a>
 
 <form method="post" action="delete-course" style="display:inline"
-onsubmit="return confirm('Permanently delete this course, its lessons, access, payments, marketing pages and uploaded files?');">
+data-confirm="This course, its lessons, student access, payments, marketing pages and uploaded files will be deleted permanently." data-confirm-title="Delete course?" data-confirm-ok="Yes, delete">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8'); ?>">
 <input type="hidden" name="id" value="<?= (int) $row['id']; ?>">
 <button type="submit" class="btn btn-red">🗑 Delete</button>

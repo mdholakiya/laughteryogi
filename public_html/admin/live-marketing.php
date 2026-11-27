@@ -23,17 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($mode === 'paid' && $price < 1) $err = 'Paid live booking ke liye price kam se kam ₹1 rakhein.';
     elseif ($mode === 'paid' && $offer > 0 && ($mins < 1 || $offer >= $price)) $err = 'Offer price normal price se kam rakhein aur offer minutes bharein.';
 
-    // Only filled benefit slots are kept.
+    // Benefit cards: any number; empty cards are skipped.
     $benefits = [];
     $uploaded = [];
-    if (!$err) for ($i = 1; $i <= 4; $i++) {
-        $image = ly_marketing_upload_image('benefit_image_'.$i, $err);
-        if ($image) $uploaded[] = $image;
-        $bt = trim($_POST['benefit_title_'.$i] ?? '');
-        $bd = trim($_POST['benefit_text_'.$i] ?? '');
-        if ($bt || $bd || $image) $benefits[] = ['title' => $bt, 'text' => $bd, 'image' => $image];
-        if ($err) break;
-    }
+    $unused = [];
+    if (!$err) $benefits = ly_marketing_collect_benefits([], $err, $uploaded, $unused);
     $video = $err ? '' : ly_marketing_upload_video($err);
 
     if (!$err && $video) {

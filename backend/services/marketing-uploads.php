@@ -1,5 +1,5 @@
 <?php
-// Uploads for marketing pages: one video plus up to 4 benefit photos.
+// Uploads for marketing pages: one video plus one optional photo per benefit card.
 // Stored paths are relative to public_html, e.g. "uploads/marketing/m_123_ab.mp4".
 
 function ly_marketing_slug($value) {
@@ -34,4 +34,39 @@ function ly_marketing_upload_video(&$error) {
 // Deletes a stored "uploads/marketing/..." path; anything outside that folder is ignored.
 function ly_delete_marketing_file($path): void {
     ly_delete_upload('marketing', $path);
+}
+
+// Benefit cards from the admin forms: benefit_title_N, benefit_text_N, benefit_image_N (any number of cards, N = 1, 2, 3...).
+function ly_marketing_benefit_indexes(): array {
+    $found = [];
+    foreach (array_merge(array_keys($_POST), array_keys($_FILES)) as $key) {
+        if (preg_match('/^benefit_(?:title|text|image)_([1-9]\d{0,2})$/', (string)$key, $m)) $found[(int)$m[1]] = true;
+    }
+    $indexes = array_keys($found);
+    sort($indexes);
+    return $indexes;
+}
+
+// Reads every submitted benefit card. Empty cards are skipped.
+// $old = cards already saved (edit page), card N = $old[N-1]. New photos go to $uploaded (deleted again if saving fails);
+// replaced/removed photos go to $oldDelete (deleted only after a successful save).
+function ly_marketing_collect_benefits(array $old, &$error, array &$uploaded, array &$oldDelete): array {
+    $cards = [];
+    $seen = [];
+    foreach (ly_marketing_benefit_indexes() as $i) {
+        $seen[$i] = true;
+        $image = (string)($old[$i - 1]['image'] ?? '');
+        if ($image !== '' && !empty($_POST['remove_benefit_image_'.$i])) { $oldDelete[] = $image; $image = ''; }
+        $fresh = ly_marketing_upload_image('benefit_image_'.$i, $error);
+        if ($fresh) { if ($image !== '') $oldDelete[] = $image; $image = $fresh; $uploaded[] = $fresh; }
+        if ($error) return [];
+        $title = trim((string)($_POST['benefit_title_'.$i] ?? ''));
+        $text = trim((string)($_POST['benefit_text_'.$i] ?? ''));
+        if ($title !== '' || $text !== '' || $image !== '') $cards[] = ['title' => $title, 'text' => $text, 'image' => $image];
+    }
+    // Cards removed on the edit page: delete their old photos after saving.
+    foreach ($old as $n => $card) {
+        if (!isset($seen[$n + 1]) && !empty($card['image'])) $oldDelete[] = (string)$card['image'];
+    }
+    return $cards;
 }

@@ -34,17 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($type === 'live' && (!$session || !filter_var($join, FILTER_VALIDATE_URL) || stripos($join, 'https://') !== 0)) $err = 'Live session needs date/time and a secure HTTPS joining link.';
     elseif ($type === 'live' && $mode === 'paid' && $price < 1) $err = 'Paid live session needs a price of at least ₹1.';
 
-    // Benefit photos: keep, remove or replace each slot.
-    if (!$err) for ($i = 1; $i <= 4; $i++) {
-        $image = (string)($benefits[$i - 1]['image'] ?? '');
-        if (!empty($_POST['remove_benefit_image_'.$i])) { $oldDelete[] = $image; $image = ''; }
-        $fresh = ly_marketing_upload_image('benefit_image_'.$i, $err);
-        if ($fresh) { if ($image) $oldDelete[] = $image; $image = $fresh; $uploaded[] = $fresh; }
-        $bt = trim($_POST['benefit_title_'.$i] ?? '');
-        $bd = trim($_POST['benefit_text_'.$i] ?? '');
-        if ($bt || $bd || $image) $newBenefits[] = ['title' => $bt, 'text' => $bd, 'image' => $image];
-        if ($err) break;
-    }
+    // Benefit cards: keep, edit, remove or add cards; each photo can be kept, removed or replaced.
+    if (!$err) $newBenefits = ly_marketing_collect_benefits($benefits, $err, $uploaded, $oldDelete);
     if (!$err && !empty($_FILES['video']) && (int)$_FILES['video']['error'] !== UPLOAD_ERR_NO_FILE) {
         $newVideo = ly_marketing_upload_video($err);
         if ($newVideo) $video = $newVideo;
@@ -72,5 +63,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-while (count($benefits) < 4) $benefits[] = ['title' => '', 'text' => '', 'image' => ''];
 ly_render('admin/edit-marketing', ['csrf' => $csrf, 'id' => $id, 'page' => $page, 'err' => $err, 'benefits' => $benefits, 'courses' => ly_course_options()], null);

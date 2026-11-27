@@ -32,7 +32,7 @@ ly_render('marketing/page', [
     'offerExpires' => is_array($saved) ? (int)($saved['expires'] ?? 0) : 0,
     'displayPrice' => $offerActive ? (float)$m['offer_price'] : $normalPrice,
     'paymentUrl' => 'payment?marketing_id='.(int)$m['id'],
-    'benefits' => array_slice($benefits, 0, 4),
+    'benefits' => $benefits,
     'benefitsHeading' => trim((string)($m['benefits_heading'] ?? '')) ?: 'Everything you need to begin.',
     'benefitsSubheading' => trim((string)($m['benefits_subheading'] ?? '')) ?: 'Clear guidance, flexible learning and support wherever you are.',
 ], 'public');

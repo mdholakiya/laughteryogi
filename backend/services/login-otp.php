@@ -4,7 +4,7 @@ require_once __DIR__.'/email.php';
 function ly_first_login_otp_send(int $userId, string $name, string $email): bool {
     if ($userId < 1 || !filter_var($email, FILTER_VALIDATE_EMAIL)) return false;
     $checkoutReturn = (string)($_SESSION['student_checkout_return'] ?? ($_SESSION['first_login_otp']['checkout_return'] ?? ''));
-    if (!preg_match('/^payment\.php(?:\?[A-Za-z0-9_=&%.-]*)?$/D', $checkoutReturn)) $checkoutReturn = '';
+    if (!preg_match('/^payment(?:\.php)?(?:\?[A-Za-z0-9_=&%.-]*)?$/D', $checkoutReturn)) $checkoutReturn = '';
     $code = (string) random_int(100000, 999999);
     $_SESSION['first_login_otp'] = array(
         'user_id' => $userId,

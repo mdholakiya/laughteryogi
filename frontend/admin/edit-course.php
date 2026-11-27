@@ -20,17 +20,7 @@
 
 <div class="main">
 
-<div class="topbar">
-
-<h2>Edit Course</h2>
-
-<div class="admin-name">
-
-Laughter Yogi Admin
-
-</div>
-
-</div>
+<header class="topbar"><div><span class="eyebrow">Courses</span><h1>Edit course</h1></div><a class="btn btn-primary" href="manage-courses">← Back to courses</a></header>
 
 <div class="content">
 

@@ -6,8 +6,26 @@ function ly_admin_payments(): array {
     // Older rows: fill in title/type so the history reads correctly even if the course was renamed or removed.
     @mysqli_query($db, "UPDATE payments p LEFT JOIN marketing_pages m ON m.id=p.marketing_page_id LEFT JOIN courses c ON c.id=p.course_id SET p.snapshot_title=COALESCE(m.title,c.title,p.snapshot_title),p.purchase_type=COALESCE(m.page_type,p.purchase_type,'course') WHERE p.snapshot_title IS NULL OR p.snapshot_title=''");
     $rows = [];
-    $q = @mysqli_query($db, "SELECT p.*,u.full_name,u.email,c.title course_title,m.title marketing_title,m.page_type,m.offer_price,m.offer_minutes FROM payments p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN courses c ON c.id=p.course_id LEFT JOIN marketing_pages m ON m.id=p.marketing_page_id ORDER BY p.id DESC");
+    $q = @mysqli_query($db, "SELECT p.*,u.full_name,u.email,c.title course_title,c.price_inr course_price,m.title marketing_title,m.page_type,m.offer_price,m.offer_minutes,m.base_price,o.bundle_courses FROM payments p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN courses c ON c.id=p.course_id LEFT JOIN marketing_pages m ON m.id=p.marketing_page_id LEFT JOIN razorpay_orders o ON o.payment_id=p.gateway_payment_id AND p.gateway_payment_id<>'' ORDER BY p.id DESC");
     if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+
+    // Course names for bundle payments.
+    $titles = [];
+    $t = @mysqli_query($db, 'SELECT id,title FROM courses');
+    if ($t) while ($c = mysqli_fetch_assoc($t)) $titles[(int)$c['id']] = $c['title'];
+    foreach ($rows as &$row) {
+        $type = (string)($row['purchase_type'] ?? 'course');
+        $row['bundle_titles'] = [];
+        if ($type === 'bundle') {
+            foreach (array_filter(array_map('intval', explode(',', (string)($row['bundle_courses'] ?? '')))) as $id) $row['bundle_titles'][] = $titles[$id] ?? ('Course #'.$id);
+        }
+        // Offer sale: paid less than the normal price (marketing page price, else course price), or a preview offer.
+        $normal = (float)($row['base_price'] ?? 0);
+        if ($normal <= 0) $normal = (float)($row['course_price'] ?? 0);
+        $amount = (float)($row['amount'] ?? 0);
+        $row['is_offer'] = $type !== 'bundle' && (($normal > 0 && $amount + 0.001 < $normal) || substr((string)($row['snapshot_title'] ?? ''), -15) === '- Preview Offer');
+    }
+    unset($row);
     return $rows;
 }
 

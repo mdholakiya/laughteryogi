@@ -21,15 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($price < 1) $err = 'Course marketing page के लिए price कम से कम ₹1 रखें।';
         elseif ($offer > 0 && ($mins < 1 || $offer >= $price)) $err = 'Offer price normal price से कम रखें और offer minutes भरें।';
 
-        // Course pages always keep 4 benefit slots, even if empty.
+        // Benefit cards: any number; empty cards are skipped.
         $benefits = [];
         $uploadedImages = [];
-        if (!$err) for ($i = 1; $i <= 4; $i++) {
-            $image = ly_marketing_upload_image('benefit_image_'.$i, $err);
-            if ($image) $uploadedImages[] = $image;
-            $benefits[] = ['title' => trim($_POST['benefit_title_'.$i] ?? ''), 'text' => trim($_POST['benefit_text_'.$i] ?? ''), 'image' => $image];
-            if ($err) break;
-        }
+        $unused = [];
+        if (!$err) $benefits = ly_marketing_collect_benefits([], $err, $uploadedImages, $unused);
         $video = $err ? '' : ly_marketing_upload_video($err);
 
         if (!$err && $video) {

@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ly_csrf_valid('register_csrf', $_POST['csrf_token'] ?? '')) $message = 'Security check failed. Refresh and try again.';
     elseif (trim((string)($_POST['website_url'] ?? '')) !== '') $message = 'Account could not be created.'; // honeypot
     elseif (!empty($_SESSION['registration_completed_at']) && time() - (int)$_SESSION['registration_completed_at'] < 3600) $message = 'An account was recently created. Please use the login page.';
+    elseif (ly_rate_limited('register', ['ip:'.ly_client_ip() => 5], 3600)) $message = 'Too many accounts were created from this network. Please try again after 1 hour.';
     elseif (!ly_valid_name($name)) $message = LY_NAME_ERROR;
     elseif (!$email || strlen((string)$email) > 190) $message = 'Please enter a valid email address.';
     elseif ($phone === '') $message = LY_PHONE_ERROR;
@@ -29,13 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (!($uid = ly_create_student($name, $email, $phone, $password))) $message = 'Account could not be created. Please try again.';
     else {
         $_SESSION['registration_completed_at'] = time();
+        ly_rate_hit('register', ['ip:'.ly_client_ip() => 5]);
         unset($_SESSION['student'], $_SESSION['register_csrf']);
         // OTP first (the student needs it right now), then the welcome + admin emails.
         $otpSent = ly_first_login_otp_send($uid, $name, $email);
         ly_send_registration_emails(ly_db(), $uid, $name, $email, $phone);
         if ($otpSent) ly_redirect('verify-login-otp');
-        $message = 'Account created, but OTP email could not be sent. Use login to request it again.';
+        $message = 'Account created, but '.lcfirst(ly_first_login_otp_error() ?: 'OTP email could not be sent.').' Use login to request it again.';
     }
 }
 
-ly_render('student/register', ['pageTitle' => 'Create Account', 'csrf' => $csrf, 'message' => $message, 'old' => $old], 'auth');
+ly_render('student/register', ['pageTitle' => 'Create Account', 'csrf' => $csrf, 'message' => $message, 'old' => $old, 'checkoutPending' => !empty($_SESSION['student_checkout_return'])], 'auth');

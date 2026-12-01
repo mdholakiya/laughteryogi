@@ -23,11 +23,11 @@ if (!empty($_SESSION['last_public_form_at']) && $now - (int)$_SESSION['last_publ
 }
 $_SESSION['last_public_form_at'] = $now;
 
-$name = trim($_POST['name'] ?? 'Website visitor');
-$email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
-$phone = trim($_POST['phone'] ?? '');
-$subject = trim($_POST['subject'] ?? 'Website enquiry');
-$message = trim($_POST['message'] ?? '');
+$name = trim((string)($_POST['name'] ?? 'Website visitor'));
+$email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+$phone = trim((string)($_POST['phone'] ?? ''));
+$subject = trim((string)($_POST['subject'] ?? 'Website enquiry'));
+$message = trim((string)($_POST['message'] ?? ''));
 $isNewsletter = stripos($subject, 'newsletter') !== false;
 
 if (!$email) $respond(false, 'Please enter a valid email address.', 422);

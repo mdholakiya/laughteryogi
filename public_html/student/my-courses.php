@@ -6,4 +6,4 @@ $courses = ly_student_courses($uid);
 foreach ($courses as &$course) $course['progress'] = ly_course_progress($uid, (int)$course['id']);
 unset($course);
 
-ly_render('student/my-courses', ['title' => 'My programs', 'active' => 'courses', 'courses' => $courses], 'student');
+ly_render('student/my-courses', ['title' => 'My courses', 'active' => 'courses', 'courses' => $courses], 'student');

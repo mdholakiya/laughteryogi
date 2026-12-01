@@ -62,11 +62,11 @@
   </div>
 </div>
 
-<?php if (in_array($currentFile, ['index.php', 'about.php', 'blog.php'], true) && !(ly_student_id() && ly_enrolled_course_ids(ly_student_id()))): // not shown to students who already bought a course ?>
+<?php if (in_array($currentFile, ['index.php', 'about.php', 'blog.php', 'course.php'], true) && !(ly_student_id() && ly_enrolled_course_ids(ly_student_id()))): // not shown to students who already bought a course ?>
 <!-- Course offer: was a full-screen popup, now a small card that does not block the page -->
 <aside class="offer-toast" id="offerToast" aria-label="Course offer">
   <button class="modal-close" type="button" data-close-offer aria-label="Close">×</button>
-  <span class="eyebrow">A joyful offer</span>
+  <span class="eyebrow">A joyful offer for you 😊</span>
   <h3>Discover your happier routine.</h3>
   <p class="muted">Explore our guided laughter yoga courses and start learning at your own pace.</p>
   <a class="btn btn-primary" href="course">Explore courses →</a>

@@ -44,12 +44,27 @@ function ly_student_id(): int {
 function ly_require_student(): int {
     ly_session_start();
     if (empty($_SESSION['student'])) ly_redirect('login');
+    // After a password change (or reset) every other logged-in device is signed out.
+    $sig = ly_student_password_sig(ly_student_id());
+    if (!isset($_SESSION['student_pw'])) $_SESSION['student_pw'] = $sig; // sessions from before this check
+    if ($sig === '' || !hash_equals((string)$_SESSION['student_pw'], $sig)) {
+        unset($_SESSION['student'], $_SESSION['student_pw']);
+        ly_redirect('login?signed_out=1');
+    }
     return ly_student_id();
+}
+
+// Short fingerprint of the student's current password hash ('' if the account no longer exists).
+function ly_student_password_sig(int $userId): string {
+    $hash = function_exists('ly_student_password_hash') ? ly_student_password_hash($userId) : null;
+    return $hash === null ? '' : substr(hash('sha256', $hash), 0, 20);
 }
 
 function ly_student_sign_in(int $userId): void {
     session_regenerate_id(true);
     $_SESSION['student'] = $userId;
+    $_SESSION['student_pw'] = ly_student_password_sig($userId);
+    if (function_exists('ly_mark_last_login')) ly_mark_last_login($userId);
 }
 
 // A visitor who started checkout before logging in is sent back to payment afterwards.

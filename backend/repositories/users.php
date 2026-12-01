@@ -74,7 +74,8 @@ function ly_mark_first_login(int $id): void {
 
 function ly_admin_students(): array {
     $rows = [];
-    $q = @mysqli_query(ly_db(), "SELECT id,full_name,email,phone,created_at FROM users WHERE role='student' ORDER BY id DESC");
+    ly_ensure_last_login_column();
+    $q = @mysqli_query(ly_db(), "SELECT id,full_name,email,phone,created_at,first_login_at,last_login_at,(SELECT COUNT(*) FROM enrollments e WHERE e.user_id=users.id) AS courses FROM users WHERE role='student' ORDER BY id DESC");
     if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
     return $rows;
 }
@@ -117,4 +118,67 @@ function ly_delete_student(int $id): void {
 
 function ly_find_admin_login(string $email): ?array {
     return ly_users_fetch_one('SELECT id,password_hash FROM admins WHERE email=? LIMIT 1', 's', $email);
+}
+
+// ---- Last login (column is added automatically on first use) ----
+
+function ly_ensure_last_login_column(): void {
+    static $done = false; if ($done) return; $done = true;
+    $col = @mysqli_query(ly_db(), "SHOW COLUMNS FROM users LIKE 'last_login_at'");
+    if ($col && !mysqli_num_rows($col)) @mysqli_query(ly_db(), 'ALTER TABLE users ADD COLUMN last_login_at DATETIME NULL AFTER first_login_at');
+}
+
+function ly_mark_last_login(int $id): void {
+    ly_ensure_last_login_column();
+    @mysqli_query(ly_db(), 'UPDATE users SET last_login_at=NOW() WHERE id='.(int)$id);
+}
+
+// ---- Admin: one student's full picture ----
+
+function ly_admin_student_courses(int $id): array {
+    $rows = [];
+    $sql = 'SELECT c.id, c.title, e.enrolled_at,
+              (SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id) AS total_lessons,
+              (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE p.user_id=e.user_id AND l.course_id=c.id AND p.completed_at IS NOT NULL) AS done_lessons,
+              (SELECT MAX(cc.completed_at) FROM course_completions cc WHERE cc.user_id=e.user_id AND cc.course_id=c.id) AS completed_at
+            FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.user_id='.(int)$id.' ORDER BY e.enrolled_at DESC';
+    $q = @mysqli_query(ly_db(), $sql);
+    if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+    return $rows;
+}
+
+function ly_admin_student_payments(int $id): array {
+    $rows = [];
+    $sql = "SELECT p.id, p.purchase_type, p.amount, p.currency, p.status, p.gateway_payment_id, p.created_at,
+              COALESCE(m.title, c.title, p.snapshot_title, 'Program') AS title
+            FROM payments p LEFT JOIN courses c ON c.id=p.course_id LEFT JOIN marketing_pages m ON m.id=p.marketing_page_id
+            WHERE p.user_id=".(int)$id.' ORDER BY p.created_at DESC';
+    $q = @mysqli_query(ly_db(), $sql);
+    if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+    return $rows;
+}
+
+// Forms the student filled with the same email (free class, camp, contact, newsletter).
+function ly_admin_student_leads(string $email): array {
+    $rows = [];
+    $query = @mysqli_prepare(ly_db(), 'SELECT id, subject, message, status, created_at FROM contact_leads WHERE LOWER(email)=LOWER(?) ORDER BY created_at DESC');
+    if (!$query) return $rows;
+    mysqli_stmt_bind_param($query, 's', $email);
+    mysqli_stmt_execute($query);
+    $result = mysqli_stmt_get_result($query);
+    if ($result) while ($row = mysqli_fetch_assoc($result)) $rows[] = $row;
+    return $rows;
+}
+
+// One row per student for the CSV export.
+function ly_admin_students_export(): array {
+    ly_ensure_last_login_column();
+    $rows = [];
+    $sql = "SELECT u.id, u.full_name, u.email, u.phone, u.created_at, u.first_login_at, u.last_login_at,
+              (SELECT GROUP_CONCAT(c.title ORDER BY e.enrolled_at SEPARATOR '; ') FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.user_id=u.id) AS courses,
+              (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.user_id=u.id AND p.status='paid') AS total_paid
+            FROM users u WHERE u.role='student' ORDER BY u.id DESC";
+    $q = @mysqli_query(ly_db(), $sql);
+    if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
+    return $rows;
 }

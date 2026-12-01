@@ -30,6 +30,9 @@ $seoGraph = [
         ['@type' => 'Organization', '@id' => 'https://laughteryogi.in/#organization', 'name' => 'Laughter Yogi', 'url' => 'https://laughteryogi.in/', 'logo' => ['@type' => 'ImageObject', 'url' => 'https://laughteryogi.in/images/Logo.png', 'width' => 1254, 'height' => 1254], 'sameAs' => ['https://www.instagram.com/laughter_yogi', 'https://youtube.com/@laughter_yogi', 'https://www.linkedin.com/in/laughter-yogi-045346280']],
     ],
 ];
+// Logged-in students see "My dashboard" instead of "Student login" (session only read if the visitor already has one).
+if (isset($_COOKIE[session_name()])) ly_session_start();
+$portalLink = ly_student_id() ? ['student/dashboard', 'My dashboard'] : ['student/login', 'Student login'];
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -72,10 +75,10 @@ $seoGraph = [
     <a class="brand" href="./"><img src="images/Logo.png" alt="" width="50" height="50"><span>Laughter Yogi<small>Laugh · Breathe · Belong</small></span></a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <?php foreach ($nav as $file => $label): ?><a class="<?= $currentFile === $file ? 'active' : '' ?>" href="<?= $file === 'index.php' ? './' : basename($file, '.php') ?>"><?= $label ?></a><?php endforeach; ?>
-      <a class="only-mobile" href="student/login">Student login</a>
+      <a class="only-mobile" href="<?= $portalLink[0] ?>"><?= $portalLink[1] ?></a>
     </nav>
     <div class="nav-actions">
-      <a class="nav-login" href="student/login">Student login</a>
+      <a class="nav-login" href="<?= $portalLink[0] ?>"><?= $portalLink[1] ?></a>
       <button class="btn btn-primary" type="button" data-open-camp>Join free class</button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>

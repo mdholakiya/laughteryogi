@@ -1,9 +1,6 @@
 <?php
 require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_set_cookie_params(['httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Lax']);
-    session_start();
-}
+ly_session_start();
 if (!empty($_SESSION['admin'])) ly_redirect('dashboard');
 
 $csrf = ly_csrf('admin_login_csrf');
@@ -22,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!ly_csrf_valid('admin_login_csrf', $_POST['csrf_token'] ?? '')) {
         $error = 'Security check failed. Refresh the page and try again.';
     } else {
-        $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+        $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
         $admin = $email ? ly_find_admin_login($email) : null;
         if ($admin && !empty($admin['password_hash']) && password_verify((string)($_POST['password'] ?? ''), (string)$admin['password_hash'])) {
             session_regenerate_id(true);

@@ -8,6 +8,13 @@ header('Cache-Control:no-store');
 $pending = $_SESSION['first_login_otp'] ?? null;
 if (!is_array($pending) || empty($pending['user_id'])) ly_redirect('login');
 
+// "Wrong email? Start again": forget this OTP; the checkout return (if any) is kept.
+if (isset($_GET['restart']) && ly_csrf_valid('login_otp_csrf', (string)($_GET['t'] ?? ''))) {
+    if (!empty($pending['checkout_return'])) $_SESSION['student_checkout_return'] = (string)$pending['checkout_return'];
+    unset($_SESSION['first_login_otp'], $_SESSION['registration_completed_at']);
+    ly_redirect('register'.(!empty($_SESSION['student_checkout_return']) ? '?checkout=1' : ''));
+}
+
 $csrf = ly_csrf('login_otp_csrf');
 $message = '';
 $success = '';
@@ -21,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif (ly_first_login_otp_send((int)$pending['user_id'], (string)$pending['name'], (string)$pending['email'])) {
             $success = 'A new OTP has been sent.';
             $pending = $_SESSION['first_login_otp'];
-        } else $message = 'OTP email could not be sent.';
+        } else $message = ly_first_login_otp_error() ?: 'OTP email could not be sent.';
     } else {
         $otp = preg_replace('/\D/', '', (string)($_POST['otp'] ?? ''));
         $attempts = (int)($pending['attempts'] ?? 0);
@@ -29,10 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = (string)$pending['email'];
         $name = (string)$pending['name'];
 
+        $wrongKey = ['user:'.$uid => LY_LOGIN_OTP_MAX_WRONG];
         if (time() > (int)($pending['expires_at'] ?? 0)) $message = 'OTP expired. Request a new OTP.';
         elseif ($attempts >= 5) $message = 'Too many incorrect attempts. Request a new OTP.';
+        elseif (ly_rate_limited('login_otp_wrong', $wrongKey, 3600)) $message = 'Too many incorrect attempts for this account. Please try again after 1 hour.';
         elseif (strlen($otp) !== 6 || !hash_equals((string)$pending['code_hash'], hash('sha256', $otp))) {
             $_SESSION['first_login_otp']['attempts'] = $attempts + 1;
+            ly_rate_hit('login_otp_wrong', $wrongKey);
             $message = 'Incorrect OTP. Please try again.';
         } elseif (!ly_student_exists($uid, $email)) {
             $message = 'Student account could not be verified.';

@@ -11,5 +11,5 @@
     <button class="btn btn-primary btn-block">Verify &amp; continue →</button>
   </form>
   <form method="post"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>"><button class="link-button" name="resend" value="1">Resend OTP</button></form>
-  <p><a href="login">Back to login</a></p>
+  <p class="auth-links" style="justify-content:center;gap:18px;flex-wrap:wrap"><a href="verify-login-otp?restart=1&amp;t=<?= urlencode($csrf) ?>">Wrong email? Start again</a><a href="login">Back to login</a></p>
 </div>

@@ -162,6 +162,20 @@ button[disabled] { opacity: .7; cursor: wait; }
   .welcome-card h2 { font-size: 1.5rem; }
 }
 
+/* Phones: slim header with a "Menu" button; links open in 2 columns. */
+.side-toggle { display: none; }
+@media (max-width: 650px) {
+  .sidebar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 10px 14px; }
+  .admin-brand { margin: 0; }
+  .admin-brand img { width: 38px; height: 38px; }
+  .side-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #fff; font: 700 .9rem var(--font-body); cursor: pointer; }
+  .side-label, .sidebar nav, .side-bottom { display: none; }
+  .sidebar.open nav { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .sidebar.open nav a { margin: 0; padding: 10px 12px; white-space: normal; font-size: .88rem; }
+  .sidebar.open .side-bottom { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; padding-top: 8px; }
+  .sidebar.open .side-bottom a { margin: 0; text-align: center; }
+}
+
 /* Labelled fields on the marketing forms (label text above each box). */
 .fl { display: grid; gap: 6px; align-content: start; }
 .fl[hidden] { display: none; }

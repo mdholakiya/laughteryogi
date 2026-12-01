@@ -257,14 +257,19 @@ p { margin: 0 0 1em; }
 .form input { min-height: 52px; padding: 0 16px; border: 2px solid var(--line); border-radius: var(--radius-sm); font: inherit; background: var(--white); }
 .form input:focus { border-color: var(--marigold); outline: none; }
 .form-status { margin: 0; font-weight: 700; }
-.form-status.success { color: var(--leaf); }
-.form-status.error { color: var(--coral-dark); }
+.form-status.success { color: var(--coral-dark); }
+.form-status.error { color: #a8322a; }
 
 .offer-toast { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: none; width: min(380px, calc(100% - 32px)); padding: 20px 22px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift); }
-.offer-toast.open { display: block; animation: pop .35s ease; }
-.offer-toast h3 { margin-right: 36px; }
+.offer-toast.open { display: block; animation: offerSlideIn 1.6s cubic-bezier(.16, 1, .3, 1) backwards; cursor: pointer; }
+.offer-toast.open:hover { box-shadow: 0 18px 40px rgba(31, 94, 35, .22); transform: translateY(-2px); transition: transform .2s ease, box-shadow .2s ease; }
+/* Desktop: slides in from the left. Phones: slides up from the bottom (see media query). */
+@keyframes offerSlideIn { from { opacity: 0; transform: translateX(-110%); } to { opacity: 1; transform: none; } }
+@keyframes offerSlideUp { from { opacity: 0; transform: translateY(120%); } 70% { transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.offer-toast h3 { margin-right: 44px; }
+.offer-toast .modal-close { top: 10px; right: 10px; background: var(--ink); color: var(--white); font-size: 1.5rem; line-height: 1; }
 
-.thank-you-toast { position: fixed; z-index: 200; left: 50%; bottom: 90px; transform: translateX(-50%); width: min(92vw, 520px); padding: 16px 22px; border-radius: var(--radius-sm); background: var(--leaf); color: var(--white); text-align: center; font-weight: 700; box-shadow: var(--shadow-lift); }
+.thank-you-toast { position: fixed; z-index: 200; left: 50%; bottom: 90px; transform: translateX(-50%); width: min(92vw, 520px); padding: 16px 22px; border-radius: var(--radius-sm); background: var(--coral); color: var(--white); text-align: center; font-weight: 700; box-shadow: var(--shadow-lift); }
 
 /* Scroll reveal (one gentle bounce, never looping) */
 .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
@@ -290,14 +295,20 @@ p { margin: 0 0 1em; }
 }
 @media (max-width: 600px) {
   :root { --text: 1.0625rem; }
-  .hero-actions .btn { width: 100%; }
+  .hero-actions { flex-wrap: nowrap; gap: 10px; }
+  .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 10px 12px; gap: 6px; font-size: .95rem; line-height: 1.2; text-align: center; }
   .bento { grid-template-columns: 1fr; }
   .card.feature { grid-column: auto; }
   .benefits { grid-template-columns: 1fr 1fr; gap: 10px; }
   .benefit { padding: 16px; }
   .benefit .icon { width: 44px; height: 44px; margin-bottom: 10px; }
   .checks { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr; }
+  /* Footer on phones: Explore + Support side by side; brand and newsletter full width. */
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 18px; }
+  .footer-grid > div:first-child, .footer-grid > div:last-child { grid-column: 1 / -1; }
+  /* Green "free class" box: the 2 buttons side by side. */
+  .cta-actions { flex-wrap: nowrap; gap: 10px; }
+  .cta-actions .btn { flex: 1 1 0; min-width: 0; padding: 10px 12px; gap: 6px; font-size: .95rem; line-height: 1.2; text-align: center; }
   .wa-float { display: none; }
   .mobile-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: 1fr auto; gap: 10px;
@@ -305,7 +316,14 @@ p { margin: 0 0 1em; }
   }
   .mobile-bar .btn { min-height: 50px; }
   .mobile-bar .btn-whatsapp { width: 54px; padding: 0; }
-  .offer-toast { bottom: 84px; }
+  /* Mobile: the offer card is just a small tappable "A joyful offer for you" chip. */
+  .offer-toast { bottom: calc(86px + env(safe-area-inset-bottom)); width: auto; max-width: calc(100% - 32px); padding: 12px 52px 12px 18px; border-radius: var(--radius-pill); }
+  .offer-toast .eyebrow { display: block; margin: 0; font-size: .85rem; letter-spacing: .06em; white-space: nowrap; }
+  .offer-toast .eyebrow::before { display: none; }
+  .offer-toast .eyebrow::after { content: ' →'; }
+  .offer-toast h3, .offer-toast p, .offer-toast .btn { display: none; }
+  .offer-toast .modal-close { top: 50%; right: 8px; width: 32px; height: 32px; font-size: 1.2rem; transform: translateY(-50%); }
+  .offer-toast.open { animation-name: offerSlideUp; animation-duration: 1.4s; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -401,7 +419,7 @@ p { margin: 0 0 1em; }
 .trust div { transition: transform .25s; }
 .trust div:hover { transform: translateY(-2px); }
 
-.form-status.success::before { content: '✓'; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--leaf); color: var(--white); font-size: .85rem; animation: checkPop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.form-status.success::before { content: '✓'; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--coral); color: var(--white); font-size: .85rem; animation: checkPop .5s cubic-bezier(.2, 1.6, .4, 1); }
 
 
 /* Typed text: regular weight and 16px (labels are bold; 16px also stops iPhone zooming into fields). */
@@ -513,3 +531,7 @@ p { margin: 0 0 1em; }
   .cta-band .eyebrow::before { display: none; }
   .cta-band .doodle { font-size: 3rem; }
 }
+
+/* Videos in full screen: show the whole picture (no cropping) on phones. */
+video:fullscreen { object-fit: contain !important; background: #000; }
+video:-webkit-full-screen { object-fit: contain !important; background: #000; }

@@ -6,6 +6,8 @@ $programVideo = ly_program_video();
 
 ly_session_start();
 $studentId = ly_student_id();
+// A running bundle offer (from watching the video) can be reopened after a reload.
+$activeOffer = ($programVideo && ($o = ly_active_bundle_offer()) && !empty($o['courses'])) ? ly_program_offer_payload($o) : null;
 
 ly_render('public/courses', [
     'pageTitle' => 'Programs',
@@ -15,4 +17,5 @@ ly_render('public/courses', [
     'categories' => ly_course_categories(),
     'enrolled' => $studentId ? ly_enrolled_course_ids($studentId) : [],
     'programVideo' => $programVideo,
+    'activeOffer' => $activeOffer,
 ]);

@@ -116,19 +116,51 @@
     });
   });
 
-  // ---------- Course offer card (non-blocking, once per visit) ----------
+  // ---------- Course offer card (non-blocking) ----------
+  // Opens after 8 seconds or when the visitor scrolls halfway, whichever comes first.
+  // Keeps showing on each page of this visit until the visitor taps x or "Explore courses";
+  // a new visit (new tab / browser reopened) shows it again.
   var offer = $('#offerToast');
   if (offer) {
-    var seen = false;
-    try { seen = sessionStorage.getItem('lyOfferSeen') === '1'; } catch (e) {}
-    if (!seen) setTimeout(function () {
-      if (modal && modal.classList.contains('open')) return;
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem('lyOfferClosed') === '1'; } catch (e) {}
+    var dismiss = function () { offer.classList.remove('open'); try { sessionStorage.setItem('lyOfferClosed', '1'); } catch (e) {} };
+    var shown = false;
+    var showOffer = function () {
+      if (shown) return;
+      // Wait while another popup (free class, bundle offer) is open.
+      if ($('.modal.open, .free-camp-modal.open, .bundle-offer-modal.open')) { setTimeout(showOffer, 1500); return; }
+      shown = true;
+      window.removeEventListener('scroll', onHalf);
       offer.classList.add('open');
-      try { sessionStorage.setItem('lyOfferSeen', '1'); } catch (e) {}
-    }, 12000);
+    };
+    var onHalf = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0 && window.scrollY / max >= 0.5) showOffer();
+    };
+    if (!dismissed) {
+      setTimeout(showOffer, 8000);
+      window.addEventListener('scroll', onHalf, { passive: true });
+    }
     var closeOffer = $('[data-close-offer]', offer);
-    if (closeOffer) closeOffer.addEventListener('click', function () { offer.classList.remove('open'); });
+    if (closeOffer) closeOffer.addEventListener('click', dismiss);
+    var goOffer = $('a', offer);
+    if (goOffer) goOffer.addEventListener('click', dismiss);
+    // The whole card is clickable (except the x): opens the courses page.
+    offer.addEventListener('click', function (e) {
+      if (!goOffer || e.target.closest('[data-close-offer]') || e.target.closest('a')) return;
+      dismiss();
+      window.location.href = goOffer.href;
+    });
   }
+
+  // ---------- Video full screen on phones: turn to landscape for wide videos ----------
+  document.addEventListener('fullscreenchange', function () {
+    var el = document.fullscreenElement, o = screen.orientation;
+    if (!o || !o.lock || window.innerWidth > 900) return;
+    if (el && el.tagName === 'VIDEO' && el.videoWidth > el.videoHeight) o.lock('landscape').catch(function () {});
+    else if (!el && o.unlock) { try { o.unlock(); } catch (e) {} }
+  });
 
   // ---------- Numbers count up when they come into view ----------
   function countUp(el) {

@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif ($newPassword !== $confirmPassword) $fail('New password and confirmation do not match.');
         elseif (password_verify($newPassword, $hash)) $fail('New password must be different from the current password.');
         elseif (ly_set_student_password($uid, $newPassword)) {
+            $_SESSION['student_pw'] = ly_student_password_sig($uid); // this device stays logged in
             $_SESSION['profile_csrf'] = bin2hex(random_bytes(32));
             $csrf = $_SESSION['profile_csrf'];
             $message = 'Password updated successfully.';
@@ -49,7 +50,7 @@ if (!$student) {
 }
 
 ly_render('student/profile', [
-    'title' => 'Profile & settings',
+    'title' => 'My profile',
     'active' => 'profile',
     'csrf' => $csrf,
     'message' => $message,

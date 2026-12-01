@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!ly_csrf_valid('student_login_csrf', $_POST['csrf_token'] ?? '')) {
         $message = 'Security check failed. Refresh and try again.';
     } else {
-        $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+        $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
         $password = (string)($_POST['password'] ?? '');
         $student = $email ? ly_find_student_login($email) : null;
 
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // First login must be confirmed with an emailed OTP.
                 unset($_SESSION['student']);
                 if (ly_first_login_otp_send((int)$student['id'], (string)$student['full_name'], (string)$student['email'])) ly_redirect('verify-login-otp');
-                $message = 'Password is correct, but OTP email could not be sent.';
+                $message = 'Password is correct, but '.lcfirst(ly_first_login_otp_error() ?: 'OTP email could not be sent.');
             } else {
                 $checkoutReturn = ly_student_checkout_return();
                 ly_student_sign_in((int)$student['id']);

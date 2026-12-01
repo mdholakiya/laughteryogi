@@ -57,14 +57,24 @@ function ly_start_program_offer(): array {
     if (($settings['program_offer_enabled'] ?? '0') !== '1' || count($ids) !== 3 || $price < 1 || $minutes < 1) throw new LyCheckoutException('This offer is not available.', 404);
 
     $courses = [];
-    $q = mysqli_query(ly_db(), 'SELECT id,title FROM courses WHERE id IN ('.implode(',', $ids).') AND status IN '.LY_PUBLIC_COURSE_STATUSES);
-    if ($q) while ($course = mysqli_fetch_assoc($q)) $courses[(int)$course['id']] = $course['title'];
+    $regular = 0.0;
+    $q = mysqli_query(ly_db(), 'SELECT id,title,price_inr FROM courses WHERE id IN ('.implode(',', $ids).') AND status IN '.LY_PUBLIC_COURSE_STATUSES);
+    if ($q) while ($course = mysqli_fetch_assoc($q)) { $courses[(int)$course['id']] = $course['title']; $regular += (float)$course['price_inr']; }
     if (count($courses) !== 3) throw new LyCheckoutException('One of the selected courses is unavailable.', 409);
 
-    $expires = time() + ($minutes * 60);
+    // Watching the video again keeps the first end time (a fresh timer only after it has expired).
+    $current = ly_active_bundle_offer();
+    $same = $current && $current['course_ids'] == $ids && (float)$current['price'] === $price;
+    $expires = $same ? (int)$current['expires'] : time() + ($minutes * 60);
     $title = (string)($settings['program_offer_title'] ?? 'Special 3 Course Bundle');
-    $_SESSION['program_bundle_offer'] = ['course_ids' => $ids, 'price' => $price, 'expires' => $expires, 'title' => $title];
-    return ['title' => $title, 'price' => $price, 'expires' => $expires, 'courses' => array_values($courses)];
+    $_SESSION['program_bundle_offer'] = ['course_ids' => $ids, 'price' => $price, 'expires' => $expires, 'title' => $title, 'regular' => $regular, 'courses' => array_values($courses)];
+    return ly_program_offer_payload($_SESSION['program_bundle_offer']);
+}
+
+// What the page needs to show the bundle offer popup.
+function ly_program_offer_payload(array $offer): array {
+    $regular = (float)($offer['regular'] ?? 0);
+    return ['title' => (string)$offer['title'], 'price' => (float)$offer['price'], 'regular' => $regular > (float)$offer['price'] ? $regular : 0, 'expires' => (int)$offer['expires'], 'courses' => array_values($offer['courses'] ?? [])];
 }
 
 // The bundle offer in the session, or null if missing, expired or invalid.

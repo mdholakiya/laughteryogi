@@ -4,6 +4,7 @@
   <span class="eyebrow">Start your journey</span>
   <h1>Create account.</h1>
   <?php if ($message): ?><p class="alert error"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+  <?php if (!empty($checkoutPending)): ?><p class="alert info">Continue your enrollment: create an account, or <a href="login">log in</a> if you already have one. You will go straight to payment after that.</p><?php endif; ?>
   <label>Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" data-name value="<?= ly_e($old['full_name']) ?>" required></label>
   <label>Email address<input type="email" name="email" autocomplete="email" maxlength="190" value="<?= ly_e($old['email']) ?>" required></label>
   <label>Phone number<input type="tel" name="phone" autocomplete="tel" value="<?= ly_e($old['phone']) ?>" data-phone required></label>

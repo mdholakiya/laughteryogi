@@ -202,6 +202,17 @@
   window.lyConfirm = function (message, opts) { return open(message, opts, false); };
   window.lyAlert = function (message, opts) { return open(message, opts, true); };
 
+  // Links with data-confirm (e.g. Log out): ask in the popup, open the link only after "Yes".
+  // data-confirm-danger="0" shows a green button instead of a red one.
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[data-confirm]');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    window.lyConfirm(link.getAttribute('data-confirm'), { title: link.getAttribute('data-confirm-title'), ok: link.getAttribute('data-confirm-ok'), danger: link.getAttribute('data-confirm-danger') !== '0' }).then(function (yes) {
+      if (yes) window.location.href = link.href;
+    });
+  });
+
   // Forms with data-confirm: ask in the popup, submit only after "Yes".
   document.addEventListener('submit', function (e) {
     var form = e.target;

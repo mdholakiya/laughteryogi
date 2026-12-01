@@ -11,7 +11,12 @@ $success = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ly_csrf_valid('reset_csrf', $_POST['csrf_token'] ?? '')) {
         $message = 'Security check failed. Refresh and try again.';
-    } elseif (isset($_POST['send_otp'])) {
+    } elseif (isset($_POST['change_email'])) {
+        // "Use a different email": back to step 1.
+        unset($_SESSION['password_reset']);
+    } elseif (isset($_POST['send_otp']) || isset($_POST['resend_otp'])) {
+        // Resend uses the email of the OTP already in progress.
+        if (isset($_POST['resend_otp'])) $_POST['email'] = (string)($_SESSION['password_reset']['email'] ?? $_SESSION['reset_last_email'] ?? '');
         $now = time();
         $wait = 60 - ($now - (int)($_SESSION['reset_sent_at'] ?? 0));
         // Also limited in the database (per email and per IP), so new sessions cannot flood a mailbox.
@@ -21,8 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (ly_rate_limited('reset_send', $limitKeys, 3600)) {
             $message = 'Too many OTP requests. Please try again after some time.';
         } else {
-            $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+            $email = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
             $_SESSION['reset_sent_at'] = $now;
+            if ($email) $_SESSION['reset_last_email'] = $email;
             ly_rate_hit('reset_send', $limitKeys);
             if ($email && ly_student_email_registered($email)) {
                 $otp = (string) random_int(100000, 999999);
@@ -31,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!ly_send_email($email, 'Your Laughter Yogi password reset code', $html)) unset($_SESSION['password_reset']);
             }
             // Same answer whether or not the email exists, so accounts cannot be probed.
-            $message = 'If this email is registered, an OTP has been sent.';
+            $message = isset($_POST['resend_otp']) ? 'A new OTP has been sent. Please use the latest code.' : 'If this email is registered, an OTP has been sent.';
             $success = true;
         }
     } elseif (isset($_POST['reset_password'])) {
@@ -48,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (ly_set_student_password_by_email($pending['email'], $password)) {
             $done = ly_email_template('Password changed successfully', 'Your Laughter Yogi password has been updated.', '<p>If you did not make this change, please contact us immediately.</p>', 'Student login', 'https://laughteryogi.in/student/login');
             ly_send_email($pending['email'], 'Your password was changed - Laughter Yogi', $done);
-            unset($_SESSION['password_reset'], $_SESSION['reset_csrf'], $_SESSION['reset_sent_at']);
+            unset($_SESSION['password_reset'], $_SESSION['reset_csrf'], $_SESSION['reset_sent_at'], $_SESSION['reset_last_email']);
             session_regenerate_id(true);
             ly_redirect('login?reset=success');
         } else {
@@ -58,4 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $showReset = !empty($_SESSION['password_reset']) && time() < ((int)$_SESSION['password_reset']['expires']);
-ly_render('student/forgot-password', ['pageTitle' => 'Forgot Password', 'csrf' => $csrf, 'message' => $message, 'success' => $success, 'showReset' => $showReset], 'auth');
+// Masked email for "We sent a code to ab****@gmail.com".
+$resetEmail = (string)($_SESSION['password_reset']['email'] ?? '');
+$maskedEmail = '';
+if ($resetEmail !== '' && strpos($resetEmail, '@') !== false) {
+    [$local, $domain] = explode('@', $resetEmail, 2);
+    $maskedEmail = substr($local, 0, min(2, strlen($local))).'****@'.$domain;
+}
+$resendWait = max(0, 60 - (time() - (int)($_SESSION['reset_sent_at'] ?? 0)));
+ly_render('student/forgot-password', ['pageTitle' => 'Forgot Password', 'csrf' => $csrf, 'message' => $message, 'success' => $success, 'showReset' => $showReset, 'maskedEmail' => $maskedEmail, 'resendWait' => $resendWait], 'auth');

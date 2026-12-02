@@ -159,3 +159,6 @@ button[disabled] { opacity: .7; cursor: wait; }
 .ly-modal .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
 @keyframes lyFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lyPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Lesson player in real full screen: edge to edge, black background. */
+.modal-video:fullscreen{border-radius:0!important;background:#000!important}.modal-video:-webkit-full-screen{border-radius:0!important;background:#000!important}

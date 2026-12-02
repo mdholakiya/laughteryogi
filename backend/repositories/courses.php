@@ -261,3 +261,16 @@ function ly_delete_course(int $id): void {
     mysqli_commit($db);
     foreach ($files as [$folder, $file]) ly_delete_upload($folder, $file);
 }
+
+// Admin "Remove" button: clears the course thumbnail or preview video and deletes the file.
+function ly_remove_course_media(int $id, string $what): bool {
+    $course = ly_find_course($id);
+    if (!$course || !in_array($what, ['thumbnail', 'preview'], true)) return false;
+    $column = $what === 'thumbnail' ? 'thumbnail' : 'video_url';
+    $old = basename((string)($course[$column] ?? ''));
+    $st = mysqli_prepare(ly_db(), "UPDATE courses SET $column='' WHERE id=?");
+    mysqli_stmt_bind_param($st, 'i', $id);
+    if (!mysqli_stmt_execute($st)) return false;
+    if ($old !== '') ly_delete_upload($what === 'thumbnail' ? 'course' : 'course-preview', $old);
+    return true;
+}

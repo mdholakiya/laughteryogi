@@ -22,8 +22,30 @@ function pseudoExit(){
  if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(box,originalNext);else originalParent.appendChild(box);
  button.textContent='⛶';button.setAttribute('aria-label','Fullscreen video');
 }
-button.onclick=function(event){event.preventDefault();event.stopPropagation();box.classList.contains('player-expanded')?pseudoExit():pseudoEnter();};
-if(close)close.addEventListener('click',pseudoExit);
+// Real full screen where the browser allows it (Android, iPad, computers): browser bars hide and
+// phones turn sideways. iPhone does not allow it for this player, so there the video fills the window.
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const canReal=!!(box.requestFullscreen||box.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function realEnter(){
+ const req=box.requestFullscreen?box.requestFullscreen():box.webkitRequestFullscreen();
+ Promise.resolve(req).then(function(){
+  if(screen.orientation&&screen.orientation.lock&&window.matchMedia('(pointer:coarse)').matches)screen.orientation.lock('landscape').catch(function(){});
+ }).catch(pseudoEnter);
+}
+function realExit(){(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen());}
+function onFsChange(){
+ const on=fsEl()===box;
+ document.documentElement.classList.toggle('lesson-fullscreen-open',on);
+ button.textContent=on?'×':'⛶';button.setAttribute('aria-label',on?'Exit fullscreen':'Fullscreen video');
+ if(!on&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(e){}}
+}
+document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
+button.onclick=function(event){event.preventDefault();event.stopPropagation();
+ if(fsEl()===box)return realExit();
+ if(box.classList.contains('player-expanded'))return pseudoExit();
+ canReal?realEnter():pseudoEnter();
+};
+if(close)close.addEventListener('click',function(){if(fsEl()===box)realExit();pseudoExit();});
 })();
 </script>
 <script>

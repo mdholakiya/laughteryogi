@@ -14,6 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST
     $message = 'Security check failed. Refresh and try again.';
 }
 
+// Remove the current thumbnail or preview video (separate small forms with a confirm popup).
+$removeWhat = (string)($_POST['remove_media'] ?? '');
+if ($removeWhat !== '' && $message === '') {
+    if (ly_remove_course_media($id, $removeWhat)) ly_redirect('edit-course?id='.$id.'&removed='.($removeWhat === 'thumbnail' ? 'thumbnail' : 'preview'));
+    $message = 'Could not remove it. Please try again.';
+}
+if ($message === '' && isset($_GET['removed'])) $message = $_GET['removed'] === 'thumbnail' ? 'Thumbnail removed.' : 'Course preview video removed.';
+
 if (isset($_POST['update_course']) && $message === '') {
     $newThumbnail = $newVideo = '';
     // Optional new thumbnail: must be a real image, same rule as add-course.

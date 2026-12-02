@@ -51,6 +51,9 @@ echo "<div class='form-box'>$message</div>";
 
 <div class="form-group"><label>Category (optional)</label><input type="text" name="category" maxlength="60" list="courseCategories" autocomplete="off" value="<?= htmlspecialchars((string)($course['category'] ?? '')) ?>"><datalist id="courseCategories"><?php foreach ($categories as $cat): ?><option value="<?= htmlspecialchars($cat) ?>"><?php endforeach; ?></datalist><small>Used for the filter buttons on the Programs page, e.g. Beginners, Corporate, Seniors.</small></div>
 
+<?php $previewFile = basename((string)($course['video_url'] ?? '')); $hasPreview = $previewFile !== '' && is_file(LY_PUBLIC_DIR.'/uploads/course-preview/'.$previewFile); ?>
+<div class="form-group"><label>Current course preview</label><?php if ($hasPreview): ?><div class="media-current"><video src="../uploads/course-preview/<?= htmlspecialchars($previewFile) ?>" controls preload="metadata" width="240"></video><button class="btn btn-danger" type="submit" form="removePreviewForm">Remove preview</button></div><?php else: ?><p class="media-none">No preview video. The course page shows the thumbnail instead.</p><?php endif; ?></div>
+
 <div class="form-group"><label>Change 2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4"><small>Optional: upload a new MP4 to replace the current preview.</small></div>
 
 <div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" value="<?= htmlspecialchars($course['preview_offer_price'] ?? '') ?>" required></div>
@@ -65,7 +68,7 @@ echo "<div class='form-box'>$message</div>";
 <div class="form-group">
 <label>Current Thumbnail</label><br><br>
 
-<img src="../uploads/course/<?= htmlspecialchars(basename((string)($course['thumbnail'] ?? ''))); ?>" onerror="this.onerror=null;this.src='../images/gallery2.jpg'" width="180" style="border-radius:10px;">
+<?php $thumbFile = basename((string)($course['thumbnail'] ?? '')); if ($thumbFile !== ''): ?><div class="media-current"><img src="../uploads/course/<?= htmlspecialchars($thumbFile); ?>" onerror="this.onerror=null;this.src='../images/dip.jpeg'" width="180" alt="Current thumbnail"><button class="btn btn-danger" type="submit" form="removeThumbForm">Remove thumbnail</button></div><?php else: ?><p class="media-none">No thumbnail. The website shows a default photo until you upload one.</p><?php endif; ?>
 
 </div>
 
@@ -92,6 +95,10 @@ echo "<div class='form-box'>$message</div>";
 </button>
 
 </form>
+<!-- Remove buttons above submit these (forms cannot be nested). -->
+<form id="removeThumbForm" method="post" hidden data-confirm="The current thumbnail will be deleted. The website will show a default photo until you upload a new one." data-confirm-title="Remove thumbnail?" data-confirm-ok="Yes, remove"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input type="hidden" name="remove_media" value="thumbnail"></form>
+<form id="removePreviewForm" method="post" hidden data-confirm="The current preview video will be deleted. The course page will show the thumbnail instead, and the preview offer will not run." data-confirm-title="Remove preview video?" data-confirm-ok="Yes, remove"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>"><input type="hidden" name="remove_media" value="preview"></form>
+<style>.media-current{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.media-current img,.media-current video{border-radius:10px;max-width:100%;background:#000}.media-none{margin:6px 0 0;color:var(--ink-soft)}</style>
 
 </div>
 

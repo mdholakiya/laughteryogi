@@ -56,9 +56,10 @@ echo "<div class='form-box'>$message</div>";
 
 <div class="form-group"><label>Change 2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4"><small>Optional: upload a new MP4 to replace the current preview.</small></div>
 
-<div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" value="<?= htmlspecialchars($course['preview_offer_price'] ?? '') ?>" required></div>
+<?php $offerVal = (float)($course['preview_offer_price'] ?? 0); ?>
+<div class="form-group"><label>Offer price after preview (INR ₹, optional)</label><input type="number" name="preview_offer_price" min="0" step="0.01" placeholder="Leave empty for no offer" value="<?= $offerVal > 0 ? htmlspecialchars((string)$course['preview_offer_price']) : '' ?>"><small>If set, this lower price appears after a visitor watches the whole preview video. Must be less than the fees. Leave empty for no offer.</small></div>
 
-<div class="form-group"><label>Offer countdown (minutes)</label><input type="number" name="preview_offer_minutes" min="1" max="1440" value="<?= htmlspecialchars($course['preview_offer_minutes'] ?? 10) ?>" required></div>
+<div class="form-group"><label>Offer countdown (minutes)</label><input type="number" name="preview_offer_minutes" min="1" max="1440" placeholder="10" value="<?= htmlspecialchars((string)($course['preview_offer_minutes'] ?? 10)) ?>"><small>Only used when an offer price is set. Empty = 10 minutes.</small></div>
 
 <div class="form-group">
 <label>Description</label>

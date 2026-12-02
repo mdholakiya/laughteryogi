@@ -61,6 +61,9 @@ if (isset($_POST['update_course']) && $message === '') {
     $originalPrice = trim((string)($_POST['original_price'] ?? ''));
     $category = trim((string)($_POST['category'] ?? ''));
     if ($message === '') $message = ly_course_extra_error($originalPrice, $priceInput, $category);
+    $offerInput = trim((string)($_POST['preview_offer_price'] ?? ''));
+    $minutesInput = trim((string)($_POST['preview_offer_minutes'] ?? ''));
+    if ($message === '') $message = ly_preview_offer_error($offerInput, $priceInput);
 
     if ($message === '') {
         $saved = ly_update_course($id, [
@@ -70,8 +73,8 @@ if (isset($_POST['update_course']) && $message === '') {
             'original_price' => $originalPrice,
             'category' => $category,
             'video_url' => $videoUrl,
-            'preview_offer_price' => max(0, (float)($_POST['preview_offer_price'] ?? 0)),
-            'preview_offer_minutes' => max(1, (int)($_POST['preview_offer_minutes'] ?? 10)),
+            'preview_offer_price' => $offerInput === '' ? 0 : max(0, (float)$offerInput),
+            'preview_offer_minutes' => $minutesInput === '' ? 10 : min(1440, max(1, (int)$minutesInput)),
             'thumbnail' => (string)$thumbnail,
             'status' => (string)$_POST['status'],
         ]);

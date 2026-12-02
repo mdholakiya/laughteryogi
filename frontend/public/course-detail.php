@@ -20,7 +20,7 @@ $off = ly_percent_off($price, $original);
 <div class="detail-media"><?php if($hasVideo):?><video id="coursePreviewVideo" controls onplay="this.muted=false;this.volume=1" playsinline preload="metadata" poster="<?=$thumb?>"><source src="<?=htmlspecialchars($preview)?>" type="video/mp4"></video><?php else:?><img src="<?=$thumb?>" onerror="this.onerror=null;this.src='images/dip.jpeg'" alt="<?=htmlspecialchars($title)?>"><?php endif;?></div>
 
 <div class="cd-card cd-buy" id="cdBuy">
-  <div class="preview-offer" id="previewOffer"><span>Video special offer</span><strong id="previewTimer"></strong></div>
+  <div class="preview-offer" id="previewOffer"><span>🎁 Your exclusive offer · ends in</span><strong id="previewTimer"></strong></div>
   <span class="price-label">Complete course access</span>
   <div class="detail-price"><span id="detailCurrentPrice">₹<?=number_format($price)?></span><del id="detailOldPrice" hidden>₹<?=number_format($price)?></del><?php if($off):?><span class="cd-original" id="detailOriginal"><del>₹<?=number_format($original)?></del><span class="cd-off"><?=$off?>% OFF</span></span><?php endif;?></div>
   <?php if($owned):?><a class="button orange" href="student/course-player?id=<?=$id?>">Go to my course →</a><p class="secure-note">✓ You are enrolled in this course</p>

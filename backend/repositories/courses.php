@@ -274,3 +274,11 @@ function ly_remove_course_media(int $id, string $what): bool {
     if ($old !== '') ly_delete_upload($what === 'thumbnail' ? 'course' : 'course-preview', $old);
     return true;
 }
+
+// Optional "offer price after preview": '' or 0 = no offer. Otherwise it must be ₹1+ and less than the course fees.
+function ly_preview_offer_error(string $offer, string $price): string {
+    if ($offer === '' || (is_numeric($offer) && (float)$offer == 0)) return '';
+    if (!is_numeric($offer) || (float)$offer < 1) return 'Offer price must be ₹1 or more, or leave it empty for no offer.';
+    if ((float)$offer >= (float)$price) return 'Offer price must be less than the course fees (or leave it empty for no offer).';
+    return '';
+}

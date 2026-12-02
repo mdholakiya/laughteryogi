@@ -31,7 +31,7 @@ body{background:var(--cream)}
 .preview-offer{display:none;margin:0 0 14px;padding:12px 14px;border:1px solid var(--marigold);border-radius:12px;background:linear-gradient(135deg,var(--marigold-soft),var(--cream));color:var(--ink)}
 .preview-offer.show{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .preview-offer span{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
-.preview-offer strong{color:var(--coral);font-size:1rem}
+.preview-offer strong{color:var(--coral);font-size:1rem;white-space:nowrap}
 
 .cd-checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .cd-checks li{display:flex;gap:10px;color:var(--ink-soft);font-size:.95rem;line-height:1.45}

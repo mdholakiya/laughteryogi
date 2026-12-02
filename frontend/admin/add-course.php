@@ -55,9 +55,9 @@ echo "<div style='background:#d4edda;padding:15px;border-radius:8px;margin-botto
 
 <div class="form-group"><label>2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4" required><small>Upload an MP4 up to 2 minutes. It opens when visitors click the course thumbnail.</small></div>
 
-<div class="form-group"><label>Offer price after preview (INR ₹)</label><input type="number" name="preview_offer_price" min="1" step="0.01" required><small>This price appears only after the preview video finishes.</small></div>
+<div class="form-group"><label>Offer price after preview (INR ₹, optional)</label><input type="number" name="preview_offer_price" min="0" step="0.01" placeholder="Leave empty for no offer"><small>If set, this lower price appears after a visitor watches the whole preview video. Must be less than the fees. Leave empty for no offer.</small></div>
 
-<div class="form-group"><label>Offer countdown (minutes)</label><input type="number" name="preview_offer_minutes" min="1" max="1440" value="10" required><small>The countdown starts when the preview video ends.</small></div>
+<div class="form-group"><label>Offer countdown (minutes)</label><input type="number" name="preview_offer_minutes" min="1" max="1440" value="10"><small>The countdown starts when the preview video ends.</small></div>
 
 <div class="form-group">
 <label>Description</label>

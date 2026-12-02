@@ -21,25 +21,25 @@ if (isset($_POST['save_course']) && $message === '') {
             $thumbnail = time().'_'.substr(md5(uniqid('', true)), 0, 6).'.'.$ext;
             if (!move_uploaded_file($image['tmp_name'], ly_upload_dir('course').'/'.$thumbnail)) $thumbnail = '';
         } else {
-            $message = 'Invalid Image File.';
+            $message = 'Thumbnail must be a JPG, PNG, WebP or GIF image.';
         }
     } elseif (!empty($image['name'])) {
         $message = 'Image upload failed. Please use a JPG/PNG under your hosting upload limit.';
     }
 
-    // Preview video (required): MP4 only.
+    // Preview video (optional): MP4 only. Checked only if the thumbnail was fine, so its error is not hidden.
     $videoUrl = '';
     $video = $_FILES['preview_video'] ?? [];
-    if (!empty($video['name']) && ($video['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
-        if (strtolower(pathinfo($video['name'], PATHINFO_EXTENSION)) === 'mp4' && is_uploaded_file($video['tmp_name'])) {
+    if ($message === '' && !empty($video['name'])) {
+        if (($video['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $message = 'Preview video upload failed. It may be bigger than your hosting upload limit.';
+        } elseif (strtolower(pathinfo($video['name'], PATHINFO_EXTENSION)) === 'mp4' && is_uploaded_file($video['tmp_name'])) {
             $previewName = time().'_'.substr(md5(uniqid('', true)), 0, 8).'.mp4';
             if (move_uploaded_file($video['tmp_name'], ly_upload_dir('course-preview').'/'.$previewName)) $videoUrl = 'course-preview/'.$previewName;
-            else $message = 'Preview video upload failed.';
+            else $message = 'Preview video upload failed. Please try again.';
         } else {
-            $message = 'Please upload preview video in MP4 format only.';
+            $message = 'Preview video must be an MP4 file.';
         }
-    } else {
-        $message = 'Please select a 2-minute MP4 preview video.';
     }
 
     // Title and price are checked here too, not only in the browser.

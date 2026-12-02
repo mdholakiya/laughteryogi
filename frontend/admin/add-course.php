@@ -53,7 +53,7 @@ echo "<div style='background:#d4edda;padding:15px;border-radius:8px;margin-botto
 
 <div class="form-group"><label>Category (optional)</label><input type="text" name="category" maxlength="60" list="courseCategories" autocomplete="off"><datalist id="courseCategories"><?php foreach ($categories as $cat): ?><option value="<?= htmlspecialchars($cat) ?>"><?php endforeach; ?></datalist><small>Used for the filter buttons on the Programs page, e.g. Beginners, Corporate, Seniors.</small></div>
 
-<div class="form-group"><label>2-minute course preview (MP4)</label><input type="file" name="preview_video" accept="video/mp4,.mp4" required><small>Upload an MP4 up to 2 minutes. It opens when visitors click the course thumbnail.</small></div>
+<div class="form-group"><label>2-minute course preview (MP4, optional)</label><input type="file" name="preview_video" accept="video/mp4,.mp4"><small>Optional. Without a preview video, the course page shows the thumbnail and no preview offer runs. You can add one later in Edit course.</small></div>
 
 <div class="form-group"><label>Offer price after preview (INR ₹, optional)</label><input type="number" name="preview_offer_price" min="0" step="0.01" placeholder="Leave empty for no offer"><small>If set, this lower price appears after a visitor watches the whole preview video. Must be less than the fees. Leave empty for no offer.</small></div>
 

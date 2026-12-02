@@ -200,9 +200,9 @@ $add = fn(array $f) => $admin->post('/admin/add-course.php', $f + ['csrf_token' 
 check('add course without CSRF -> 403', $admin->post('/admin/add-course.php', ['save_course' => '1', 'title' => 'x'])->status === 403);
 $uploadCount = fn() => count(glob(LY_TEST_ROOT.'/public_html/uploads/course/*')) + count(glob(LY_TEST_ROOT.'/public_html/uploads/course-preview/*'));
 $filesBefore = $uploadCount();
-check('add course without video -> asks for MP4', $add(['thumbnail' => fixture('t.png', pngBytes())])->has('MP4 preview video'));
-check('add course with non-MP4 video -> rejected', $add(['thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.avi', mp4Bytes())])->has('MP4 format only'));
-check('add course with fake image -> "Invalid Image"', $add(['thumbnail' => fixture('fake.png', 'not an image'), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('Invalid Image'));
+check('add course fake image + no video -> thumbnail error shown (not hidden)', $add(['thumbnail' => fixture('fake.png', 'not an image')])->has('Thumbnail must be'));
+check('add course with non-MP4 video -> rejected', $add(['thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.avi', mp4Bytes())])->has('must be an MP4'));
+check('add course with fake image -> thumbnail error', $add(['thumbnail' => fixture('fake.png', 'not an image'), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('Thumbnail must be'));
 foreach (['-5', '0', 'abc', ''] as $badPrice) check("add course price \"$badPrice\" -> rejected", $add(['price' => $badPrice, 'thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('valid price'));
 check('add course empty title -> rejected', $add(['title' => '  ', 'thumbnail' => fixture('t.png', pngBytes()), 'preview_video' => fixture('v.mp4', mp4Bytes())])->has('course title'));
 check('nothing saved by failed attempts', !row('SELECT id FROM courses WHERE title=?', ["$QA Course A"]));
@@ -213,6 +213,10 @@ check('valid course added', $res->has('Course Added Successfully') && $courseA, 
 $cA = (int) ($courseA['id'] ?? 0);
 check('uploaded ".php" thumbnail is stored as .jpg (cannot run code)', $courseA && substr($courseA['thumbnail'], -4) === '.jpg', $courseA['thumbnail'] ?? '');
 check('preview video stored', $courseA && is_file(LY_TEST_ROOT.'/public_html/uploads/'.$courseA['video_url']));
+$nv = $add(['title' => "$QA Course NoVideo", 'thumbnail' => fixture('t.png', pngBytes())]);
+$nvRow = row('SELECT * FROM courses WHERE title=?', ["$QA Course NoVideo"]);
+check('add course without video -> saved (preview video is optional)', $nv->has('Course Added Successfully') && $nvRow && (string)$nvRow['video_url'] === '', $nv->short());
+if ($nvRow) { q('DELETE FROM courses WHERE id=?', [(int)$nvRow['id']]); @unlink(LY_TEST_ROOT.'/public_html/uploads/course/'.basename((string)$nvRow['thumbnail'])); }
 // Two more published QA courses (needed for the 3-course bundle test).
 q("INSERT INTO courses(title,slug,description,price_inr,status) VALUES(?,?,?,?,'published'),(?,?,?,?,'published')", ["$QA Course B", "qa-test-b-$RUN", 'QA', 299, "$QA Course C", "qa-test-c-$RUN", 'QA', 0]);
 $cB = (int) val('SELECT id FROM courses WHERE title=?', ["$QA Course B"]);

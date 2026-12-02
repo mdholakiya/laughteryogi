@@ -56,4 +56,5 @@ ly_render('student/profile', [
     'message' => $message,
     'messageType' => $messageType,
     'student' => $student,
+    'purchases' => ly_student_purchases((int)ly_student_id()),
 ], 'student');

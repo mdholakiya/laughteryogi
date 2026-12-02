@@ -15,3 +15,21 @@
 <label>Confirm new password<input type="password" name="confirm_password" minlength="8" maxlength="72" autocomplete="new-password" data-match="new_password" required></label>
 <button class="button" style="margin-top:20px" type="submit" name="change_password">Update password</button>
 </form>
+<section class="settings-card purchases" style="margin-top:18px">
+<h2>My purchases</h2>
+<?php if (!empty($purchases)): ?>
+<p class="purchases-note">Keep the payment ID if you ever need help with a payment.</p>
+<ul class="purchase-list">
+<?php foreach ($purchases as $p): $type = ['bundle' => 'Course bundle', 'live' => 'Live class'][$p['purchase_type']] ?? 'Course'; ?>
+<li>
+<div class="purchase-main"><strong><?= htmlspecialchars(trim((string)$p['title']), ENT_QUOTES, 'UTF-8') ?></strong><span><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars(date('d M Y', strtotime((string)$p['created_at'])), ENT_QUOTES, 'UTF-8') ?></span></div>
+<div class="purchase-side"><b>₹<?= number_format((float)$p['amount'], ((float)$p['amount'] == floor((float)$p['amount'])) ? 0 : 2) ?></b><span class="purchase-paid">Paid</span></div>
+<?php if (!empty($p['gateway_payment_id'])): ?><div class="purchase-id">Payment ID: <code><?= htmlspecialchars((string)$p['gateway_payment_id'], ENT_QUOTES, 'UTF-8') ?></code></div><?php endif; ?>
+</li>
+<?php endforeach; ?>
+</ul>
+<?php else: ?>
+<p class="purchases-note">No purchases yet. Courses you buy will appear here with the amount, date and payment ID. <a href="../course">Browse courses →</a></p>
+<?php endif; ?>
+</section>
+

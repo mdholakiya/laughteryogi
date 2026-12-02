@@ -182,3 +182,18 @@ function ly_admin_students_export(): array {
     if ($q) while ($row = mysqli_fetch_assoc($q)) $rows[] = $row;
     return $rows;
 }
+
+// Student profile "My purchases": the student's successful payments, newest first.
+function ly_student_purchases(int $userId): array {
+    $rows = [];
+    $st = mysqli_prepare(ly_db(), "SELECT p.purchase_type, p.amount, p.gateway_payment_id, p.created_at,
+              COALESCE(NULLIF(TRIM(p.snapshot_title),''), m.title, c.title, 'Laughter Yogi program') AS title
+            FROM payments p LEFT JOIN courses c ON c.id=p.course_id LEFT JOIN marketing_pages m ON m.id=p.marketing_page_id
+            WHERE p.user_id=? AND p.status='paid' ORDER BY p.created_at DESC, p.id DESC");
+    if (!$st) return $rows;
+    mysqli_stmt_bind_param($st, 'i', $userId);
+    mysqli_stmt_execute($st);
+    $res = mysqli_stmt_get_result($st);
+    while ($res && ($row = mysqli_fetch_assoc($res))) $rows[] = $row;
+    return $rows;
+}

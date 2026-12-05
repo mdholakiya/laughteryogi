@@ -15,39 +15,8 @@ $base = realpath(LY_PUBLIC_DIR.'/uploads/lesson-pdfs');
 $file = $base ? realpath($base.DIRECTORY_SEPARATOR.basename((string)$lesson['pdf_file'])) : false;
 if (!$base || !$file || strpos($file, $base.DIRECTORY_SEPARATOR) !== 0 || !is_file($file)) $notFound();
 
-$size = filesize($file);
-$start = 0;
-$end = $size - 1;
-$status = 200;
-if (!empty($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $match)) {
-    if ($match[1] !== '') $start = (int)$match[1];
-    if ($match[2] !== '') $end = min((int)$match[2], $size - 1);
-    if ($match[1] === '' && $match[2] !== '') { $length = min((int)$match[2], $size); $start = $size - $length; $end = $size - 1; }
-    if ($start > $end || $start >= $size) { header('Content-Range: bytes */'.$size); http_response_code(416); exit; }
-    $status = 206;
-}
-
 $displayName = preg_replace('/[^a-z0-9_-]+/i', '-', (string)$lesson['title']);
 if ($displayName === '') $displayName = 'lesson-notes';
 
-http_response_code($status);
-header('Content-Type: application/pdf');
-header('Content-Disposition: inline; filename="'.$displayName.'.pdf"');
-header('Accept-Ranges: bytes');
-header('X-Content-Type-Options: nosniff');
-header('Cache-Control: private, no-cache, must-revalidate');
-if ($status === 206) header('Content-Range: bytes '.$start.'-'.$end.'/'.$size);
-header('Content-Length: '.($end - $start + 1));
-
-$handle = fopen($file, 'rb');
-fseek($handle, $start);
-$remaining = $end - $start + 1;
-while ($remaining > 0 && !feof($handle)) {
-    $chunk = fread($handle, min(8192, $remaining));
-    if ($chunk === false) break;
-    echo $chunk;
-    $remaining -= strlen($chunk);
-    if (connection_aborted()) break;
-}
-fclose($handle);
-exit;
+session_write_close();
+ly_stream_file($file, 'application/pdf', $displayName.'.pdf');

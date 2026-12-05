@@ -10,7 +10,7 @@ $studentId = ly_student_id();
 $activeOffer = ($programVideo && ($o = ly_active_bundle_offer()) && !empty($o['courses'])) ? ly_program_offer_payload($o) : null;
 
 ly_render('public/courses', [
-    'pageTitle' => 'Programs',
+    'pageTitle' => 'Online Laughter Yoga Courses & Programs',
     'pageCss' => 'courses',
     'courses' => ly_published_courses(),
     'courseMeta' => ly_course_card_meta(),

@@ -11,6 +11,7 @@
     <div class="my-course-progress-head"><span>Course progress</span><strong><?=$doneLessons?>/<?=$totalLessons?> lessons &middot; <?=$progress?>%</strong></div>
     <div class="progress"><span style="width:<?=$progress?>%"></span></div>
     <a class="button orange" href="course-player?id=<?=$cid?>">Open course &rarr;</a>
+    <?php if (!empty($course['completed'])): ?><a class="button certificate-link" href="certificate?course_id=<?=$cid?>">Download certificate &#11015;</a><?php endif; ?>
 </article>
 <?php endforeach; else: ?>
 <article class="learning-card"><h2>No purchased programs yet.</h2><a class="button orange" href="../course">Explore programs &rarr;</a></article>

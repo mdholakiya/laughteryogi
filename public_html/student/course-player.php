@@ -15,6 +15,10 @@ $lessons = ly_course_lessons_with_progress($uid, $cid);
 $done = 0;
 foreach ($lessons as $lesson) if (!empty($lesson['completed'])) $done++;
 
+// Every lesson done: the course counts as completed (certificate available) without an extra click.
+$courseComplete = ly_course_completed($uid, $cid);
+if (!$courseComplete && $lessons && $done === count($lessons)) $courseComplete = ly_mark_course_complete($uid, $cid);
+
 ly_render('student/course-player', $layout + [
     'cid' => $cid,
     'course' => $course,
@@ -22,5 +26,5 @@ ly_render('student/course-player', $layout + [
     'lessons' => $lessons,
     'done' => $done,
     'pct' => count($lessons) ? round($done / count($lessons) * 100) : 0,
-    'courseComplete' => ly_course_completed($uid, $cid),
+    'courseComplete' => $courseComplete,
 ], 'student');

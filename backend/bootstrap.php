@@ -26,6 +26,7 @@ require_once __DIR__.'/services/payment-claim.php';
 require_once __DIR__.'/services/uploads.php';
 require_once __DIR__.'/services/marketing-uploads.php';
 require_once __DIR__.'/services/checkout.php';
+require_once __DIR__.'/services/certificate.php';
 
 require_once __DIR__.'/repositories/settings.php';
 require_once __DIR__.'/repositories/courses.php';

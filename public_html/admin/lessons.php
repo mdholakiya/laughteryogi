@@ -2,12 +2,18 @@
 require_once dirname(__DIR__, 2).'/backend/bootstrap.php';
 ly_require_admin();
 $csrf = ly_admin_csrf();
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Security check failed.'); }
-
 $notice = '';
 $error = '';
+$uploadLimitMb = (int)floor(ly_server_upload_limit() / 1048576);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// A file bigger than the server allows makes PHP drop the whole form (no CSRF token either).
+if (ly_post_too_large()) {
+    $error = "This file is too big for the server (maximum $uploadLimitMb MB). Please make the video smaller or use a YouTube link.";
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && !ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) {
+    http_response_code(403); exit('Security check failed.');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
     $action = (string)($_POST['action'] ?? 'add');
     $cid = (int)($_POST['course_id'] ?? 0);
     $title = trim((string)($_POST['title'] ?? ''));
@@ -33,7 +39,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if (!$error && $action === 'attach_pdf') {
+    // Optional video file (MP4 / MOV / WebM). Students watch it inside the site, it cannot be opened directly.
+    $videoName = '';
+    if (!$error && in_array($action, ['add', 'attach_video'], true)) [$videoName, $error] = ly_save_lesson_video($_FILES['lesson_video'] ?? []);
+
+    if (!$error && $action === 'remove_video') {
+        if (ly_remove_lesson_video((int)($_POST['lesson_id'] ?? 0))) $notice = 'Video file removed from the lesson.';
+        else $error = 'Video could not be removed. A lesson needs a YouTube link or a PDF if it has no video file.';
+    } elseif (!$error && $action === 'attach_video') {
+        $lessonId = (int)($_POST['lesson_id'] ?? 0);
+        if ($lessonId < 1 || $videoName === '') $error = 'Please choose a video file (MP4, MOV or WebM).';
+        elseif (ly_attach_lesson_video($lessonId, $videoName)) $notice = 'Video uploaded to the lesson successfully.';
+        else { ly_delete_upload('lesson-videos', $videoName); $error = 'Video could not be attached.'; }
+    } elseif (!$error && $action === 'attach_pdf') {
         $lessonId = (int)($_POST['lesson_id'] ?? 0);
         if ($lessonId < 1 || $pdfName === '') $error = 'Please choose a valid PDF file.';
         elseif (ly_attach_lesson_pdf($lessonId, $pdfName)) $notice = 'PDF attached to lesson successfully.';
@@ -44,11 +62,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please enter a full video link starting with https://';
     } elseif (!$error && $cid > 0 && !ly_find_course($cid)) {
         $error = 'Please choose a valid course.';
-    } elseif (!$error && $cid > 0 && $title !== '' && ($url !== '' || $pdfName !== '')) {
-        if (ly_add_lesson($cid, $title, $url, $pdfName, $position)) $notice = 'Lesson added successfully.';
+    } elseif (!$error && $cid > 0 && $title !== '' && ($url !== '' || $pdfName !== '' || $videoName !== '')) {
+        if (ly_add_lesson($cid, $title, $url, $pdfName, $position, $videoName)) $notice = 'Lesson added successfully.';
         else $error = 'Lesson could not be saved.';
+    } elseif (!$error && $title === '') {
+        $error = 'Please enter a lesson title.';
     } elseif (!$error) {
-        $error = 'Please complete all required fields.';
+        $error = 'Please add a YouTube link, a video file or a PDF for this lesson.';
+    }
+    // Nothing was saved: do not keep uploaded files.
+    if ($error) {
+        if ($videoName !== '') ly_delete_upload('lesson-videos', $videoName);
+        if ($pdfName !== '' && $action === 'add') ly_delete_upload('lesson-pdfs', $pdfName);
     }
 }
 
@@ -58,4 +83,5 @@ ly_render('admin/lessons', [
     'error' => $error,
     'courses' => ly_course_options(),
     'lessons' => ly_admin_lessons(),
+    'uploadLimitMb' => $uploadLimitMb,
 ], null);

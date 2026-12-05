@@ -34,16 +34,35 @@ foreach (preg_split('/\R/', (string)($course['curriculum'] ?? '')) as $line) {
 $preview = str_replace('\\', '/', trim((string)($course['video_url'] ?? '')));
 if ($preview && strpos($preview, 'uploads/') !== 0) $preview = 'uploads/'.$preview;
 
+// SEO: course details Google can show in search (Course, breadcrumb and FAQ schema).
+$courseUrl = 'https://laughteryogi.in/course-detail?id='.$id;
+$coursePrice = (float)($course['price_inr'] ?? $course['price'] ?? 0);
+$courseImage = !empty($course['thumbnail']) ? 'https://laughteryogi.in/course-image?file='.rawurlencode((string)$course['thumbnail']) : 'https://laughteryogi.in/images/Logo.png';
+$faqItems = ly_faq_items((string)($course['faq'] ?? ''));
+$seoExtra = [
+    ['@type' => 'Course', '@id' => $courseUrl.'#course', 'name' => (string)$course['title'], 'description' => mb_substr($pageDescription, 0, 300), 'url' => $courseUrl, 'image' => $courseImage, 'inLanguage' => 'en',
+     'provider' => ['@id' => 'https://laughteryogi.in/#organization'],
+     'offers' => ['@type' => 'Offer', 'category' => $coursePrice > 0 ? 'Paid' : 'Free', 'price' => $coursePrice, 'priceCurrency' => 'INR', 'availability' => 'https://schema.org/InStock', 'url' => $courseUrl],
+     'hasCourseInstance' => ['@type' => 'CourseInstance', 'courseMode' => 'Online', 'instructor' => ['@id' => 'https://laughteryogi.in/#founder']]],
+    ['@type' => 'BreadcrumbList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://laughteryogi.in/'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Programs', 'item' => 'https://laughteryogi.in/course'],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => (string)$course['title'], 'item' => $courseUrl]]],
+];
+if ($faqItems) $seoExtra[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqItems)];
+
 ly_render('public/course-detail', [
-    'pageTitle' => $course['title'],
+    'pageTitle' => trim((string)$course['title']).(stripos((string)$course['title'], 'laughter yoga') === false ? ' - Laughter Yoga Course' : ' - Online Course'),
+    'seoExtra' => $seoExtra,
+    'ogImage' => $courseImage,
     'pageCss' => 'course-detail',
-    'pageDescription' => substr($pageDescription, 0, 155),
+    'pageDescription' => mb_substr($pageDescription, 0, 155),
     'id' => $id,
     'course' => $course,
     'price' => (float)($course['price_inr'] ?? $course['price'] ?? 0),
     'offer' => (float)($course['preview_offer_price'] ?? 0),
     'original' => (float)($course['original_price'] ?? 0),
-    'faqs' => ly_faq_items((string)($course['faq'] ?? '')),
+    'faqs' => $faqItems,
     'points' => $lines((string)($course['practice_points'] ?? '')),
     'includes' => $lines((string)($course['includes_text'] ?? '')),
     'includeImages' => $includeImages,

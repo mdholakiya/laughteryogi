@@ -1,6 +1,7 @@
 <?php
 // Public site layout ("Joyful Indian Warmth").
-// Optional: $pageTitle, $pageDescription, $noindex, $pageCss (file in assets/css/pages without .css).
+// Optional: $pageTitle, $pageDescription, $noindex, $pageCss (file in assets/css/pages without .css),
+// $ogImage (full URL for social previews), $seoExtra (extra schema.org items for this page).
 $publicFormToken = ly_public_form_token();
 $currentFile = basename((string)($_SERVER['PHP_SELF'] ?? 'index.php'));
 $whatsapp = 'https://wa.me/919909925133';
@@ -8,7 +9,7 @@ $nav = ['index.php' => 'Home', 'about.php' => 'Our Story', 'course.php' => 'Prog
 
 // SEO: per-page description, canonical URL and organisation schema.
 $seoDescriptions = [
-    'index.php' => 'Join Laughter Yogi for laughter yoga, breathwork, live workshops and guided online wellness programs for a happier, healthier everyday life.',
+    'index.php' => 'Laughter Yogi by Dip Tarsariya: online laughter yoga (hasya yoga) courses, free Sunday live classes, breathwork and workshops for a happier life.',
     'about.php' => 'Meet Laughter Yogi and discover a joyful, accessible approach to laughter yoga, mindful breathing and everyday wellbeing.',
     'course.php' => 'Explore Laughter Yogi online courses, guided practices and live programs designed to reduce stress and bring more joy into everyday life.',
     'blog.php' => 'Read practical ideas about laughter yoga, breathing, mindfulness, stress relief and building a happier daily routine.',
@@ -27,9 +28,12 @@ $seoGraph = [
     '@context' => 'https://schema.org',
     '@graph' => [
         ['@type' => 'WebSite', '@id' => 'https://laughteryogi.in/#website', 'url' => 'https://laughteryogi.in/', 'name' => 'Laughter Yogi', 'alternateName' => 'LaughterYogi'],
-        ['@type' => 'Organization', '@id' => 'https://laughteryogi.in/#organization', 'name' => 'Laughter Yogi', 'url' => 'https://laughteryogi.in/', 'logo' => ['@type' => 'ImageObject', 'url' => 'https://laughteryogi.in/images/Logo.png', 'width' => 1254, 'height' => 1254], 'sameAs' => ['https://www.instagram.com/laughter_yogi', 'https://youtube.com/@laughter_yogi', 'https://www.linkedin.com/in/laughter-yogi-045346280']],
+        ['@type' => 'Organization', '@id' => 'https://laughteryogi.in/#organization', 'name' => 'Laughter Yogi', 'alternateName' => ['LaughterYogi', 'Laughter Yogi India'], 'description' => 'Online laughter yoga (hasya yoga) courses, live classes and workshops by Dip Tarsariya.', 'url' => 'https://laughteryogi.in/', 'logo' => ['@type' => 'ImageObject', 'url' => 'https://laughteryogi.in/images/Logo.png', 'width' => 1254, 'height' => 1254], 'founder' => ['@id' => 'https://laughteryogi.in/#founder'], 'areaServed' => 'IN', 'contactPoint' => ['@type' => 'ContactPoint', 'telephone' => '+91-99099-25133', 'contactType' => 'customer support'], 'sameAs' => ['https://www.instagram.com/laughter_yogi', 'https://youtube.com/@laughter_yogi', 'https://www.linkedin.com/in/laughter-yogi-045346280']],
+        ['@type' => 'Person', '@id' => 'https://laughteryogi.in/#founder', 'name' => 'Dip Tarsariya', 'jobTitle' => 'Founder, Laughter Yogi', 'image' => 'https://laughteryogi.in/images/dip.jpeg', 'url' => 'https://laughteryogi.in/about', 'worksFor' => ['@id' => 'https://laughteryogi.in/#organization']],
     ],
 ];
+foreach ($seoExtra ?? [] as $item) $seoGraph['@graph'][] = $item;
+$ogImage = $ogImage ?? 'https://laughteryogi.in/images/Logo.png';
 // Logged-in students see "My dashboard" instead of "Student login" (session only read if the visitor already has one).
 if (isset($_COOKIE[session_name()])) ly_session_start();
 $portalLink = ly_student_id() ? ['student/dashboard', 'My dashboard'] : ['student/login', 'Student login'];
@@ -52,9 +56,9 @@ $portalLink = ly_student_id() ? ['student/dashboard', 'My dashboard'] : ['studen
 <meta property="og:title" content="<?= ly_e($fullTitle) ?>">
 <meta property="og:description" content="<?= ly_e($pageDescription) ?>">
 <meta property="og:url" content="<?= ly_e($canonicalUrl) ?>">
-<meta property="og:image" content="https://laughteryogi.in/images/Logo.png">
+<meta property="og:image" content="<?= ly_e($ogImage) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json"><?= json_encode($seoGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/ld+json"><?= json_encode($seoGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

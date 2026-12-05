@@ -216,6 +216,9 @@ function ly_delete_course(int $id): void {
     if (!empty($course['video_url'])) $files[] = ['course-preview', $course['video_url']];
     $lessonPdfs = mysqli_query($db, "SELECT pdf_file FROM lessons WHERE course_id=$id AND pdf_file IS NOT NULL AND pdf_file<>''");
     if ($lessonPdfs) while ($pdf = mysqli_fetch_assoc($lessonPdfs)) $files[] = ['lesson-pdfs', $pdf['pdf_file']];
+    ly_ensure_lesson_columns();
+    $lessonVideos = mysqli_query($db, "SELECT video_file FROM lessons WHERE course_id=$id AND video_file IS NOT NULL AND video_file<>''");
+    if ($lessonVideos) while ($video = mysqli_fetch_assoc($lessonVideos)) $files[] = ['lesson-videos', $video['video_file']];
     $includeQuery = mysqli_query($db, "SELECT includes_images FROM course_page_content WHERE course_id=$id LIMIT 1");
     $includeRow = $includeQuery ? mysqli_fetch_assoc($includeQuery) : null;
     $includeImages = json_decode((string)($includeRow['includes_images'] ?? ''), true);

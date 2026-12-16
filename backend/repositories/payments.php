@@ -53,7 +53,7 @@ function ly_revoke_course_access(int $userId, int $courseId): bool {
         mysqli_stmt_bind_param($enroll, 'ii', $userId, $courseId);
         $ok = mysqli_stmt_execute($enroll);
     }
-    if ($ok) ly_delete_certificate($userId, $courseId);
+    if ($ok) { ly_delete_certificate($userId, $courseId); ly_delete_student_review($userId, $courseId); }
     return $ok;
 }
 

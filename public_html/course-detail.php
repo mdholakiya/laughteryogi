@@ -39,6 +39,8 @@ $courseUrl = 'https://laughteryogi.in/course-detail?id='.$id;
 $coursePrice = (float)($course['price_inr'] ?? $course['price'] ?? 0);
 $courseImage = !empty($course['thumbnail']) ? 'https://laughteryogi.in/course-image?file='.rawurlencode((string)$course['thumbnail']) : 'https://laughteryogi.in/images/Logo.png';
 $faqItems = ly_faq_items((string)($course['faq'] ?? ''));
+$reviews = ly_course_reviews($id);
+$rating = ly_course_rating($id);
 $seoExtra = [
     ['@type' => 'Course', '@id' => $courseUrl.'#course', 'name' => (string)$course['title'], 'description' => mb_substr($pageDescription, 0, 300), 'url' => $courseUrl, 'image' => $courseImage, 'inLanguage' => 'en',
      'provider' => ['@id' => 'https://laughteryogi.in/#organization'],
@@ -49,6 +51,12 @@ $seoExtra = [
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Programs', 'item' => 'https://laughteryogi.in/course'],
         ['@type' => 'ListItem', 'position' => 3, 'name' => (string)$course['title'], 'item' => $courseUrl]]],
 ];
+// Star rating for Google, from approved student reviews.
+if ($rating['count'] > 0) {
+    $seoExtra[0]['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $rating['average'], 'bestRating' => 5, 'worstRating' => 1, 'ratingCount' => $rating['count'], 'reviewCount' => $rating['count']];
+    $seoExtra[0]['review'] = array_map(fn($r) => ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => ly_review_name((string)$r['full_name'])], 'datePublished' => date('Y-m-d', strtotime((string)$r['updated_at'])),
+        'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int)$r['rating'], 'bestRating' => 5, 'worstRating' => 1], 'reviewBody' => mb_substr((string)$r['comment'], 0, 500)], array_slice($reviews, 0, 5));
+}
 if ($faqItems) $seoExtra[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqItems)];
 
 ly_render('public/course-detail', [
@@ -63,6 +71,8 @@ ly_render('public/course-detail', [
     'offer' => (float)($course['preview_offer_price'] ?? 0),
     'original' => (float)($course['original_price'] ?? 0),
     'faqs' => $faqItems,
+    'reviews' => $reviews,
+    'rating' => $rating,
     'points' => $lines((string)($course['practice_points'] ?? '')),
     'includes' => $lines((string)($course['includes_text'] ?? '')),
     'includeImages' => $includeImages,

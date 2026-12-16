@@ -151,6 +151,42 @@ $whatsapp = 'https://wa.me/919909925133';
 <section class="section">
   <div class="shell">
     <div class="section-head"><span class="eyebrow">From our community</span><h2>“I started smiling before I even realised it.” <svg class="spark doodle-draw reveal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M24 6v10M24 32v10M6 24h10M32 24h10M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg></h2><p class="muted">Small moments of joy can become a powerful way to care for yourself.</p></div>
+    <?php if (!empty($homeReviews)): ?>
+    <div class="rv-slider" id="rvSlider">
+    <button class="rv-arrow prev" type="button" aria-label="Previous reviews" hidden>&#8249;</button>
+    <div class="rv-track" id="rvTrack" tabindex="0" aria-label="Student reviews">
+      <?php foreach ($homeReviews as $review): $reviewName = ly_review_name((string)$review['full_name']); $rating = max(1, min(5, (int)$review['rating'])); ?>
+      <figure class="quote review-quote reveal" style="margin:0">
+        <span class="quote-stars" role="img" aria-label="<?= $rating ?> out of 5 stars"><?= str_repeat('★', $rating) ?><i><?= str_repeat('★', 5 - $rating) ?></i></span>
+        <p><?= ly_e(mb_strimwidth((string)$review['comment'], 0, 260, '…')) ?></p>
+        <footer><span class="quote-avatar" aria-hidden="true"><?= ly_e(mb_strtoupper(mb_substr($reviewName, 0, 1))) ?></span><span><b><?= ly_e($reviewName) ?></b><small><?= ly_e(trim((string)$review['course_title'])) ?> student</small></span></footer>
+      </figure>
+      <?php endforeach; ?>
+    </div>
+    <button class="rv-arrow next" type="button" aria-label="Next reviews" hidden>&#8250;</button>
+    <div class="rv-dots" id="rvDots" aria-hidden="true"></div>
+    </div>
+    <script>(function(){
+      var box=document.getElementById('rvSlider'),track=document.getElementById('rvTrack'),dots=document.getElementById('rvDots');
+      if(!box||!track)return;
+      var prev=box.querySelector('.rv-arrow.prev'),next=box.querySelector('.rv-arrow.next'),timer,still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function step(){var c=track.firstElementChild;return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0):track.clientWidth;}
+      function pages(){return Math.max(1,Math.round((track.scrollWidth-track.clientWidth)/step())+1);}
+      function page(){return Math.round(track.scrollLeft/step());}
+      function draw(){var n=pages(),p=page(),many=n>1;prev.hidden=next.hidden=dots.hidden=!many;prev.disabled=p<=0;next.disabled=p>=n-1;
+        if(dots.children.length!==n){dots.innerHTML='';for(var i=0;i<n;i++)dots.appendChild(document.createElement('i'));}
+        [].forEach.call(dots.children,function(d,i){d.className=i===p?'on':'';});}
+      function go(dir){var n=pages(),p=page()+dir;if(p>=n)p=0;if(p<0)p=n-1;track.scrollTo({left:p*step(),behavior:'smooth'});}
+      function play(){stop();if(!still&&pages()>1)timer=setInterval(function(){go(1);},6000);}
+      function stop(){clearInterval(timer);}
+      prev.addEventListener('click',function(){go(-1);play();});next.addEventListener('click',function(){go(1);play();});
+      track.addEventListener('scroll',function(){requestAnimationFrame(draw);},{passive:true});
+      box.addEventListener('mouseenter',stop);box.addEventListener('mouseleave',play);
+      track.addEventListener('touchstart',stop,{passive:true});track.addEventListener('focusin',stop);
+      track.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();go(1);}if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}});
+      window.addEventListener('resize',draw);draw();play();
+    })();</script>
+    <?php else: ?>
     <div class="quotes">
       <?php foreach ($testimonials as [$photo, $name, $role, $text]): ?>
       <figure class="quote reveal" style="margin:0">
@@ -159,6 +195,7 @@ $whatsapp = 'https://wa.me/919909925133';
       </figure>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
   </div>
 </section>
 

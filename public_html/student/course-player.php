@@ -27,4 +27,5 @@ ly_render('student/course-player', $layout + [
     'done' => $done,
     'pct' => count($lessons) ? round($done / count($lessons) * 100) : 0,
     'courseComplete' => $courseComplete,
+    'hasReview' => ly_student_review($uid, $cid) !== null,
 ], 'student');

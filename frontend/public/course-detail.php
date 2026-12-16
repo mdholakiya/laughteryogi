@@ -14,6 +14,7 @@ $off = ly_percent_off($price, $original);
 <header class="cd-head">
   <span class="detail-kicker">Laughter Yogi program</span>
   <h1 class="detail-title"><?=htmlspecialchars($title)?></h1>
+  <?php if(!empty($rating['count'])):?><a class="cd-rating-link" href="#reviews"><span aria-hidden="true">★</span> <?=number_format((float)$rating['average'],1)?> <small>(<?=$rating['count']?> review<?=$rating['count']===1?'':'s'?>)</small></a><?php endif;?>
   <?php if($shortText!==''):?><p class="cd-clamp" id="cdIntro"><?=nl2br(htmlspecialchars($shortText))?></p><button class="cd-more" type="button" data-more="cdIntro" hidden>See more</button><?php endif;?>
 </header>
 
@@ -40,6 +41,12 @@ $off = ly_percent_off($price, $original);
 
 <section class="cd-card cd-mentor"><h2>Your mentor</h2><div class="cd-mentor-row"><img src="images/dip.jpeg" alt="Dip Tarsariya" loading="lazy"><span><strong>Dip Tarsariya</strong><small>Laughter Yoga Coach · Founder, Laughter Yogi</small></span></div></section>
 
+<?php if($reviews):$avg=(float)$rating['average'];?><section class="cd-card cd-reviews" id="reviews"><h2>Student reviews</h2>
+  <div class="cd-rating"><strong><?=number_format($avg,1)?></strong><span class="cd-stars" role="img" aria-label="<?=number_format($avg,1)?> out of 5 stars"><span style="width:<?=round($avg/5*100)?>%">★★★★★</span>★★★★★</span><small><?=$rating['count']?> review<?=$rating['count']===1?'':'s'?></small></div>
+  <div class="cd-review-list"><?php foreach($reviews as $ri=>$r):$rn=ly_review_name((string)$r['full_name']);$rs=max(1,min(5,(int)$r['rating']));?><article class="cd-review"<?=$ri>=4?' hidden':''?>><header><span class="cd-avatar" aria-hidden="true"><?=htmlspecialchars(mb_strtoupper(mb_substr($rn,0,1)))?></span><span><b><?=htmlspecialchars($rn)?></b><small><?=date('M Y',strtotime((string)$r['updated_at']))?></small></span><span class="cd-review-stars" role="img" aria-label="<?=$rs?> out of 5 stars"><?=str_repeat('★',$rs)?><i><?=str_repeat('★',5-$rs)?></i></span></header><p><?=nl2br(htmlspecialchars((string)$r['comment']))?></p></article><?php endforeach;?></div>
+  <?php if(count($reviews)>4):?><button class="cd-more cd-reviews-more" type="button" id="cdReviewsMore">Show all <?=count($reviews)?> reviews</button><?php endif;?>
+</section><?php endif;?>
+
 <?php if($faqs):?><section class="cd-card cd-faq"><h2>Frequently asked questions</h2><?php foreach($faqs as [$question,$answer]):?><details><summary><?=htmlspecialchars($question)?></summary><p><?=nl2br(htmlspecialchars($answer))?></p></details><?php endforeach;?></section><?php endif;?>
 
 </div>
@@ -56,6 +63,9 @@ $off = ly_percent_off($price, $original);
   var track=document.getElementById('cdTrack'),counter=document.getElementById('cdCounter');
   if(track&&counter){var slides=track.children,current=0;var update=function(){var best=0,dist=1e9;for(var i=0;i<slides.length;i++){var d=Math.abs(slides[i].offsetLeft-track.scrollLeft);if(d<dist){dist=d;best=i;}}current=best;counter.textContent=(best+1)+'/'+slides.length;};track.addEventListener('scroll',function(){requestAnimationFrame(update);},{passive:true});}
   document.querySelectorAll('.cd-arrow').forEach(function(b){b.addEventListener('click',function(){var row=b.parentNode.querySelector('.cd-track,.cd-related-row'),card=row.firstElementChild;row.scrollBy({left:Number(b.getAttribute('data-dir'))*(card?card.offsetWidth+12:240),behavior:'smooth'});});});
+  // Reviews: first 4 shown, the rest after "Show all".
+  var moreReviews=document.getElementById('cdReviewsMore');
+  if(moreReviews)moreReviews.addEventListener('click',function(){document.querySelectorAll('.cd-review[hidden]').forEach(function(r){r.hidden=false;});moreReviews.remove();});
   // Desktop: price bar at the top once the price card has scrolled away.
   var buy=document.getElementById('cdBuy'),bar=document.getElementById('cdSticky');
   if(buy&&bar&&'IntersectionObserver' in window){new IntersectionObserver(function(entries){var e=entries[0],gone=!e.isIntersecting&&e.boundingClientRect.top<0;bar.classList.toggle('show',gone);bar.setAttribute('aria-hidden',gone?'false':'true');}).observe(buy);}

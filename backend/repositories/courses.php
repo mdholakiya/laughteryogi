@@ -230,9 +230,10 @@ function ly_delete_course(int $id): void {
         if (!empty($item['video_path'])) $files[] = ['marketing', $item['video_path']];
     }
 
+    ly_ensure_reviews_table();
     mysqli_begin_transaction($db);
     $ok = (bool) mysqli_query($db, "DELETE lp FROM lesson_progress lp JOIN lessons l ON l.id=lp.lesson_id WHERE l.course_id=$id");
-    foreach (['course_completions', 'certificates', 'course_page_content'] as $table) {
+    foreach (['course_completions', 'certificates', 'course_page_content', 'course_reviews'] as $table) {
         $ok = $ok && (bool) mysqli_query($db, "DELETE FROM $table WHERE course_id=$id");
     }
     if ($ok) {

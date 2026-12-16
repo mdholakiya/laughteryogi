@@ -8,6 +8,7 @@
   <a class="<?=in_array($current,['manage-courses.php','add-course.php','edit-course.php','course-page.php'])?'active':''?>" href="manage-courses">Courses</a>
   <a class="<?=$current==='lessons.php'?'active':''?>" href="lessons">Lessons</a>
   <a class="<?=$current==='payments.php'?'active':''?>" href="payments">Payments</a>
+  <a class="<?=$current==='reviews.php'?'active':''?>" href="reviews">Reviews</a>
   <a class="<?=in_array($current,['students.php','edit-student.php','view-student.php'])?'active':''?>" href="students">Students</a>
   <a class="<?=in_array($current,['contacts.php','edit-lead.php'])?'active':''?>" href="contacts">Contact leads</a>
   <a class="<?=$current==='messages.php'?'active':''?>" href="messages">Messages</a>

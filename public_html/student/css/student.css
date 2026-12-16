@@ -322,3 +322,70 @@ button[disabled] { opacity: .7; cursor: wait; }
 .lp-check.is-locked input{display:none}
 .lp-check.is-locked{cursor:not-allowed;opacity:.6}
 .lp-check span:empty{display:none}
+
+/* ---- Course review ---- */
+.review-link{background:#fff8e1!important;color:#8a5a00!important;border:2px solid #f2c14e!important}
+.learning-card a.certificate-link:has(+ .review-link),.learning-card a.certificate-link:has(+ .review-done){margin-right:8px}
+.review-done{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#fff8e1;color:#8a5a00;font-weight:800;font-size:.92rem;vertical-align:middle}
+.review-card{max-width:720px}
+.review-card .review-course{margin:0 0 4px;color:var(--coral,#2e7d32);font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.review-card h2{margin:0 0 12px}
+.review-status{margin:0 0 6px;padding:10px 14px;border-radius:12px;font-size:.92rem;background:#fff8e1;color:#6b4a00}
+.review-status.is-approved{background:#e8f4df;color:#2f6a32}
+.review-status.is-hidden{background:#fbe6e3;color:#8f2f27}
+.review-stars{border:0;margin:18px 0 0;padding:0}
+.review-stars legend{font-weight:700;font-size:var(--text-sm);padding:0;margin-bottom:6px}
+.star-pick{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.star-pick input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.settings-card .star-pick label{display:block;margin:0;font-size:2.4rem;line-height:1;color:#d9ddd2;cursor:pointer;transition:color .12s,transform .12s}
+.star-pick label:hover,.star-pick label:hover~label,.star-pick input:checked~label{color:#f5b301}
+.star-pick label:hover{transform:scale(1.12)}
+.star-pick input:focus-visible+label{outline:2px solid var(--coral,#2e7d32);outline-offset:2px;border-radius:6px}
+.star-text{display:inline-block;margin-left:10px;font-weight:700;color:#8a5a00;vertical-align:super}
+.review-card textarea{min-height:140px;resize:vertical;font:inherit;font-weight:500;line-height:1.55;padding:12px 14px}
+.review-help{display:block;font-weight:500;color:var(--ink-soft);font-size:.8rem}
+.review-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.review-actions .button{margin:0!important}
+.review-back{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+@media(max-width:700px){.settings-card .star-pick label{font-size:2.6rem}.star-text{display:block;margin:4px 0 0}}
+.review-thanks{text-align:center}
+.review-thanks-icon{font-size:3rem;line-height:1;margin-bottom:6px}
+.review-thanks h2{margin:0 0 6px}
+.review-thanks-text{margin:0 auto 18px;max-width:460px;color:var(--ink-soft)}
+.review-mine{text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.review-mine .review-course{margin-bottom:6px}
+.review-mine-stars{color:#f5b301;font-size:1.3rem;letter-spacing:2px}
+.review-mine-stars i{font-style:normal;color:#dfe3d8}
+.review-mine-text{margin:8px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.review-thanks .review-actions{justify-content:center}
+
+/* ---- My courses: compact course cards ---- */
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;align-items:stretch}
+.mc-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px rgba(29,42,30,.06);transition:transform .2s,box-shadow .2s}
+.mc-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,42,30,.1)}
+.mc-thumb{position:relative;display:block;aspect-ratio:16/9;background:#eef2e6;overflow:hidden}
+.mc-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;transition:transform .35s}
+.mc-card:hover .mc-thumb img{transform:scale(1.04)}
+.mc-state{position:absolute;left:12px;top:12px;padding:5px 11px;border-radius:999px;font-size:.74rem;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mc-state.is-done{background:#2e7d32;color:#fff}
+.mc-state.is-going{background:#fff3cd;color:#7a5600}
+.mc-body{display:flex;flex-direction:column;flex:1;gap:10px;padding:16px 18px 18px}
+.mc-body h2{margin:0;font-size:1.12rem;line-height:1.3}
+.mc-body h2 a{color:var(--ink);text-decoration:none}
+.mc-body h2 a:hover{color:var(--coral-dark,#1f5e23)}
+.mc-desc{margin:0;color:var(--ink-soft);font-size:.88rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mc-progress{margin-top:auto;font-size:.8rem;color:var(--ink-soft)}
+.mc-progress>div{display:flex;justify-content:space-between;margin-bottom:6px}
+.mc-progress>div b{color:var(--ink)}
+.mc-progress i{display:block;height:6px;border-radius:99px;background:#e6eadb;overflow:hidden}
+.mc-progress i b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--coral,#2e7d32),#7cc576)}
+.mc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.mc-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 13px;border-radius:999px;font-size:.84rem;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.mc-main{flex:1 1 100%;min-height:40px;background:var(--coral,#2e7d32);color:#fff}
+.mc-main:hover{background:var(--coral-dark,#1f5e23)}
+.mc-cert{flex:1;background:#fff;color:var(--coral-dark,#1f5e23);border-color:#cfe3c8}
+.mc-cert:hover{border-color:var(--coral,#2e7d32);background:#f3faf0}
+.mc-review{flex:1;background:#fff8e1;color:#8a5a00;border-color:#f2d58a}
+.mc-review:hover{border-color:#f2c14e}
+.mc-reviewed{flex:1;background:#f6f6f1;color:#6b6b5e;cursor:default}
+@media(max-width:680px){.mc-grid{grid-template-columns:1fr;gap:16px}.mc-body{padding:14px 15px 16px}}

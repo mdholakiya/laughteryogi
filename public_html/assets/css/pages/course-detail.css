@@ -128,3 +128,26 @@ body{background:var(--cream)}
 .cd-faq summary:after{content:'';flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);transition:transform .2s}
 .cd-faq details[open] summary:after{transform:rotate(-135deg)}
 .cd-faq details p{margin:0 0 14px;color:var(--ink-soft);line-height:1.6}
+/* Student reviews */
+.cd-rating-link{display:inline-flex;align-items:center;gap:4px;margin:2px 0 8px;color:var(--ink);font-weight:800;text-decoration:none}
+.cd-rating-link span{color:#f5b301;font-size:1.1rem}
+.cd-rating-link small{color:var(--ink-soft);font-weight:600}
+.cd-rating-link:hover small{text-decoration:underline}
+.cd-reviews h2{margin-bottom:8px}
+.cd-rating{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}
+.cd-rating strong{font:800 2rem/1 var(--font-display);color:var(--ink)}
+.cd-rating small{color:var(--ink-soft);font-size:.9rem}
+.cd-stars{position:relative;display:inline-block;color:#dfe3d8;font-size:1.25rem;letter-spacing:2px;line-height:1}
+.cd-stars span{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:#f5b301}
+.cd-review-list{display:grid;gap:12px}
+.cd-review{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.cd-review[hidden]{display:none}
+.cd-review header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cd-review header>span:nth-child(2){display:grid;gap:1px;min-width:0}
+.cd-review b{color:var(--ink)}
+.cd-review small{color:var(--ink-soft);font-size:.8rem}
+.cd-avatar{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--marigold-soft,#fff1c7);color:var(--ink);font:800 1rem/1 var(--font-display)}
+.cd-review-stars{margin-left:auto;color:#f5b301;letter-spacing:1px;white-space:nowrap}
+.cd-review-stars i{font-style:normal;color:#dfe3d8}
+.cd-review p{margin:0;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+.cd-reviews-more{margin-top:10px}

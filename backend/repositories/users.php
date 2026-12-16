@@ -98,14 +98,14 @@ function ly_admin_save_student(int $id, string $name, string $email, string $pho
     return mysqli_stmt_execute($query);
 }
 
-// Removes the student with progress, access, payments and certificates (all or nothing).
+// Removes the student with progress, access, payments, certificates and reviews (all or nothing).
 function ly_delete_student(int $id): void {
     $db = ly_db();
     $student = mysqli_query($db, "SELECT id FROM users WHERE id=$id AND role='student' LIMIT 1");
     if (!$student || !mysqli_num_rows($student)) return;
     mysqli_begin_transaction($db);
     $ok = true;
-    foreach (['course_completions', 'certificates'] as $table) {
+    foreach (['course_completions', 'certificates', 'course_reviews'] as $table) {
         $exists = mysqli_query($db, "SHOW TABLES LIKE '$table'");
         if ($exists && mysqli_num_rows($exists)) $ok = $ok && (bool) mysqli_query($db, "DELETE FROM $table WHERE user_id=$id");
     }

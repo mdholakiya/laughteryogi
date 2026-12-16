@@ -9,7 +9,7 @@ $esc = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
  <div><span class="pill">Unlocked course</span><h2><?=$esc($course['title'] ?? 'Your course')?></h2></div>
  <div class="lp-progress-box"><div class="course-progress-head"><span>Course progress</span><strong id="lpProgressText"><?=$done?>/<?=$total?> lessons · <?=$pct?>%</strong></div><div class="course-progress"><span id="lpProgressBar" style="width:<?=$pct?>%"></span></div></div>
 </div>
-<div class="course-complete-area" id="lpCourseDone"<?=$courseComplete ? '' : ' hidden'?>><span class="course-complete-badge">Course completed ✓</span><a class="button orange" href="certificate?course_id=<?=(int)$cid?>">Download certificate ⬇</a></div>
+<div class="course-complete-area" id="lpCourseDone"<?=$courseComplete ? '' : ' hidden'?>><span class="course-complete-badge">Course completed ✓</span><a class="button orange" href="certificate?course_id=<?=(int)$cid?>">Download certificate ⬇</a><?php if (!empty($hasReview)): ?><span class="review-done">Reviewed ✓</span><?php else: ?><a class="button review-link" href="review?course_id=<?=(int)$cid?>">Write a review ⭐</a><?php endif; ?></div>
 <?php if (!$lessons): ?>
 <p class="lp-empty">Lessons for this course are coming soon. Please check again later.</p>
 <?php else: ?>

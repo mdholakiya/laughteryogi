@@ -158,6 +158,12 @@ $whatsapp = 'https://wa.me/919909925133';
     <div class="rv-slider" id="rvSlider">
     <button class="rv-arrow prev" type="button" aria-label="Previous reviews" hidden>&#8249;</button>
     <div class="rv-track" id="rvTrack" tabindex="0" aria-label="Student reviews">
+      <?php foreach ($testimonials as [$photo, $name, $role, $text]): /* fixed testimonials first, then real reviews */ ?>
+      <figure class="quote reveal" style="margin:0">
+        <p><?= ly_e($text) ?></p>
+        <footer><img src="images/<?= $photo ?>" alt="" loading="lazy" width="56" height="56"><span><b><?= ly_e($name) ?></b><small><?= ly_e($role) ?></small></span></footer>
+      </figure>
+      <?php endforeach; ?>
       <?php foreach ($homeReviews as $review): $reviewName = ly_review_name((string)$review['full_name']); $rating = max(1, min(5, (int)$review['rating'])); ?>
       <figure class="quote review-quote reveal" style="margin:0">
         <span class="quote-stars" role="img" aria-label="<?= $rating ?> out of 5 stars"><?= str_repeat('★', $rating) ?><i><?= str_repeat('★', 5 - $rating) ?></i></span>

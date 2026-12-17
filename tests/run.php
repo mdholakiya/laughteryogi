@@ -710,7 +710,7 @@ check('shown review on course page, escaped', $res->has('Student reviews') && $r
 check('course page has star rating for Google', $res->has('"aggregateRating"') && $res->has('"ratingValue":5'));
 $homeChosen = (int) val("SELECT COUNT(*) FROM course_reviews WHERE show_home=1");
 $home = (new Browser($BASE))->get('/');
-check('home: reviews when 3+ chosen, else old testimonials', $homeChosen >= 3 ? $home->has('review-quote') : ($home->has('Juhi Virwani') && !$home->has('review-quote')), "chosen=$homeChosen");
+check('home: reviews when 1+ chosen, else old testimonials', $homeChosen >= 1 ? $home->has('review-quote') : ($home->has('Juhi Virwani') && !$home->has('review-quote')), "chosen=$homeChosen");
 $admin->post('/admin/reviews.php', ['csrf_token' => $at, 'review_id' => $rv['id'], 'action' => 'hide']);
 check('admin Hide -> off course page and home page', (int) val('SELECT show_home FROM course_reviews WHERE id=?', [$rv['id']]) === 0 && !(new Browser($BASE))->get("/course-detail.php?id=$cA")->has("$QA lovely course"));
 $admin->post('/admin/reviews.php', ['csrf_token' => $at, 'review_id' => $rv['id'], 'action' => 'show']);

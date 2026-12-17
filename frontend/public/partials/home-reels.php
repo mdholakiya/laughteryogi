@@ -20,7 +20,7 @@
             <?php else: ?><video src="uploads/reels/<?= ly_e(rawurlencode($file)) ?>#t=2" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video><?php endif; ?>
             <button class="reel-play" type="button" aria-label="Play video<?= $title !== '' ? ': '.ly_e($title) : '' ?>"><span class="reel-play-icon" aria-hidden="true"></span><span class="reel-play-text">Watch</span></button>
           </div>
-          <figcaption><?php if ($title !== ''): ?><strong title="<?= ly_e($title) ?>"><?= ly_e($title) ?></strong><?php endif; ?></figcaption>
+          <figcaption><?php if ($title !== ''): ?><strong title="<?= ly_e($title) ?>"><?= ly_e($title) ?></strong><?php endif; ?><button class="reel-full" type="button" aria-label="Watch full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></figcaption>
         </figure>
         <?php endforeach; ?>
       </div>
@@ -67,5 +67,14 @@
     }
     var p=live.play();if(p&&p.catch)p.catch(function(){});
   }
-  track.querySelectorAll('.reel-card').forEach(function(card){card.querySelector('.reel-play').addEventListener('click',function(){play(card);});});
+  // Full screen button under each card: starts the reel if needed, then opens it full screen.
+  function full(card){
+    if(!card.classList.contains('is-playing')||(card.dataset.yt&&!card.querySelector('iframe')))play(card);
+    var el=card.querySelector('iframe')||card.querySelector('video.reel-live');if(!el)return;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req){var r=req.call(el);if(r&&r.catch)r.catch(function(){});}
+    else if(el.webkitEnterFullscreen)el.webkitEnterFullscreen(); // iPhone video
+    else if(card.dataset.yt)window.open('https://www.youtube.com/shorts/'+encodeURIComponent(card.dataset.yt),'_blank','noopener'); // iPhone YouTube
+  }
+  track.querySelectorAll('.reel-card').forEach(function(card){card.querySelector('.reel-play').addEventListener('click',function(){play(card);});card.querySelector('.reel-full').addEventListener('click',function(){full(card);});});
 })();</script>

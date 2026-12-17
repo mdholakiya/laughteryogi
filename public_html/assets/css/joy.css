@@ -602,6 +602,11 @@ video:-webkit-full-screen { object-fit: contain !important; background: #000; }
 .reel-card.is-playing .reel-play { display: none; }
 .reel-card figcaption { box-sizing: content-box; height: 2.7rem; padding: 12px 6px 0; } /* same height for every card: room for 2 lines */
 .reel-card figcaption strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--ink); font: 700 1rem/1.35 var(--font-display); }
+.reel-card figcaption { display: flex; align-items: flex-start; gap: 8px; }
+.reel-card figcaption strong { flex: 1; min-width: 0; }
+.reel-full { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -4px 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: var(--sand); color: var(--ink); cursor: pointer; transition: background .2s, transform .2s; }
+.reel-full:hover, .reel-full:focus-visible { background: var(--marigold); transform: scale(1.06); }
+.reel-full svg { width: 18px; height: 18px; }
 .reel-arrow { position: absolute; top: calc(50% - 30px); z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 2rem; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(29,42,30,.18); transition: background .2s, opacity .2s; }
 .reel-arrow:hover:not(:disabled) { background: var(--coral); color: #fff; border-color: var(--coral); }
 .reel-arrow:disabled { opacity: .35; cursor: default; }

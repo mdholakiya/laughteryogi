@@ -15,7 +15,7 @@
 @media(max-width:1000px){.po-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.po-row{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><?php ly_partial('layouts/admin/sidebar');?><main class="main"><header class="topbar"><div><span class="eyebrow">Programs page</span><h1>Video bundle offer</h1></div></header><section class="content">
 <?php if($notice):?><p class="notice"><?=htmlspecialchars($notice)?></p><?php endif;?><?php if($warning):?><p class="notice warn"><?=htmlspecialchars($warning)?></p><?php endif;?><?php if($error):?><p class="notice bad"><?=htmlspecialchars($error)?></p><?php endif;?>
-<form method="post" enctype="multipart/form-data" id="offerForm"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>">
+<form method="post" enctype="multipart/form-data" id="offerForm" data-save-when-changed><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>">
 <div class="po-grid">
 <div class="form-box po-card"><h2>Program video <span class="status <?=$programVideo?'on':'off'?>"><?=$programVideo?'Live':'Not added'?></span></h2><p class="hint">Shown on the Programs page as “Watch: what you’ll learn”. The bundle offer opens when this video ends.</p>
 <?php if($programVideo):?><video class="video-preview" src="../<?=htmlspecialchars($programVideo, ENT_QUOTES)?>" controls preload="metadata"></video>

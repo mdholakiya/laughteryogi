@@ -224,3 +224,5 @@ input[type=file]::file-selector-button:hover { background: var(--marigold-soft, 
 .ly-modal-actions [hidden] { display: none; }
 .btn-danger { background: #c0392b; }
 .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+/* Save buttons on edit forms stay off until something changes (assets/js/forms.js: data-save-when-changed). */
+form[data-save-when-changed] button:disabled { opacity: .45; cursor: not-allowed; transform: none; filter: none; }

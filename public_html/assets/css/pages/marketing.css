@@ -23,3 +23,23 @@ body{background:var(--cream)}.mk-shell{width:min(1180px,92%);margin:auto}.mk-her
 @media(min-width:901px) and (max-width:1100px){.mk-hero-grid{grid-template-columns:1fr 1fr}}
 /* Phones: same 16px side margins as the rest of the site, less empty space. */
 @media(max-width:560px){.mk-shell{width:calc(100% - 32px)}.mk-buy-action{margin-top:12px}.mk-benefit{padding-bottom:16px}.mk-benefit-body{padding:16px 16px 0}}
+
+/* Free live class: success view in the booking popup (+ WhatsApp group join from Admin > Settings). */
+#freeLiveForm .fl-done{display:none}
+#freeLiveForm.is-done>:not(.fl-done):not(.bundle-offer-close){display:none!important} /* !important: the form labels have inline display styles */
+#freeLiveForm.is-done .fl-done{display:block;text-align:center}
+.fl-done-check{display:grid;place-items:center;width:56px;height:56px;margin:4px auto 10px;border-radius:50%;background:#e3f4e5;color:#1f7a3a;font-size:1.7rem;font-weight:800}
+.fl-done h2{margin:0 0 6px}
+.fl-done-msg{margin:0;color:var(--ink-soft);font-size:.92rem}
+.fl-done-when{display:inline-block;margin:10px 0 0;padding:6px 12px;border-radius:99px;background:var(--marigold-soft,#fff1c7);color:var(--ink);font-weight:700;font-size:.88rem}
+.fl-wa{margin:18px 0 6px;padding:18px 16px;border:1px solid #bfe3c6;border-radius:18px;background:linear-gradient(135deg,#eafaee,#f7fdf8)}
+.fl-wa-title{margin:0;color:#1f5e23;font-weight:800;font-size:1.05rem}
+.fl-wa-text{margin:4px 0 14px;color:var(--ink-soft);font-size:.88rem}
+.fl-wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:0 20px;border-radius:999px;background:#1fa855;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 18px rgba(31,168,85,.25)}
+.fl-wa-btn:hover{color:#fff;filter:brightness(.95)}
+.fl-wa-btn svg{width:22px;height:22px;flex:none}
+.fl-wa-qr{margin:16px 0 0}
+.fl-wa-qr svg{display:block;width:150px;height:150px;margin:0 auto;padding:6px;border:1px solid #d6ead9;border-radius:14px;background:#fff}
+.fl-wa-qr figcaption{margin-top:6px;color:var(--ink-soft);font-size:.75rem}
+.fl-done-close{margin-top:12px;padding:10px 26px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
+@media(max-width:700px),(hover:none) and (pointer:coarse){.fl-wa-qr{display:none}} /* phones: the button opens WhatsApp directly */

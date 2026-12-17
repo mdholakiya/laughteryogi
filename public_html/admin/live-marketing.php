@@ -6,7 +6,16 @@ $csrf = ly_admin_csrf();
 $err = '';
 $msg = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$waError = '';
+$waValue = null;
+$waNotice = (string)($_SESSION['wa_notice'] ?? '');
+unset($_SESSION['wa_notice']);
+
+// WhatsApp group link card (form=whatsapp) - separate from creating a live page.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'whatsapp') {
+    if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) { http_response_code(403); exit('Security check failed. Please refresh and try again.'); }
+    [$waError, $waValue] = ly_admin_save_whatsapp_group('live-marketing');
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ly_csrf_valid('admin_csrf', $_POST['csrf_token'] ?? '')) $err = 'Security check failed.';
     $title = trim($_POST['title'] ?? '');
     $desc = trim($_POST['description'] ?? '');
@@ -46,4 +55,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($err) foreach ($uploaded as $file) ly_delete_marketing_file($file);
 }
 
-ly_render('admin/live-marketing', ['csrf' => $csrf, 'msg' => $msg, 'err' => $err, 'pages' => ly_marketing_pages('live')], null);
+ly_render('admin/live-marketing', ['csrf' => $csrf, 'msg' => $msg, 'err' => $err, 'pages' => ly_marketing_pages('live'),
+    'waNotice' => $waNotice, 'waError' => $waError, 'waValue' => $waValue ?? ly_whatsapp_group_link(), 'waLink' => ly_whatsapp_group_link()], null);

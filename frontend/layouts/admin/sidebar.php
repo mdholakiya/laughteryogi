@@ -13,7 +13,7 @@
   <a class="<?=in_array($current,['students.php','edit-student.php','view-student.php'])?'active':''?>" href="students">Students</a>
   <a class="<?=in_array($current,['contacts.php','edit-lead.php'])?'active':''?>" href="contacts">Contact leads</a>
   <a class="<?=$current==='messages.php'?'active':''?>" href="messages">Messages</a>
-  <a class="<?=$current==='settings.php'?'active':''?>" href="settings">Homepage settings</a>
+  <a class="<?=$current==='settings.php'?'active':''?>" href="settings">Next calendar event</a>
   <a class="<?=$current==='program-offer.php'?'active':''?>" href="program-offer">Program video offer</a>
   <a class="<?=($current==='marketing.php'||($current==='edit-marketing.php'&&!$liveEdit))?'active':''?>" href="marketing">Marketing Course Pages</a>
   <a class="<?=($current==='live-marketing.php'||$liveEdit)?'active':''?>" href="live-marketing">Marketing Live Pages</a>

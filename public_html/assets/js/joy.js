@@ -47,6 +47,9 @@
     } else if (field) {
       field.remove();
     }
+    var tag = $('#freeCampTag'), btn = $('#freeCampBtn');
+    if (tag) { if (!tag.dataset.def) tag.dataset.def = tag.textContent; tag.textContent = eventName ? 'Book your spot' : tag.dataset.def; }
+    if (btn) { if (!btn.dataset.def) btn.dataset.def = btn.textContent; btn.textContent = eventName ? 'Register \u2192' : btn.dataset.def; }
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';

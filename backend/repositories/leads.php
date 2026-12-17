@@ -32,10 +32,11 @@ function ly_delete_lead(int $id): void {
     mysqli_stmt_execute($query);
 }
 
-// Leads newest first, optionally only the given ids, sorted into the four admin groups by subject.
+// Leads newest first, optionally only the given ids, sorted into the admin groups by subject.
 function ly_grouped_leads(string $columns = '*', array $onlyIds = []): array {
     $groups = [
         'live' => ['title' => 'Live Class Leads', 'rows' => []],
+        'event' => ['title' => 'Next Calendar Event Leads', 'rows' => []],
         'free' => ['title' => 'Sunday Free Camp Leads', 'rows' => []],
         'contact' => ['title' => 'Website Contact Enquiries', 'rows' => []],
         'newsletter' => ['title' => 'Newsletter Subscribers', 'rows' => []],
@@ -45,8 +46,9 @@ function ly_grouped_leads(string $columns = '*', array $onlyIds = []): array {
     if ($q) while ($row = mysqli_fetch_assoc($q)) {
         $subject = strtolower((string)($row['subject'] ?? ''));
         $isLive = strpos($subject, 'live class') !== false;
-        $isEvent = strpos($subject, 'event registration') !== false || strpos($subject, 'sunday free camp') !== false;
-        $key = strpos($subject, 'newsletter') !== false ? 'newsletter' : ($isLive ? 'live' : ($isEvent ? 'free' : 'contact'));
+        $isSunday = strpos($subject, 'sunday free camp') !== false;
+        $isEvent = !$isSunday && strpos($subject, 'event registration') !== false; // booked from the "Next calendar event" card
+        $key = strpos($subject, 'newsletter') !== false ? 'newsletter' : ($isLive ? 'live' : ($isEvent ? 'event' : ($isSunday ? 'free' : 'contact')));
         $groups[$key]['rows'][] = $row;
     }
     return $groups;

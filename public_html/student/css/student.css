@@ -395,3 +395,5 @@ button[disabled] { opacity: .7; cursor: wait; }
 .mc-review:hover{border-color:#f2c14e}
 .mc-reviewed{flex:1;background:#f6f6f1;color:#6b6b5e;cursor:default}
 @media(max-width:680px){.mc-grid{grid-template-columns:1fr;gap:16px}.mc-body{padding:14px 15px 16px}}
+/* Profile: "Save changes" stays off until something changes (assets/js/forms.js: data-save-when-changed). */
+form[data-save-when-changed] button:disabled { opacity: .45; cursor: not-allowed; }

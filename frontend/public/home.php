@@ -134,7 +134,7 @@ $whatsapp = 'https://wa.me/919909925133';
 </section>
 
 <?php if ($showNextProgram): ?>
-<!-- Next program (managed in Admin > Homepage settings) -->
+<!-- Next program (managed in Admin > Next calendar event) -->
 <section class="section" style="padding-top:0">
   <div class="shell">
     <div class="section-head"><span class="eyebrow">Come laugh with us</span><h2>Next on the calendar.</h2></div>

@@ -47,7 +47,7 @@
 <div class="modal" id="freeCampModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="freeCampTitle">
     <button class="modal-close" type="button" data-close aria-label="Close">×</button>
-    <span class="eyebrow">Sunday free class</span>
+    <span class="eyebrow" id="freeCampTag">Sunday free class</span>
     <h2 id="freeCampTitle">Reserve your joyful seat.</h2>
     <p class="muted">Fill this short form and we will email your registration confirmation.</p>
     <form class="form" id="freeCampForm" action="free-camp-register" method="post">
@@ -56,7 +56,7 @@
       <label>Full name<input name="name" autocomplete="name" minlength="2" maxlength="120" data-name required></label>
       <label>Phone number<input type="tel" name="phone" autocomplete="tel" data-phone required></label>
       <label>Email address<input type="email" name="email" autocomplete="email" maxlength="190" required></label>
-      <button class="btn btn-primary btn-block" type="submit">Register for free class →</button>
+      <button class="btn btn-primary btn-block" type="submit" id="freeCampBtn">Register for free class →</button>
       <p class="form-status" id="freeCampStatus" role="status"></p>
     </form>
   </div>

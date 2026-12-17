@@ -225,3 +225,33 @@
     });
   }, true);
 })();
+
+// Edit / settings forms with data-save-when-changed: the Save button stays disabled until something changes
+// (and turns off again if the change is undone), so admins can see when there is nothing new to save.
+(function () {
+  function snapshot(form) {
+    var parts = [];
+    new FormData(form).forEach(function (value, name) {
+      if (name === 'csrf_token' || name === 'form_token') return;
+      parts.push(name + '=' + (typeof value === 'string' ? value : (value.name + ':' + value.size)));
+    });
+    return parts.join('&');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-save-when-changed]'), function (form) {
+    var start = snapshot(form);
+    var buttons = Array.prototype.filter.call(form.querySelectorAll('button[type=submit], button:not([type])'), function (b) {
+      return b.form === form && !b.hasAttribute('data-always-on');
+    });
+    function check() {
+      if (form.getAttribute('data-sending') === '1') return;
+      var changed = snapshot(form) !== start;
+      buttons.forEach(function (b) { b.disabled = !changed; b.title = changed ? '' : 'Nothing changed yet'; });
+    }
+    form.addEventListener('input', check);
+    form.addEventListener('change', check);
+    form.addEventListener('click', function () { setTimeout(check, 0); }); // add/remove buttons inside the form
+    if (window.MutationObserver) new MutationObserver(function () { setTimeout(check, 0); }).observe(form, { childList: true, subtree: true });
+    window.addEventListener('pageshow', function () { setTimeout(check, 0); });
+    check();
+  });
+})();

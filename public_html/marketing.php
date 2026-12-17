@@ -33,6 +33,7 @@ ly_render('marketing/page', [
     'displayPrice' => $offerActive ? (float)$m['offer_price'] : $normalPrice,
     'paymentUrl' => 'payment?marketing_id='.(int)$m['id'],
     'benefits' => $benefits,
+    'waLink' => $isLive && ($m['booking_mode'] ?? 'paid') === 'free' ? ly_whatsapp_group_link() : '',
     'benefitsHeading' => trim((string)($m['benefits_heading'] ?? '')) ?: 'Everything you need to begin.',
     'benefitsSubheading' => trim((string)($m['benefits_subheading'] ?? '')) ?: 'Clear guidance, flexible learning and support wherever you are.',
 ], 'public');

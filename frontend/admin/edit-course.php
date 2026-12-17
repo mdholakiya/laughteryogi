@@ -34,7 +34,7 @@ echo "<div class='form-box'>$message</div>";
 
 <div class="form-box">
 
-<form method="POST" enctype="multipart/form-data">
+<form method="POST" enctype="multipart/form-data" data-save-when-changed>
 <input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>">
     
     <div class="form-group">

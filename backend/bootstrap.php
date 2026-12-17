@@ -27,6 +27,7 @@ require_once __DIR__.'/services/uploads.php';
 require_once __DIR__.'/services/marketing-uploads.php';
 require_once __DIR__.'/services/checkout.php';
 require_once __DIR__.'/services/certificate.php';
+require_once __DIR__.'/services/qr.php';
 
 require_once __DIR__.'/repositories/settings.php';
 require_once __DIR__.'/repositories/courses.php';
@@ -37,3 +38,4 @@ require_once __DIR__.'/repositories/learning.php';
 require_once __DIR__.'/repositories/payments.php';
 require_once __DIR__.'/repositories/reviews.php';
 require_once __DIR__.'/repositories/reels.php';
+require_once __DIR__.'/repositories/whatsapp-group.php';

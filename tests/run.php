@@ -442,6 +442,27 @@ foreach ([$r1, $r2] as $r) $admin->post('/admin/reels.php', ['csrf_token' => $rc
 check('reel Delete -> rows and files removed', !row("SELECT id FROM home_reels WHERE title LIKE ?", ["$QA%"]) && $reelFiles() === $filesBefore);
 if (!(int) val('SELECT COUNT(*) FROM home_reels WHERE is_shown=1')) check('no shown reels -> no reels section on home', !(new Browser($BASE))->get('/')->has('id="student-stories"'));
 
+section('9c. Admin: WhatsApp group link');
+$WA = 'https://chat.whatsapp.com/QaTestGroup1234567890';
+$waPost = fn(array $f) => $admin->post('/admin/live-marketing.php', $f + ['csrf_token' => $csrf, 'form' => 'whatsapp', 'action' => 'save']);
+$waVal = fn() => val("SELECT setting_value FROM site_settings WHERE setting_key='whatsapp_group_link'");
+check('live pages admin has WhatsApp group section', $admin->get('/admin/live-marketing.php')->has('Group invite link'));
+check('WhatsApp link bad CSRF -> 403', $admin->post('/admin/live-marketing.php', ['csrf_token' => 'x', 'form' => 'whatsapp', 'whatsapp_group_link' => $WA])->status === 403);
+$before = $waVal();
+check('WhatsApp link from another site -> error, not saved', $waPost(['whatsapp_group_link' => 'https://evil.example/chat.whatsapp.com/QaTestGroup1234567890'])->has('Please paste a WhatsApp group invite link') && $waVal() === $before);
+check('WhatsApp personal chat link -> error', $waPost(['whatsapp_group_link' => 'https://wa.me/919909925133'])->has('Please paste a WhatsApp group invite link'));
+check('WhatsApp link with script -> error', $waPost(['whatsapp_group_link' => 'https://chat.whatsapp.com/abc"><script>'])->has('Please paste a WhatsApp group invite link'));
+check('valid link (no https, with ?mode=) -> saved clean', redirectsTo($waPost(['whatsapp_group_link' => 'chat.whatsapp.com/QaTestGroup1234567890?mode=ac_t']), 'live-marketing') && $waVal() === $WA);
+$res = $admin->get('/admin/live-marketing.php');
+check('live pages admin shows saved link, QR code and downloads', $res->has('value="'.$WA.'"') && $res->has('<svg') && $res->has('id="waPng"') && $res->has('WhatsApp group link saved'));
+require_once LY_TEST_ROOT.'/backend/services/qr.php';
+check('QR maker: too-long text -> empty, link -> svg', ly_qr_svg(str_repeat('a', 300)) === '' && strpos(ly_qr_svg($WA), '<path') !== false);
+$res = $admin->post('/admin/live-marketing.php', ['csrf_token' => $csrf, 'form' => 'whatsapp', 'action' => 'remove']);
+check('Remove link -> cleared', redirectsTo($res, 'live-marketing') && $waVal() === '');
+check('create-live-page form still validates next to WhatsApp card', $admin->post('/admin/live-marketing.php', ['csrf_token' => $csrf, 'title' => '', 'description' => ''])->has('zaroori') && $waVal() === '');
+check('Next calendar event page no longer has the WhatsApp card', !$admin->get('/admin/settings.php')->has('Group invite link') && $admin->get('/admin/settings.php')->has('Next calendar event'));
+$waPost(['whatsapp_group_link' => $WA]); // keep a link for the free live class checks in section 11
+
 // =====================================================================
 section('10. Timed offers (AJAX)');
 $o = new Browser($BASE);
@@ -488,6 +509,15 @@ check('valid booking -> 200 ok', $res->status === 200 && ($res->json()['ok'] ?? 
 check('saved as "Live Class" lead', (bool) row("SELECT id FROM contact_leads WHERE email=? AND subject LIKE 'Live Class - %'", [$mail('live')]));
 check('confirmation + admin email sent', mailCount($m, $mail('live')) === 1 && mailCount($m, 'info@laughteryogi.in') === 1);
 check('always answers JSON', $res->header('content-type') !== '' && strpos($res->header('content-type'), 'json') !== false);
+check('booking email has WhatsApp group join button', strpos(mailSince($m), 'Join our WhatsApp group') !== false);
+$lp = $pub->get("/marketing.php?slug=qa-test-live-$RUN");
+check('free live page: success view has WhatsApp button + QR', $lp->has('id="freeLiveDone"') && $lp->has('class="fl-wa-btn" href="'.$WA.'"') && $lp->has('fl-wa-qr'));
+check('paid live + course pages: no WhatsApp join block', !$pub->get("/marketing.php?slug=qa-test-$RUN")->has('fl-wa-btn') && !$pub->get("/marketing.php?slug=qa-test-paid-$RUN")->has('fl-wa-btn'));
+q("UPDATE site_settings SET setting_value='' WHERE setting_key='whatsapp_group_link'");
+$m = mailMark();
+$fl(['email' => $mail('live2')]);
+check('no group link -> no WhatsApp block on page or in email', !$pub->get("/marketing.php?slug=qa-test-live-$RUN")->has('fl-wa-btn') && $pub->get("/marketing.php?slug=qa-test-live-$RUN")->has('id="freeLiveDone"') && strpos(mailSince($m), 'Join our WhatsApp group') === false);
+q("UPDATE site_settings SET setting_value=? WHERE setting_key='whatsapp_group_link'", [$WA]);
 
 // =====================================================================
 section('12. Student registration + first-login OTP');
@@ -897,6 +927,7 @@ q("DELETE FROM users WHERE email LIKE ?", ["qa$RUN.%"]);
 q("DELETE FROM contact_leads WHERE email LIKE ?", ["qa$RUN.%"]);
 q("DELETE FROM course_page_content WHERE course_id IN ($cA,$cB,$cC)");
 foreach ($savedSettings as $k => $v) q('INSERT INTO site_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$k, $v]);
+if (!array_key_exists('whatsapp_group_link', $savedSettings)) q("DELETE FROM site_settings WHERE setting_key='whatsapp_group_link'");
 $r = q("SELECT video_file,cover_image FROM home_reels WHERE title LIKE ?", ["$QA%"]);
 while ($m = $r->fetch_assoc()) { if ($m['video_file'] !== '') @unlink(LY_TEST_ROOT.'/public_html/uploads/reels/'.$m['video_file']); if ($m['cover_image'] !== '') @unlink(LY_TEST_ROOT.'/public_html/uploads/reel-covers/'.$m['cover_image']); }
 q("DELETE FROM home_reels WHERE title LIKE ?", ["$QA%"]);

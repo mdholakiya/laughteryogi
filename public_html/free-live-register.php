@@ -54,7 +54,10 @@ ly_rate_hit('free_register', $limitKeys);
 
 $safeTitle = htmlspecialchars($page['title'], ENT_QUOTES, 'UTF-8');
 $safeWhen = htmlspecialchars($when, ENT_QUOTES, 'UTF-8');
-$visitor = ly_email_template('Your free live-class seat is reserved', 'Hello '.$name.', thank you for registering.', '<p><strong>Live class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'</p><p>We will email the private joining details before the session.</p>', 'Visit Laughter Yogi', 'https://laughteryogi.in');
+// Admin > Settings > WhatsApp group: join button in the booking email (empty link = no button).
+$group = ly_whatsapp_group_link();
+$groupHtml = $group !== '' ? '<div style="margin:22px 0 4px;padding:18px 20px;border-radius:16px;background:#eafaee;border:1px solid #bfe3c6"><p style="margin:0 0 12px;color:#1f5e23;font-weight:700">Join our WhatsApp group for class reminders, the joining link and a daily dose of joy.</p><a href="'.htmlspecialchars($group, ENT_QUOTES, 'UTF-8').'" style="display:inline-block;background:#1fa855;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700">Join WhatsApp group</a></div>' : '';
+$visitor = ly_email_template('Your free live-class seat is reserved', 'Hello '.$name.', thank you for registering.', '<p><strong>Live class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'</p><p>We will email the private joining details before the session.</p>'.$groupHtml, 'Visit Laughter Yogi', 'https://laughteryogi.in');
 $sent = ly_send_email($email, 'Free live class registration - '.$page['title'], $visitor);
 
 $admin = ly_email_template('New free live-class registration', $name.' reserved a free seat.', '<p><strong>Class:</strong> '.$safeTitle.'<br><strong>Session:</strong> '.$safeWhen.'<br><strong>Email:</strong> '.htmlspecialchars($email, ENT_QUOTES, 'UTF-8').'<br><strong>Phone:</strong> '.htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>', 'Open Live Class leads', 'https://laughteryogi.in/admin/contacts');

@@ -50,13 +50,13 @@
 .portal-stat strong{font-size:2.2rem!important}
 .library-card{position:relative;grid-column:auto!important;min-width:0!important;padding:0 20px 20px!important;overflow:hidden}
 .library-thumb{position:relative;margin:0 -20px 16px!important}
-.library-thumb img{display:block;width:100%;height:145px;object-fit:cover;border-radius:16px 16px 0 0}
+.library-thumb img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:16px 16px 0 0}
 .library-thumb b{position:absolute;right:12px;top:12px;background:var(--ink);color:#fff;padding:7px 11px;border-radius:999px;font-size:.76rem}
 .library-card h2{font-size:1.35rem!important;margin:10px 0 6px!important}.library-card p{font-size:.92rem!important;min-height:40px}
 .course-mini-progress{margin:14px 0;color:var(--ink-soft);font-size:.78rem}.course-mini-progress>div{display:flex;justify-content:space-between;gap:8px}.course-mini-progress strong{color:var(--ink)}.course-mini-progress i{display:block;height:7px;background:#e8ecdc;border-radius:8px;overflow:hidden;margin-top:7px}.course-mini-progress i b{display:block;height:100%;background:var(--coral);border-radius:8px}
 .library-card .button{display:inline-block;margin-top:12px!important;padding:11px 16px!important;font-size:.9rem!important}
 @media(max-width:1050px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-stat:last-of-type{grid-column:span 2}}
-@media(max-width:680px){.portal-grid{grid-template-columns:1fr}.portal-stat:last-of-type{grid-column:auto}.library-thumb img{height:170px}}
+@media(max-width:680px){.portal-grid{grid-template-columns:1fr}.portal-stat:last-of-type{grid-column:auto}.library-thumb img{height:auto}}
 /* my-courses */
 .my-course-progress-head{display:flex;justify-content:space-between;gap:12px;margin-top:14px;color:var(--ink-soft);font-size:.82rem}.my-course-progress-head strong{color:var(--ink);text-align:right}@media(max-width:520px){.my-course-progress-head{align-items:flex-start;flex-direction:column;gap:2px}.my-course-progress-head strong{text-align:left}}
 /* profile */
@@ -136,6 +136,12 @@ button[disabled] { opacity: .7; cursor: wait; }
   .portal-side .brand { grid-column: span 2; width: auto; margin: 0; }
   .portal-side > a:not(.brand) { display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; padding: 9px 6px; font-size: .8rem; line-height: 1.2; text-align: center; white-space: normal; order: 2; }
   .portal-side > a[href="logout"] { order: 1; align-self: center; border: 1px solid #cfe3c9; background: #fff; }
+  /* 6 columns: 3 learning links in one row, the 2 community links share the next row evenly. */
+  .portal-side { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .portal-side .brand { grid-column: span 4; }
+  .portal-side .brand br { display: none; }
+  .portal-side > a:not(.brand) { grid-column: span 2; }
+  .portal-side > a[href^="https://wa.me"], .portal-side > a[href="../"] { grid-column: span 3; }
 }
 /* Phones: the three dashboard numbers side by side, smaller. */
 @media (max-width: 680px) {

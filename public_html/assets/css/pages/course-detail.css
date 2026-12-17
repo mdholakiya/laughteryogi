@@ -63,6 +63,7 @@ body{background:var(--cream)}
 .cd-counter{position:absolute;right:0;top:-38px;padding:4px 9px;border-radius:999px;background:rgba(29,42,30,.72);color:#fff;font:700 .75rem var(--font-body)}
 .cd-arrow{position:absolute;top:30%;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--paper);box-shadow:var(--shadow);font-size:1.4rem;line-height:1;cursor:pointer}
 .cd-arrow.prev{left:-20px}.cd-arrow.next{right:-20px}
+@media(max-width:1300px){.cd-arrow.prev{left:6px}.cd-arrow.next{right:6px}} /* keep arrows inside the screen */
 
 /* You may also like */
 .cd-related{margin-top:clamp(28px,4vw,44px)}

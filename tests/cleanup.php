@@ -23,4 +23,10 @@ q("DELETE FROM users WHERE email LIKE 'qa%@example.test'");
 q("DELETE FROM contact_leads WHERE email LIKE 'qa%@example.test'");
 q("DELETE FROM razorpay_orders WHERE razorpay_order_id LIKE 'order_QA%'");
 q("DELETE FROM payments WHERE gateway_payment_id LIKE 'pay_QA%'");
+$t = q("SHOW TABLES LIKE 'home_reels'");
+if ($t && $t->num_rows) {
+    $r = q("SELECT video_file,cover_image FROM home_reels WHERE title LIKE 'QA-TEST%'");
+    while ($m = $r->fetch_assoc()) { if ($m['video_file'] !== '') @unlink($root.'reels/'.$m['video_file']); if ($m['cover_image'] !== '') @unlink($root.'reel-covers/'.$m['cover_image']); }
+    q("DELETE FROM home_reels WHERE title LIKE 'QA-TEST%'");
+}
 echo "QA leftovers removed\n";

@@ -102,3 +102,49 @@ function ly_stream_file(string $file, string $mime, string $downloadName): void 
     fclose($handle);
     exit;
 }
+
+// ---- Home page reels (public files under uploads/reels and uploads/reel-covers) ----
+
+const LY_REEL_MAX_MB = 100;
+
+// Public upload folder where PHP and other scripts can never run (files are only videos/images).
+function ly_public_media_dir(string $folder): string {
+    $dir = ly_upload_dir($folder);
+    if (!is_file($dir.'/.htaccess')) @file_put_contents($dir.'/.htaccess', "Options -Indexes\n<FilesMatch \"\\.(php\\d?|phtml|phar|pl|py|cgi|sh|html?|svg)$\">\n    Require all denied\n</FilesMatch>\n");
+    return $dir;
+}
+
+// Saves an uploaded reel video. Returns [filename, error]; ['', ''] when no file was chosen.
+function ly_save_reel_video(array $upload): array {
+    if (empty($upload['name'])) return ['', ''];
+    $limitMb = min(LY_REEL_MAX_MB, (int)floor(ly_server_upload_limit() / 1048576));
+    $error = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+    if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) return ['', "This video is too big (maximum $limitMb MB). Please make it smaller or use a YouTube link."];
+    $tmp = (string)($upload['tmp_name'] ?? '');
+    if ($error !== UPLOAD_ERR_OK || $tmp === '' || !is_uploaded_file($tmp)) return ['', 'The video could not be uploaded. Please try again.'];
+    $size = (int)($upload['size'] ?? 0);
+    if ($size < 1024) return ['', 'This video file is empty or damaged.'];
+    if ($size > $limitMb * 1048576) return ['', "This video is too big (maximum $limitMb MB). Please make it smaller or use a YouTube link."];
+    $head = '';
+    if ($handle = @fopen($tmp, 'rb')) { $head = (string)fread($handle, 12); fclose($handle); }
+    if (substr($head, 4, 4) === 'ftyp') $ext = 'mp4';
+    elseif (substr($head, 0, 4) === "\x1A\x45\xDF\xA3") $ext = 'webm';
+    else return ['', 'Please upload an MP4, MOV or WebM video file.'];
+    $name = 'reel-'.bin2hex(random_bytes(10)).'.'.$ext;
+    if (!@move_uploaded_file($tmp, ly_public_media_dir('reels').'/'.$name)) return ['', 'The video could not be saved. Please check folder permissions.'];
+    return [$name, ''];
+}
+
+// Saves an optional cover picture (JPG, PNG or WebP up to 5 MB). Returns [filename, error].
+function ly_save_reel_cover(array $upload): array {
+    if (empty($upload['name']) || (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return ['', ''];
+    $tmp = (string)($upload['tmp_name'] ?? '');
+    if ((int)$upload['error'] !== UPLOAD_ERR_OK || $tmp === '' || !is_uploaded_file($tmp)) return ['', 'The cover picture could not be uploaded. Please try again (max 5 MB).'];
+    if ((int)($upload['size'] ?? 0) > 5 * 1048576) return ['', 'The cover picture must be 5 MB or smaller.'];
+    $info = @getimagesize($tmp);
+    $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+    if (!$info || !isset($types[$info[2]])) return ['', 'The cover must be a JPG, PNG or WebP picture.'];
+    $name = 'cover-'.bin2hex(random_bytes(10)).'.'.$types[$info[2]];
+    if (!@move_uploaded_file($tmp, ly_public_media_dir('reel-covers').'/'.$name)) return ['', 'The cover picture could not be saved.'];
+    return [$name, ''];
+}

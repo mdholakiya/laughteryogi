@@ -177,7 +177,7 @@ button[disabled] { opacity: .7; cursor: wait; }
 }
 
 /* Labelled fields on the marketing forms (label text above each box). */
-.fl { display: grid; gap: 6px; align-content: start; }
+.fl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; } /* minmax: long file inputs must not push the form wider than a phone */
 .fl[hidden] { display: none; }
 .fl > span { font-size: .9rem; font-weight: 700; color: var(--ink); }
 

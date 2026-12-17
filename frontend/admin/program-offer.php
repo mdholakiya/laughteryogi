@@ -12,7 +12,7 @@
 .po-row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.po-card .form-group{margin-bottom:14px}
 .po-save{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding:14px 22px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.po-save p{margin:0;color:var(--ink-soft);font-size:.9rem}
 .limit-note{display:block;margin-top:6px;color:#a8322a;font-size:.88rem}.limit-note[hidden]{display:none}
-@media(max-width:1000px){.po-grid{grid-template-columns:1fr}}@media(max-width:600px){.po-row{grid-template-columns:1fr}}
+@media(max-width:1000px){.po-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.po-row{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><?php ly_partial('layouts/admin/sidebar');?><main class="main"><header class="topbar"><div><span class="eyebrow">Programs page</span><h1>Video bundle offer</h1></div></header><section class="content">
 <?php if($notice):?><p class="notice"><?=htmlspecialchars($notice)?></p><?php endif;?><?php if($warning):?><p class="notice warn"><?=htmlspecialchars($warning)?></p><?php endif;?><?php if($error):?><p class="notice bad"><?=htmlspecialchars($error)?></p><?php endif;?>
 <form method="post" enctype="multipart/form-data" id="offerForm"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars($csrf)?>">

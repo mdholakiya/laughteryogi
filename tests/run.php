@@ -402,6 +402,46 @@ check('bundle offer minutes > 1440 -> error', $offer(['course_ids' => [$cA, $cB,
 check('bundle offer price < 1 -> error', $offer(['course_ids' => [$cA, $cB, $cC], 'price' => '0'])->has('valid title'));
 check('bundle offer valid -> saved', $offer(['course_ids' => [$cA, $cB, $cC]])->has('saved successfully'));
 
+section('9b. Admin: video reels');
+$reelFiles = fn() => count(glob(LY_TEST_ROOT.'/public_html/uploads/reels/reel-*') ?: []) + count(glob(LY_TEST_ROOT.'/public_html/uploads/reel-covers/cover-*') ?: []);
+$filesBefore = $reelFiles();
+$res = $admin->get('/admin/reels.php');
+check('admin reels page opens', $res->status === 200 && $res->has('Add a reel'), $res->short());
+$noErrors($res, 'admin reels');
+$rc = token($res);
+$reel = fn(array $f) => $admin->post('/admin/reels.php', $f + ['csrf_token' => $rc, 'action' => 'add']);
+check('guest: admin reels -> login', redirectsTo((new Browser($BASE))->get('/admin/reels.php'), 'login'));
+check('reel bad CSRF -> 403', $admin->post('/admin/reels.php', ['csrf_token' => 'x', 'action' => 'add', 'youtube' => 'https://youtu.be/X87tse6AaOw'])->status === 403);
+check('reel without video or link -> error', $reel(['title' => "$QA reel"])->has('upload a video file or paste a YouTube link'));
+check('reel with file AND link -> error', $reel(['youtube' => 'https://youtu.be/X87tse6AaOw', 'video' => fixture('r.mp4', mp4Bytes().str_repeat("\0", 2000))])->has('only one'));
+check('reel bad YouTube link -> error', $reel(['youtube' => 'https://evil.example/watch?v=X87tse6AaOw'])->has('not valid'));
+check('reel fake video -> error', $reel(['video' => fixture('fake.mp4', str_repeat('not a video ', 200))])->has('MP4, MOV or WebM'));
+check('reel fake cover -> error', $reel(['youtube' => 'https://youtu.be/X87tse6AaOw', 'cover' => fixture('c.jpg', "GIF89a<?php echo 1; ?>")])->has('JPG, PNG or WebP'));
+check('reel title too long -> error', $reel(['youtube' => 'https://youtu.be/X87tse6AaOw', 'title' => str_repeat('a', 121)])->has('too long'));
+check('failed reels leave no files and no rows', $reelFiles() === $filesBefore && !row("SELECT id FROM home_reels WHERE title LIKE ?", ["$QA%"]));
+check('add YouTube Short reel -> saved', redirectsTo($reel(['youtube' => 'https://youtube.com/shorts/X87tse6AaOw?feature=share', 'title' => "$QA reel YT"]), 'reels'));
+$r1 = row('SELECT * FROM home_reels WHERE title=?', ["$QA reel YT"]);
+check('YouTube id extracted, shown by default', $r1 && $r1['youtube_id'] === 'X87tse6AaOw' && (int)$r1['is_shown'] === 1);
+check('add video file reel + cover -> saved', redirectsTo($reel(['video' => fixture('r.mp4', mp4Bytes().str_repeat("\0", 2000)), 'cover' => fixture('c.png', pngBytes()), 'title' => "$QA reel <b>file</b>"]), 'reels'));
+$r2 = row('SELECT * FROM home_reels WHERE title=?', ["$QA reel <b>file</b>"]);
+check('video + cover files stored with safe names', $r2 && preg_match('/^reel-[a-f0-9]{20}\.mp4$/', $r2['video_file']) && preg_match('/^cover-[a-f0-9]{20}\.png$/', $r2['cover_image']) && is_file(LY_TEST_ROOT.'/public_html/uploads/reels/'.$r2['video_file']));
+check('reel folders block scripts', strpos((string)@file_get_contents(LY_TEST_ROOT.'/public_html/uploads/reels/.htaccess'), 'php') !== false);
+$home = (new Browser($BASE))->get('/');
+check('home shows reels section with both reels, title escaped', $home->has('id="student-stories"') && $home->has('data-yt="X87tse6AaOw"') && $home->has('uploads/reels/'.$r2['video_file']) && $home->has("$QA reel &lt;b&gt;file&lt;/b&gt;"));
+$noErrors($home, 'home with reels');
+$admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => $r1['id'], 'action' => 'hide']);
+check('reel Hide -> hidden on home', (int) val('SELECT is_shown FROM home_reels WHERE id=?', [$r1['id']]) === 0 && !(new Browser($BASE))->get('/')->has("$QA reel YT"));
+$admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => $r1['id'], 'action' => 'show']);
+check('reel Show -> back on home', (new Browser($BASE))->get('/')->has("$QA reel YT"));
+$admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => $r2['id'], 'action' => 'up']);
+check('reel Up -> moves before the other', (int) val('SELECT position FROM home_reels WHERE id=?', [$r2['id']]) < (int) val('SELECT position FROM home_reels WHERE id=?', [$r1['id']]));
+$admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => $r2['id'], 'action' => 'down']);
+check('reel Down -> moves after again', (int) val('SELECT position FROM home_reels WHERE id=?', [$r2['id']]) > (int) val('SELECT position FROM home_reels WHERE id=?', [$r1['id']]));
+check('reel action on unknown id -> error notice', $admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => 99999999, 'action' => 'hide']) && $admin->get('/admin/reels.php')->has('Something went wrong'));
+foreach ([$r1, $r2] as $r) $admin->post('/admin/reels.php', ['csrf_token' => $rc, 'reel_id' => $r['id'], 'action' => 'delete']);
+check('reel Delete -> rows and files removed', !row("SELECT id FROM home_reels WHERE title LIKE ?", ["$QA%"]) && $reelFiles() === $filesBefore);
+if (!(int) val('SELECT COUNT(*) FROM home_reels WHERE is_shown=1')) check('no shown reels -> no reels section on home', !(new Browser($BASE))->get('/')->has('id="student-stories"'));
+
 // =====================================================================
 section('10. Timed offers (AJAX)');
 $o = new Browser($BASE);
@@ -857,6 +897,9 @@ q("DELETE FROM users WHERE email LIKE ?", ["qa$RUN.%"]);
 q("DELETE FROM contact_leads WHERE email LIKE ?", ["qa$RUN.%"]);
 q("DELETE FROM course_page_content WHERE course_id IN ($cA,$cB,$cC)");
 foreach ($savedSettings as $k => $v) q('INSERT INTO site_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$k, $v]);
+$r = q("SELECT video_file,cover_image FROM home_reels WHERE title LIKE ?", ["$QA%"]);
+while ($m = $r->fetch_assoc()) { if ($m['video_file'] !== '') @unlink(LY_TEST_ROOT.'/public_html/uploads/reels/'.$m['video_file']); if ($m['cover_image'] !== '') @unlink(LY_TEST_ROOT.'/public_html/uploads/reel-covers/'.$m['cover_image']); }
+q("DELETE FROM home_reels WHERE title LIKE ?", ["$QA%"]);
 section('Cleanup');
 check('no QA data left in database', (int) val("SELECT (SELECT COUNT(*) FROM users WHERE email LIKE 'qa%@example.test')+(SELECT COUNT(*) FROM courses WHERE title LIKE 'QA-TEST%')+(SELECT COUNT(*) FROM marketing_pages WHERE slug LIKE 'qa-test-%')+(SELECT COUNT(*) FROM contact_leads WHERE email LIKE 'qa%@example.test')+(SELECT COUNT(*) FROM razorpay_orders WHERE razorpay_order_id LIKE 'order_QA%')") === 0);
 check('settings restored', val("SELECT setting_value FROM site_settings WHERE setting_key='program_offer_enabled'") === ($savedSettings['program_offer_enabled'] ?? null));

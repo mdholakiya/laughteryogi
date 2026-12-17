@@ -36,3 +36,4 @@ require_once __DIR__.'/repositories/users.php';
 require_once __DIR__.'/repositories/learning.php';
 require_once __DIR__.'/repositories/payments.php';
 require_once __DIR__.'/repositories/reviews.php';
+require_once __DIR__.'/repositories/reels.php';

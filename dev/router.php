@@ -26,6 +26,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^(.*?)(?:/index)?\.php$
 
 $file = $root.$path;
 
+// Videos: PHP's built-in server ignores Range requests, so the browser cannot seek. Serve them with Range support
+// (Apache/LiteSpeed on Hostinger already do this).
+if (is_file($file) && preg_match('#\.(mp4|webm|mov|m4v)$#i', $file) && strpos(realpath($file), $root) === 0) {
+    $size = filesize($file);
+    $start = 0; $end = $size - 1;
+    header('Content-Type: '.(preg_match('#\.webm$#i', $file) ? 'video/webm' : 'video/mp4'));
+    header('Accept-Ranges: bytes');
+    if (preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'] ?? '', $r)) {
+        if ($r[1] === '' && $r[2] !== '') { $start = max(0, $size - (int)$r[2]); }
+        else { $start = (int)$r[1]; if ($r[2] !== '') $end = min($end, (int)$r[2]); }
+        if ($start > $end || $start >= $size) { http_response_code(416); header("Content-Range: bytes */$size"); exit; }
+        http_response_code(206);
+        header("Content-Range: bytes $start-$end/$size");
+    }
+    header('Content-Length: '.($end - $start + 1));
+    if ($_SERVER['REQUEST_METHOD'] === 'HEAD') exit;
+    $fh = fopen($file, 'rb'); fseek($fh, $start); $left = $end - $start + 1;
+    while ($left > 0 && !feof($fh)) { $chunk = fread($fh, (int)min(1048576, $left)); echo $chunk; $left -= strlen($chunk); }
+    fclose($fh);
+    exit;
+}
+
 // Real static files (css, images, uploads) are served directly.
 if ($path !== '/' && is_file($file) && substr($file, -4) !== '.php') {
     return false;

@@ -147,6 +147,9 @@ $whatsapp = 'https://wa.me/919909925133';
 </section>
 <?php endif; ?>
 
+<!-- 4b. Student story reels (admin: Video reels) -->
+<?php if (!empty($homeReels)) ly_partial('public/partials/home-reels', ['reels' => $homeReels]); ?>
+
 <!-- 5. Testimonials -->
 <section class="section">
   <div class="shell">
